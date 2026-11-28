@@ -81,7 +81,7 @@ toml::table tablaAnimal(const AnimalGuardado &animal) {
                     {CLAVE_PARTIDA_X, entero(animal.x)},
                     {CLAVE_PARTIDA_Y, entero(animal.y)},
                     {CLAVE_PARTIDA_LISTO, animal.listo},
-                    {CLAVE_PARTIDA_PROGRESO, animal.progreso}};
+                    {CLAVE_PARTIDA_PROGRESO, entero(animal.progreso)}};
   tabla.is_inline(true);
   return tabla;
 }
@@ -174,7 +174,7 @@ AnimalGuardado animalDe(const toml::table &tabla, const std::string &donde) {
                         leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
                         leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde),
                         leerValor<bool>(tabla, CLAVE_PARTIDA_LISTO, donde),
-                        leerValor<size_t>(tabla, CLAVE_PARTIDA_PROGRESO, donde)};
+                        leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_PROGRESO, donde)};
 }
 
 DecoracionGuardada decoracionDe(const toml::table &tabla,
