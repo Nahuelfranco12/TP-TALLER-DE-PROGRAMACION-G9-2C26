@@ -41,8 +41,6 @@ private:
   bool moneySetRewardActive = false;
 
   Sector *findSectorOf(const Player *player);
-  bool sendPlayerToFarm(Player *player, Sector &farm);
-  void sendPlayersToFarm();
   void respawnNextTo(Player &player, Sector &sector, Position spot);
   bool dayIsOver() const;
 
@@ -64,7 +62,7 @@ public:
                DoorType typeOrigin = DoorType::VillageEntry,
                DoorType typeDestine = DoorType::VillageEntry);
 
-  bool createCabin(int playerId, Position top);
+  void createCabins();
 
   /*
   * Entities
@@ -83,6 +81,7 @@ public:
   const std::map<int, Player *> getPlayers() const;
   Sector *getSector(IdSector id);
   const Sector *getSector(IdSector id) const;
+  size_t getCabinCount() const;
 
   /*
   * Cheats

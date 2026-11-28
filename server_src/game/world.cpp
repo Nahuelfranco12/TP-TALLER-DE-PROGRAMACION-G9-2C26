@@ -40,42 +40,27 @@ bool World::addDoor(IdSector idSectorOrigin, IdSector idSectorDestine,
   return doorOrigin && doorDestine;
 }
 
-bool World::createCabin(int playerId, Position top) {
-  if (playerId < 0 || playerId >= MAX_PLAYERS)
-    return false;
-  IdSector cabinId = cabinSectorId(playerId);
-  if (this->sectors.count(cabinId))
-    return true;
-
+void World::createCabins() {
   auto *farm = dynamic_cast<FarmSector *>(this->getSector(IdSector::FARM));
   if (!farm)
-    return false;
+    return;
 
-  BuildingType buildingType = cabinBuildingType(playerId);
-  auto building = farm->findBuilding(cabinBuildingType(playerId));
-  if (!building) {
-      building = farm->placeCabin(playerId, top);
-      if (!building)
-        return false;
+  for (int slot = 0; slot < MAX_PLAYERS; slot++) {
+    auto building = farm->findBuilding(cabinBuildingType(slot));
+    if (!building)
+      continue;
+
+    IdSector cabinId = cabinSectorId(slot);
+    this->addSector(std::make_unique<CabinSector>(cabinId));
+    this->addDoor(IdSector::FARM, cabinId, building->door,
+                  Position(CABIN_ENTRY_X, CABIN_ENTRY_Y));
   }
-
-  if (!farm->assignBuildingOwner(buildingType, playerId))
-    return false;
-
-  if (!this->addSector(std::make_unique<CabinSector>(playerId, cabinId)))
-    return false;
-
-  return this->addDoor(IdSector::FARM, cabinId, building->door,
-                      Position(CABIN_ENTRY_X, CABIN_ENTRY_Y));
 }
 
 void World::addPlayer(int id, const std::string &name, PlayerOutfit outfit,
                       IdSector idSector) {
   auto sectorIt = this->sectors.find(idSector);
   if (sectorIt == this->sectors.end())
-    return;
-
-  if (!this->createCabin(id, Position(2 + 10 * id, 1)))
     return;
 
   Sector &sector = *sectorIt->second;
@@ -350,60 +335,17 @@ Sector *World::findSectorOf(const Player *player) {
   return nullptr;
 }
 
-bool World::sendPlayerToFarm(Player *player, Sector &farm) {
-  Sector *origin = this->findSectorOf(player);
-  if (origin == nullptr)
-    return false;
-
-  Position originPos = player->position;
-  std::unique_ptr<Entity> entity = origin->removeEntity(originPos);
-  if (!entity)
-    return false;
-
-  Position target(0, 0);
-  if (!farm.findFreePosition(target)) {
-    origin->tryAddEntity(entity, originPos);
-    return false;
-  }
-  if (!farm.isEmpty(target)) {
-    origin->tryAddEntity(entity, originPos);
-    return false;
-  }
-
-  if (!farm.tryAddEntity(entity, target)) {
-    origin->tryAddEntity(entity, originPos);
-    return false;
-  }
-  player->setActualSector(&farm);
-  player->startNewDay(true);
-  return true;
-}
-
-void World::sendPlayersToFarm() {
-  Sector *farm = this->getSector(IdSector::FARM);
-  if (farm == nullptr)
-    return;
-
-  for (auto &[id, player] : this->players)
-    this->sendPlayerToFarm(player, *farm);
-}
-
 void World::endDay() {
+  Sector *farm = getSector(IdSector::FARM);
   for (auto &[playerId, player] : players) {
     bool slept = player->isSleeping();
-
-    CabinSector *cabin = dynamic_cast<CabinSector *>(getSector(cabinSectorId(playerId)));
-    if (!cabin)
-      continue;
 
     Sector *bedSector = nullptr;
     Bed *ownBed = findBedOf(playerId, bedSector);
     if (ownBed) {
       respawnNextTo(*player, *bedSector, ownBed->position);
-    } else {
-      Sector *cabin = getSector(cabinSectorId(playerId));
-      if (cabin)
-        respawnNextTo(*player, *cabin, Position(CABIN_ENTRY_X, CABIN_ENTRY_Y));
+    } else if (farm){
+      respawnNextTo(*player, *farm, Position(0, 0));
     }
 
     player->startNewDay(slept);
@@ -462,4 +404,12 @@ bool World::dayIsOver() const {
 void World::addADayConfirmation() {
   if(dayIsOver())
     newDayConfirmations++;
+}
+
+size_t World::getCabinCount() const {
+  size_t count = 0;
+  for (int slot = 0; slot < MAX_PLAYERS; slot++)
+    if (sectors.count(cabinSectorId(slot)))
+      count++;
+  return count;
 }
