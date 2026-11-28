@@ -105,7 +105,7 @@ void World::removePlayer(int id) {
   this->players.erase(id);
 }
 
-bool World::spawnAnimal(IdSector sectorId, Position pos, AnimalType type) {
+bool World::spawnAnimal(IdSector sectorId, Position pos, AnimalType type, size_t progress) {
   auto it = this->sectors.find(sectorId);
   if (it == this->sectors.end())
     return false;
@@ -113,10 +113,10 @@ bool World::spawnAnimal(IdSector sectorId, Position pos, AnimalType type) {
   std::unique_ptr<Entity> animal;
   switch (type) {
   case AnimalType::COW:
-    animal = std::make_unique<Cow>(pos);
+    animal = std::make_unique<Cow>(pos, progress);
     break;
   case AnimalType::CHICKEN:
-    animal = std::make_unique<Chicken>(pos);
+    animal = std::make_unique<Chicken>(pos, progress);
     break;
   default:
     return false;

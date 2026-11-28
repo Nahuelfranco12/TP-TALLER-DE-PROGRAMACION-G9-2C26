@@ -35,7 +35,7 @@ private:
   size_t dayTick;
   size_t dayNumber;
   size_t newDayConfirmations = 0;
-  
+
   Sector *findSectorOf(const Player *player);
   bool sendPlayerToFarm(Player *player, Sector &farm);
   void sendPlayersToFarm();
@@ -68,7 +68,7 @@ public:
   void addPlayer(int id, const std::string &name, PlayerOutfit outfit,
                  IdSector idSector);
   void removePlayer(int id);
-  bool spawnAnimal(IdSector sectorId, Position pos, AnimalType type);
+  bool spawnAnimal(IdSector sectorId, Position pos, AnimalType type, size_t progress = 0);
   bool spawnEnemy(IdSector sectorId, Position pos, EnemyType type);
   bool spawnMerchant(IdSector sectorId, Position pos, MerchantType type);
 

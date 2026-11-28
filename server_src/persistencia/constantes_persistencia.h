@@ -42,6 +42,7 @@
 #define CLAVE_PARTIDA_COFRES "cofres"
 #define CLAVE_PARTIDA_ANIMALES "animales"
 #define CLAVE_PARTIDA_LISTO "listo"
+#define CLAVE_PARTIDA_PROGRESO "progreso"
 #define CLAVE_PARTIDA_DECORACIONES "decoraciones"
 
 // Archivo TOML: errores al escribir y leer -> archivo_partida.cpp

@@ -72,6 +72,7 @@ struct AnimalGuardado {
   std::size_t x{};
   std::size_t y{};
   bool listo{};
+  size_t progreso = 0;
 
   bool operator==(const AnimalGuardado &) const = default;
 };

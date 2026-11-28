@@ -140,7 +140,7 @@ std::vector<DecoracionGuardada> decoracionesDe(const WorldState &estado) {
 
 AnimalGuardado animalGuardadoDe(const EntityState &entidad) {
   return AnimalGuardado{entidad.animal.type, entidad.position.x,
-                        entidad.position.y, entidad.animal.is_ready};
+                        entidad.position.y, entidad.animal.is_ready, entidad.animal.progress};
 }
 
 std::vector<AnimalGuardado> animalesDe(const WorldState &estado) {
