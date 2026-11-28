@@ -97,7 +97,7 @@ public:
   void clearChat();
   Player *getPlayerByName(const std::string &name);
 
-  void tick();
+  bool tick();
   void endDay();
   Bed *findBedOf(int playerId, Sector *&bedSector);
 
