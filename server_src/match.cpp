@@ -8,14 +8,16 @@
 
 Match::Match(const std::string &name, const std::string &map_path, std::string code)
     : name(name), code(code), received_queue(QUEUE_MAX_SIZE),
-  gameloop(received_queue, clients, map_path, code) {
+  gameloop(received_queue, clients, map_path, code),
+  max_players(gameloop.cabin_count()) {
   gameloop.start();
 }
 
-void Match::join(int client_id, Queue<WorldState> &to_send_queue,
-                 std::unique_ptr<Command> join_cmd) {
+bool Match::join(int client_id, Queue<WorldState> &to_send_queue) {
+  if(static_cast<size_t>(clients.size()) >= max_players)
+    return false;
   clients.add_client(client_id, to_send_queue);
-  received_queue.push(std::move(join_cmd));
+  return true;
 }
 
 void Match::leave(int client_id) {

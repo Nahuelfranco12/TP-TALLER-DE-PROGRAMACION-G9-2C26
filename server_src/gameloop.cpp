@@ -98,3 +98,5 @@ void Gameloop::run() {
 }
 
 WorldState Gameloop::make_world_state() const { return world.state(); }
+
+size_t Gameloop::cabin_count() const { return world.getCabinCount(); }

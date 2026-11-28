@@ -31,7 +31,7 @@ public:
                            const std::string &map_path);
   std::vector<MatchInfoDto> list_matches();
   std::vector<MapInfoDto> list_maps();
-  Match *find_match(const std::string &code);
+  Match *join_match(const std::string &code, int client_id, Queue<WorldState> &to_send_queue);
 };
 
 #endif

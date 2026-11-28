@@ -35,6 +35,8 @@ public:
            ClientQueues &clients, const std::string &map_path, std::string code);
 
   void run() override;
+
+  size_t cabin_count() const;
 };
 
 #endif
