@@ -292,6 +292,22 @@ void World::applySetReward(SetType type) {
       player->setEnergy(player->state().energy + PLAYER_MAX_ENERGY * SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT / 100.0);
     }
     break;
+  case SetType::CROP:
+    for (const auto &[id, player] : getPlayers()) {
+      if (!player)
+        continue;
+      ItemFactory factory;
+      for (int crop = static_cast<int>(CropTypes::STRAWBERRY);
+           crop <= static_cast<int>(CropTypes::PUMPKIN); ++crop) {
+        for (int i = 0; i < SET_CROP_RECOMPENSE_SEEDS; ++i)
+          player->getInventory().addItem(
+              factory.create(ItemType::SEED, crop, PRICE_SEED));
+      }
+    }
+    break;
+  case SetType::MONEY:
+    moneySetRewardPending = true;
+    break;
   default:
     break;
   }
@@ -300,9 +316,15 @@ void World::applySetReward(SetType type) {
 bool World::tick() {
   if (dayIsOver()) {
     if(newDayConfirmations >= players.size()) {
+      moneySetRewardActive = false;
       dayTick = 0;
       dayNumber++;
       endDay();
+      // The money set reward applies to the day that starts now.
+      if (moneySetRewardPending) {
+        moneySetRewardActive = true;
+        moneySetRewardPending = false;
+      }
       newDayConfirmations = 0;
       return true;
     }

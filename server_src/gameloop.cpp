@@ -6,6 +6,7 @@
 #include <memory>
 #include <thread>
 #include <utility>
+#include <iostream>
 
 #include "editor_parser/editor_parser.h"
 #include "persistencia/adaptador_partida.h"
@@ -21,7 +22,11 @@ Gameloop::Gameloop(Queue<std::unique_ptr<Command>> &received_queue,
 void Gameloop::process_commands() {
   std::unique_ptr<Command> cmd;
   while (received_queue.try_pop(cmd)) {
-    cmd->execute(this->world);
+    try {
+      cmd->execute(this->world);
+    } catch (const std::exception &e) {
+      std::cerr << "Error ejecutando un comando " << e.what() << std::endl;
+    }
   }
 }
 

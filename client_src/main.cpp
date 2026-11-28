@@ -260,11 +260,15 @@ int main(int argc, char *argv[]) try {
           CentroComunitario::AccionCentro accion =
               centro.click_set(mouse_x, mouse_y, camara_x, camara_y);
           if (accion == CentroComunitario::CANJEAR) {
-            int slot = 0;
-            InventorySlotDto casillero;
-            if (inventario.indice_item_seleccionado(slot) &&
-                inventario.item_seleccionado(casillero)) {
-              client.send_redeem_set(centro.get_set_abierto(), slot, casillero.count);
+            if (centro.get_set_abierto() == SET_DINERO) {
+              client.send_redeem_set(SET_DINERO, 0, 0);
+            } else {
+              int slot = 0;
+              InventorySlotDto casillero;
+              if (inventario.indice_item_seleccionado(slot) &&
+                  inventario.item_seleccionado(casillero)) {
+                client.send_redeem_set(centro.get_set_abierto(), slot, casillero.count);
+              }
             }
           }
         } else if (!interfaz.click(mouse_x, mouse_y, audio)) {
@@ -372,10 +376,6 @@ int main(int argc, char *argv[]) try {
           evento.key.keysym.sym == TECLA_CHEAT_RIEGO && evento.key.repeat == 0)
         client.send_cheat_water(dir);
 
-      if (evento.type == SDL_KEYDOWN && evento.key.keysym.sym == SDLK_t &&
-          evento.key.repeat == 0)
-        client.send_chat("Hola, gente!");
-
       if (evento.type == SDL_KEYDOWN &&
           evento.key.keysym.sym == TECLA_CHEAT_CRECIMIENTO &&
           evento.key.repeat == 0)
@@ -385,7 +385,7 @@ int main(int argc, char *argv[]) try {
           evento.key.keysym.sym == TECLA_CHEAT_DIA && evento.key.repeat == 0)
         client.send_end_day_cheat();
 
-      if (evento.type == SDL_KEYDOWN && evento.key.keysym.sym == SDLK_k &&
+      if (evento.type == SDL_KEYDOWN && evento.key.keysym.sym == TECLA_CHEAT_ENEMIGOS &&
           evento.key.repeat == 0)
         client.send_enemies_damage_cheat();
 

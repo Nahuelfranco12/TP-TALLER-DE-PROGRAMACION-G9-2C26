@@ -406,9 +406,9 @@ PlayerDto ClientProtocol::receive_player() {
   player.outfit = receive_outfit();
   player.facing = static_cast<DirectionDto>(protocol.receive_u8());
 
-  player.life = protocol.receive_u16();
-  player.energy = protocol.receive_u16();
-  player.coins = protocol.receive_u16();
+  player.life = protocol.receive_u32();
+  player.energy = protocol.receive_u32();
+  player.coins = protocol.receive_u32();
   player.actualTool = static_cast<ToolTypeDto>(protocol.receive_u8());
 
   int inventory_count = protocol.receive_u8();
