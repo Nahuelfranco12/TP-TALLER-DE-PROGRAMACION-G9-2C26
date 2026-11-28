@@ -2,9 +2,13 @@
 #define SERVICIO_LOBBY_RED_H_
 
 #include <string>
+#include <string>
+#include <vector>
 
 #include "client.h"
 #include "servicio_lobby.h"
+
+#include <QList>
 
 class ServicioLobbyRed : public ServicioLobby {
 public:
@@ -24,6 +28,8 @@ private:
   bool enPartida = false;
   std::string codigoPartida;
   DatosPersonaje personaje;
+  QList<PartidaGuardada> partidasGuardadas;
+  std::vector<std::string> codigosGuardados;
 };
 
 #endif // SERVICIO_LOBBY_RED_H_

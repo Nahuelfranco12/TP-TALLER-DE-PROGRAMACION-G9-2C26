@@ -1,6 +1,6 @@
 #include "servicio_lobby_red.h"
 #include "constantes_pantallas.h"
-#include "partidas_estaticas.h"
+//#include "partidas_estaticas.h"
 
 #include <QString>
 #include <exception>
@@ -17,12 +17,37 @@ QList<MundoMock> ServicioLobbyRed::pedirMundosDisponibles() {
 }
 
 QList<PartidaGuardada> ServicioLobbyRed::pedirPartidasGuardadas() {
-  return obtenerPartidasDePrueba();
+  partidasGuardadas.clear();
+  codigosGuardados.clear();
+  try {
+    for (const SavedMatchInfoDto &partida : client.list_saved_matches()) {
+      for (const SavedCharacterDto &guardado : partida.characters) {
+        PartidaGuardada tarjeta;
+        tarjeta.id = QString::number(partidasGuardadas.size());
+        tarjeta.nombrePartida = QString::fromStdString(partida.name);
+        tarjeta.personaje.nombre = QString::fromStdString(guardado.name);
+        tarjeta.personaje.ropa.gorro = static_cast<int>(guardado.outfit.hat);
+        tarjeta.personaje.ropa.pelo = static_cast<int>(guardado.outfit.hair);
+        tarjeta.personaje.ropa.remera =
+            static_cast<int>(guardado.outfit.tshirt);
+        tarjeta.personaje.ropa.pantalon =
+            static_cast<int>(guardado.outfit.pants);
+        tarjeta.esMultiplayer = partida.multiplayer;
+        partidasGuardadas.append(tarjeta);
+        codigosGuardados.push_back(partida.code);
+      }
+    }
+  } catch (const std::exception &) {
+    partidasGuardadas.clear();
+    codigosGuardados.clear();
+  }
+  return partidasGuardadas;
 }
 
 ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
   try {
     std::string codigoAUnirse;
+    DatosPersonaje personajeElegido = datos.personaje;
     switch (datos.modo) {
     case ModoPartida::Nueva:
       codigoAUnirse = client.create_match(datos.nombrePartida.toStdString(),
@@ -33,26 +58,38 @@ ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
     case ModoPartida::Unirse:
       codigoAUnirse = datos.codigoUnirsePartida.toStdString();
       break;
-    case ModoPartida::Retomar:
-      return ResultadoLobby{false, ERROR_LOBBY_NO_DISPONIBLE};
+    case ModoPartida::Retomar: {
+      bool esNumero = false;
+      int indice = datos.idRetomarPartida.toInt(&esNumero);
+      if (!esNumero || indice < 0 ||
+          indice >= static_cast<int>(codigosGuardados.size()))
+        return ResultadoLobby{false, ERROR_LOBBY_RETOMAR};
+      if (!client.resume_match(codigosGuardados[indice]))
+        return ResultadoLobby{false, ERROR_LOBBY_RETOMAR};
+      codigoAUnirse = codigosGuardados[indice];
+      personajeElegido = partidasGuardadas[indice].personaje;
+      break;
+    }
     case ModoPartida::Ninguno:
       return ResultadoLobby{false, ERROR_LOBBY_SIN_MODO};
     }
     PlayerOutfitDto outfit{
-        static_cast<PlayerHatsDto>(datos.personaje.ropa.gorro),
-        static_cast<PlayerHairsDto>(datos.personaje.ropa.pelo),
-        static_cast<PlayerTShirtsDto>(datos.personaje.ropa.remera),
-        static_cast<PlayerPantsDto>(datos.personaje.ropa.pantalon)};
-    if (!client.join_match(codigoAUnirse, datos.personaje.nombre.toStdString(),
+        static_cast<PlayerHatsDto>(personajeElegido.ropa.gorro),
+        static_cast<PlayerHairsDto>(personajeElegido.ropa.pelo),
+        static_cast<PlayerTShirtsDto>(personajeElegido.ropa.remera),
+        static_cast<PlayerPantsDto>(personajeElegido.ropa.pantalon)};
+    if (!client.join_match(codigoAUnirse, personajeElegido.nombre.toStdString(),
                            outfit)) {
       if (datos.modo == ModoPartida::Nueva)
         return ResultadoLobby{false, ERROR_LOBBY_ENTRAR_CREADA};
+      if (datos.modo == ModoPartida::Retomar)
+        return ResultadoLobby{false, ERROR_LOBBY_RETOMAR};
       return ResultadoLobby{false, ERROR_LOBBY_CODIGO};
     }
 
     enPartida = true;
     codigoPartida = codigoAUnirse;
-    personaje = datos.personaje;
+    personaje = personajeElegido;
     return ResultadoLobby{true, QString()};
   } catch (const std::exception &error) {
     return ResultadoLobby{false, QString(ERROR_LOBBY_CONEXION) + error.what()};

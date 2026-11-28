@@ -315,12 +315,12 @@ void World::applySetReward(SetType type) {
 
 bool World::tick() {
   if (dayIsOver()) {
-    if(newDayConfirmations >= players.size()) {
+    if(true) {
+    //if(newDayConfirmations >= players.size()) {
       moneySetRewardActive = false;
       dayTick = 0;
       dayNumber++;
       endDay();
-      // The money set reward applies to the day that starts now.
       if (moneySetRewardPending) {
         moneySetRewardActive = true;
         moneySetRewardPending = false;
