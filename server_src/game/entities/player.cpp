@@ -17,7 +17,7 @@ MoveResult Player::move(DirectionDto direction) {
   if (moveCooldown > 0)
     return MoveResult(false, this->position, this->actualSector->getId());
 
-  moveCooldown = energyUnderUmbral() ? ticksPerMove * PLAYER_SLOW_FACTOR : ticksPerMove;
+  moveCooldown = isExhausted() ? ticksPerMove * PLAYER_SLOW_FACTOR : ticksPerMove;
   this->actualSector->closeChestsOf(this->id);
   return this->actualSector->move(this->position, this->position.next(direction));
 }
@@ -92,7 +92,7 @@ bool Player::isBadlyHurt() const {
   return life <= PLAYER_MAX_LIFE * PLAYER_LOW_LIFE_PERCENT / 100;
 }
 
-bool Player::energyUnderUmbral() const {
+bool Player::isExhausted() const {
     return energy <= PLAYER_MAX_ENERGY * PLAYER_ENERGY_UMBRAL / 100;
 }
 
