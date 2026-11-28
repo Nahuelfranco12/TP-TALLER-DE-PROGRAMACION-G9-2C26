@@ -13,7 +13,7 @@ private:
 
 public:
   explicit Chest(Position position)
-      : Entity(position.x, position.y, EntityTypes::FURNITURE), inventory(CHEST_MAX_SLOTS, CHEST_MAX_STACK) {}
+      : Entity(position, EntityTypes::FURNITURE), inventory(CHEST_MAX_SLOTS, CHEST_MAX_STACK) {}
 
   Inventory &getInventory() { return inventory; }
   bool isOpenedBy(int playerId) const { return openedBy == playerId; }

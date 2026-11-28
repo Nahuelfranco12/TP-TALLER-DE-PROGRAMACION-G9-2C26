@@ -84,7 +84,7 @@ void World::addPlayer(int id, const std::string &name, PlayerOutfit outfit,
     return;
 
   std::unique_ptr<Entity> player = std::make_unique<Player>(
-      startPos.x, startPos.y, id, name, &sector, outfit);
+      startPos, id, name, &sector, outfit);
   Player *playerPtr = dynamic_cast<Player *>(player.get());
 
   if (!sector.tryAddEntity(player, startPos))
@@ -113,10 +113,10 @@ bool World::spawnAnimal(IdSector sectorId, Position pos, AnimalType type) {
   std::unique_ptr<Entity> animal;
   switch (type) {
   case AnimalType::COW:
-    animal = std::make_unique<Cow>(pos.x, pos.y);
+    animal = std::make_unique<Cow>(pos);
     break;
   case AnimalType::CHICKEN:
-    animal = std::make_unique<Chicken>(pos.x, pos.y);
+    animal = std::make_unique<Chicken>(pos);
     break;
   default:
     return false;

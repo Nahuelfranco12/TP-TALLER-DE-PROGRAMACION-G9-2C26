@@ -2,8 +2,8 @@
 
 #include "../../sectors/sector.h"
 
-Vampire::Vampire(size_t pos_x, size_t pos_y, EnemyType kind, EnemyStats vampireStats)
-    : Enemy(kind, pos_x, pos_y, vampireStats), partner(nullptr), reviveCountdown(-1) {}
+Vampire::Vampire(Position position, EnemyType kind, EnemyStats vampireStats)
+    : Enemy(kind, position, vampireStats), partner(nullptr), reviveCountdown(-1) {}
 
 void Vampire::setPartner(Vampire *otherVampire) { partner = otherVampire; }
 

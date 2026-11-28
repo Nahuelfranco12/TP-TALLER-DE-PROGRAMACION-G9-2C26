@@ -27,7 +27,7 @@ double delayPenalty(size_t ticks) {
 } // namespace
 
 Crop::Crop(Position position, CropTypes type)
-    : Entity(position.x, position.y, EntityTypes::CROP), type(type),
+    : Entity(position, EntityTypes::CROP), type(type),
       config(cropConfig(type)), extraHarvestsLeft(config.extraHarvests),
       luck(rollLuck()) {
   // Recien plantada

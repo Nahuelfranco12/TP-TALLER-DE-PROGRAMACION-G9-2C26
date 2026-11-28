@@ -14,6 +14,6 @@ bool AnimalItem::canBePlacedAt(const Sector &sector, Position) const {
 
 std::unique_ptr<Entity> AnimalItem::toEntity(Position position) const {
   if (animalType == AnimalType::COW)
-    return std::make_unique<Cow>(position.x, position.y);
-  return std::make_unique<Chicken>(position.x, position.y);
+    return std::make_unique<Cow>(position);
+  return std::make_unique<Chicken>(position);
 }

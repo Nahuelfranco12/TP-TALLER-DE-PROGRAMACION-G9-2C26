@@ -48,9 +48,9 @@ private:
   int moveCooldown = 0;
 
 public:
-  Player(size_t pos_x, size_t pos_y, int id, const std::string &name,
+  Player(Position position, int id, const std::string &name,
          Sector *actualSector, PlayerOutfit outfit, int coins = (rand() % 100 + 1))
-      : Entity(pos_x, pos_y, EntityTypes::PLAYER), id(id), name(name),
+      : Entity(position, EntityTypes::PLAYER), id(id), name(name),
         life(100), energy(100), coins(coins), outfit(outfit),
         inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK), actualSector(actualSector) {
     this->inventory.addTool(std::make_unique<Tool>(AvailableTools::PICKAXE));

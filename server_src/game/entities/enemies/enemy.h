@@ -31,7 +31,7 @@ protected:
   bool cheated = false;
 
 public:
-  Enemy(EnemyType type, size_t pos_x, size_t pos_y, const EnemyStats &stats);
+  Enemy(EnemyType type, Position position, const EnemyStats &stats);
 
   int getGoldDrop() const;
   EnemyType getEnemyType() const { return type; }

@@ -35,6 +35,14 @@ private:
 
 public:
   Crop(Position position, CropTypes type);
+  CropRestore(size_t growthTicks = 0, size_t sinceWatered = 0, size_t thirstyTicks = 0, size_t readyTicks = 0, size_t extraHarvestLeft = 0, double luck = 0) {
+      this->growthTicks = growthTicks;
+      this->sinceWatered = sinceWatered;
+      this->thirstyTicks = thirstyTicks;
+      this->readyTicks = readyTicks;
+      this->extraHarvestsLeft = extraHarvestLeft;
+      this->luck = luck;
+  }
   CropTypes getCropType() const { return type; }
 
   CropGrowth growth() const;

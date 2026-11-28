@@ -15,8 +15,8 @@ private:
   int ticksToBeReady;
 
 public:
-  Cow(size_t pos_x, size_t pos_y)
-      : Animal(pos_x, pos_y, AnimalType::COW), ticksToBeReady(TICKS_FOR_MILK) {}
+  Cow(Position position)
+      : Animal(position, AnimalType::COW), ticksToBeReady(TICKS_FOR_MILK) {}
 
   void tick() override {
     if (progress < ticksToBeReady)

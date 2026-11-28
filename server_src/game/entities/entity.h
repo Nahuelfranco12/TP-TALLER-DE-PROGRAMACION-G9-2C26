@@ -11,8 +11,8 @@ private:
 public:
   Position position;
 
-  Entity(size_t pos_x, size_t pos_y, EntityTypes type)
-      : entityType(type), position(pos_x, pos_y) {}
+  Entity(Position position, EntityTypes type)
+      : entityType(type), position(position) {}
   virtual ~Entity() = default;
 
   void setPosition(Position newPosition) { this->position = newPosition; }

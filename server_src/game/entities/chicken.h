@@ -14,8 +14,8 @@ private:
   int ticksToBeReady;
 
 public:
-  Chicken(size_t pos_x, size_t pos_y)
-      : Animal(pos_x, pos_y, AnimalType::CHICKEN),
+  Chicken(Position position)
+      : Animal(position, AnimalType::CHICKEN),
         ticksToBeReady(TICKS_FOR_EGG) {}
 
   void tick() override {
