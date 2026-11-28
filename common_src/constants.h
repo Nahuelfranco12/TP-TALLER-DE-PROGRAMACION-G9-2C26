@@ -43,6 +43,8 @@ constexpr unsigned int QUEUE_MAX_SIZE = 1000;
 #define OP_CHEST_MOVE 25
 #define OP_CONFIRM_DAY 26
 #define OP_REDEEM_SET 27
+#define OP_LIST_SAVED_MATCHES 28
+#define OP_RESUME_MATCH 29
 
 #define JOIN_SUCCESS 0
 #define JOIN_FAILURE 1

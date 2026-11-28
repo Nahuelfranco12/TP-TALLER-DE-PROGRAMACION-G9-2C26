@@ -319,7 +319,7 @@ struct ChatMessageDto {
 };
 
 struct ChestMoveDto {
-  int slotIndex; 
+  int slotIndex;
   bool toChest;
 };
 
@@ -409,7 +409,20 @@ struct MapInfoDto {
   std::string path;
 };
 
-enum class LobbyActionDto { Create, List, Join, ListMaps };
+struct SavedCharacterDto {
+  std::string name;
+  PlayerOutfitDto outfit{};
+};
+
+struct SavedMatchInfoDto {
+  std::string code;
+  std::string name;
+  int day = 0;
+  bool multiplayer = false;
+  std::vector<SavedCharacterDto> characters;
+};
+
+enum class LobbyActionDto { Create, List, Join, ListMaps, ListSaved, Resume };
 
 struct LobbyRequestDto {
   LobbyActionDto action = LobbyActionDto::List;
@@ -418,7 +431,7 @@ struct LobbyRequestDto {
   std::string match_name;
   std::string map_path;
 
-  // Atributos para Unirse a partida
+  // Atributos para Unirse a partida (code lo uso para retomar tambien)
   std::string code;
   std::string player_name;
   PlayerOutfitDto player_outfit{};
