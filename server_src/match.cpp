@@ -6,9 +6,10 @@
 #include "../common_src/constants.h"
 #include "game/game_constants.h"
 
-Match::Match(const std::string &name, const std::string &map_path, std::string code)
-    : name(name), code(code), received_queue(QUEUE_MAX_SIZE),
-  gameloop(received_queue, clients, map_path, code) {
+Match::Match(const std::string &map_path, PartidaGuardada initial_save)
+    : name(initial_save.nombre), code(initial_save.codigo),
+      received_queue(QUEUE_MAX_SIZE),
+      gameloop(received_queue, clients, map_path, std::move(initial_save)) {
   gameloop.start();
 }
 

@@ -5,6 +5,9 @@
 #include <memory>
 #include <string>
 #include <toml++/toml.hpp>
+#include <utility>
+
+#include "persistencia/partida_guardada.h"
 
 Lobby::Lobby(const std::filesystem::path &maps_directory)
     : maps(load_maps(maps_directory)) {}
@@ -59,8 +62,12 @@ std::string Lobby::create_match(const std::string &name,
     return {};
 
   std::string code = generate_code();
+  PartidaGuardada initial_save;
+  initial_save.nombre = name;
+  initial_save.codigo = code;
   try {
-    auto match = std::make_unique<Match>(name, selected_map->path, code);
+    auto match =
+        std::make_unique<Match>(selected_map->path, std::move(initial_save));
     matches.emplace(code, std::move(match));
   } catch (const std::exception &exception) {
     std::cerr << "No se pudo crear la partida con el mapa '" << map_path

@@ -315,22 +315,7 @@ bool World::tick() {
   }
 
   dayTick++;
-<<<<<<< Updated upstream
-=======
-  if (allPlayersDoneForTheDay() || dayTick >= TICKS_PER_DAY) {
-    moneySetRewardActive = false;
-    dayTick = 0;
-    dayNumber++;
-    // TODO: se debe invocar recien cuando todos los jugadores dan el OK (posible comando).
-    endDay();
-    if (moneySetRewardPending) {
-      moneySetRewardActive = true;
-      moneySetRewardPending = false;
-    }
-    return true;
-  }
   return false;
->>>>>>> Stashed changes
 }
 
 Sector *World::findSectorOf(const Player *player) {

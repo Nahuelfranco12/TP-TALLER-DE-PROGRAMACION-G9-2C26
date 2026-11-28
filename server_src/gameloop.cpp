@@ -1,20 +1,36 @@
 #include "gameloop.h"
 
 #include <chrono>
+#include <exception>
+#include <iostream>
 #include <memory>
 #include <thread>
+#include <utility>
 
 #include "editor_parser/editor_parser.h"
+#include "persistencia/adaptador_partida.h"
+#include "persistencia/archivo_partida.h"
 
 Gameloop::Gameloop(Queue<std::unique_ptr<Command>> &received_queue,
-                   ClientQueues &clients, const std::string &map_path, std::string code)
+                   ClientQueues &clients, const std::string &map_path,
+                   PartidaGuardada initial_save)
     : received_queue(received_queue), clients(clients),
-      world(EditorParser(map_path, code)()) {}
+      world(EditorParser(map_path, initial_save.codigo)()),
+      saved_match(std::move(initial_save)) {}
 
 void Gameloop::process_commands() {
   std::unique_ptr<Command> cmd;
   while (received_queue.try_pop(cmd)) {
     cmd->execute(this->world);
+  }
+}
+
+void Gameloop::save_match() {
+  try {
+    saved_match = extraerPartida(world, saved_match);
+    escribirPartida(saved_match, carpetaDePartida(saved_match.codigo));
+  } catch (const std::exception &e) {
+    std::cerr << e.what() << '\n';
   }
 }
 
@@ -69,10 +85,12 @@ void Gameloop::addWorldSectors() {
 void Gameloop::run() {
   const std::chrono::milliseconds tickrate(1000 / TICKS_PER_SECOND);
   auto time_1 = std::chrono::steady_clock::now();
+    save_match();
   try {
     while (should_keep_running()) {
       process_commands();
-      world.tick();
+      if (world.tick())
+        save_match();
       clients.send_to_all(make_world_state());
       world.clearChat();
 
