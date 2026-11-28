@@ -255,7 +255,7 @@ void restaurarDecoracion(Sector &granja, const DecoracionGuardada &guardada) {
 void restaurarAnimal(World &mundo, Sector &granja,
                      const AnimalGuardado &guardado) {
   Position posicion(guardado.x, guardado.y);
-  if (!mundo.spawnAnimal(IdSector::FARM, posicion, guardado.tipo))
+  if (!mundo.spawnAnimal(IdSector::FARM, posicion, guardado.tipo, guardado.progreso))
     throw std::runtime_error(ERROR_ADAPTADOR_ANIMAL_OCUPADO);
   if (!guardado.listo)
     return;
