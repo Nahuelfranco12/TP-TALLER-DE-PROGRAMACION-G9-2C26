@@ -28,9 +28,9 @@ void Acceptor::run() {
       reap_dead();
       clients.push_back(std::move(handler));
     } catch (const std::exception &e) {
-      if (should_keep_running())
-        std::cerr << e.what() << STRING_BRK;
-      break;
+      if (!should_keep_running())
+        break;
+      std::cerr << e.what() << STRING_BRK;
     }
   }
 }
