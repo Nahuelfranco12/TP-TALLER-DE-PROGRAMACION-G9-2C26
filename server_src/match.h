@@ -20,7 +20,7 @@ private:
   Gameloop gameloop;
 
 public:
-    Match(const std::string &map_path, PartidaGuardada initial_save);
+    Match(const std::string &map_path, PartidaGuardada initial_save, bool resumed);
 
   void join(int client_id, Queue<WorldState> &to_send_queue,
             std::unique_ptr<Command> join_cmd);

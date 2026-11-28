@@ -4,6 +4,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <set>
 
 #include "../common_src/game_dtos.h"
 #include "../common_src/queue.h"
@@ -26,6 +27,7 @@ private:
   ClientQueues &clients;
   World world;
   PartidaGuardada saved_match;
+  std::set<int> checked_players;
 
   WorldState make_world_state() const;
   void process_commands();
@@ -33,11 +35,12 @@ private:
   void setupFarm();
   void addWorldSectors();
   void save_match();
+  void restore_new_players();
 
 public:
 	Gameloop(Queue<std::unique_ptr<Command>> &received_queue,
            ClientQueues &clients, const std::string &map_path,
-           PartidaGuardada initial_save);
+           PartidaGuardada initial_save, bool resumed);
 
   void run() override;
 };

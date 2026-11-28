@@ -2,7 +2,6 @@
 
 #include <chrono>
 #include <exception>
-#include <iostream>
 #include <memory>
 #include <thread>
 #include <utility>
@@ -14,10 +13,13 @@
 
 Gameloop::Gameloop(Queue<std::unique_ptr<Command>> &received_queue,
                    ClientQueues &clients, const std::string &map_path,
-                   PartidaGuardada initial_save)
+                   PartidaGuardada initial_save, bool resumed)
     : received_queue(received_queue), clients(clients),
       world(EditorParser(map_path, initial_save.codigo)()),
-      saved_match(std::move(initial_save)) {}
+      saved_match(std::move(initial_save)) {
+  if (resumed)
+    restaurarPartida(world, saved_match);
+}
 
 void Gameloop::process_commands() {
   std::unique_ptr<Command> cmd;
@@ -36,6 +38,19 @@ void Gameloop::save_match() {
     escribirPartida(saved_match, carpetaDePartida(saved_match.codigo));
   } catch (const std::exception &e) {
     std::cerr << e.what() << '\n';
+  }
+}
+
+void Gameloop::restore_new_players() {
+  for (const auto &[id, player] : world.getPlayers()) {
+    if (!checked_players.insert(id).second)
+      continue;
+    for (const JugadorGuardado &saved : saved_match.jugadores) {
+      if (saved.nombre == player->getName()) {
+        restaurarJugador(*player, saved);
+        break;
+      }
+    }
   }
 }
 
@@ -90,10 +105,11 @@ void Gameloop::addWorldSectors() {
 void Gameloop::run() {
   const std::chrono::milliseconds tickrate(1000 / TICKS_PER_SECOND);
   auto time_1 = std::chrono::steady_clock::now();
-    save_match();
+    //save_match();
   try {
     while (should_keep_running()) {
       process_commands();
+      restore_new_players();
       if (world.tick())
         save_match();
       clients.send_to_all(make_world_state());

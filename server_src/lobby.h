@@ -21,6 +21,7 @@ private:
   std::vector<MapInfoDto> maps;
   std::mt19937 rng{std::random_device{}()};
   std::string generate_code();
+  static bool is_valid_code(const std::string &code);
   static std::vector<MapInfoDto>
   load_maps(const std::filesystem::path &maps_directory);
 
@@ -29,6 +30,7 @@ public:
 
   std::string create_match(const std::string &name,
                            const std::string &map_path);
+  bool resume_match(const std::string &code);
   std::vector<MatchInfoDto> list_matches();
   std::vector<MapInfoDto> list_maps();
   std::vector<SavedMatchInfoDto> list_saved_matches();

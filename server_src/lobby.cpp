@@ -6,6 +6,7 @@
 #include <string>
 #include <toml++/toml.hpp>
 #include <utility>
+#include <cctype>
 
 #include "persistencia/archivo_partida.h"
 
@@ -67,12 +68,10 @@ std::string Lobby::create_match(const std::string &name,
   initial_save.nombre = name;
   initial_save.codigo = code;
   try {
-    // The match uses its own copy of the map, so editing maps/ later
-    // cannot break a saved match.
     copiarMapa(selected_map->path, folder);
     escribirPartida(initial_save, folder);
     auto match = std::make_unique<Match>(rutaMapaGuardado(folder),
-                                         std::move(initial_save));
+                                         std::move(initial_save), false);
     matches.emplace(code, std::move(match));
   } catch (const std::exception &exception) {
     std::cerr << "No se pudo crear la partida con el mapa '" << map_path
@@ -83,6 +82,37 @@ std::string Lobby::create_match(const std::string &name,
     return {};
   }
   return code;
+}
+
+bool Lobby::resume_match(const std::string &code) {
+  if (!is_valid_code(code))
+    return false;
+  std::lock_guard<std::mutex> lock(mutex);
+  if (matches.count(code) != 0)
+    return true;
+
+  std::string folder = carpetaDePartida(code);
+  try {
+    PartidaGuardada saved = cargarPartida(folder);
+    auto match = std::make_unique<Match>(rutaMapaGuardado(folder),
+                                         std::move(saved), true);
+    matches.emplace(code, std::move(match));
+  } catch (const std::exception &exception) {
+    std::cerr << "No se pudo retomar la partida '" << code
+              << "': " << exception.what() << '\n';
+    return false;
+  }
+  return true;
+}
+
+bool Lobby::is_valid_code(const std::string &code) {
+  if (code.empty())
+    return false;
+  for (char character : code) {
+    if (!std::isalnum(static_cast<unsigned char>(character)))
+      return false;
+  }
+  return true;
 }
 
 std::vector<MatchInfoDto> Lobby::list_matches() {
