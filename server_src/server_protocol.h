@@ -57,6 +57,8 @@ public:
   void send_match_list(const std::vector<MatchInfoDto> &matches);
   void send_map_list(const std::vector<MapInfoDto> &maps);
   void send_join_result(bool result);
+  void send_saved_match_list(const std::vector<SavedMatchInfoDto> &matches);
+  void send_resume_result(bool result);
 
   void send_sector_state(const SectorStateDto &state);
 
