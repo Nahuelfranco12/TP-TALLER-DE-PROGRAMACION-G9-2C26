@@ -31,6 +31,7 @@ public:
                            const std::string &map_path);
   std::vector<MatchInfoDto> list_matches();
   std::vector<MapInfoDto> list_maps();
+  std::vector<SavedMatchInfoDto> list_saved_matches();
   Match *find_match(const std::string &code);
 };
 

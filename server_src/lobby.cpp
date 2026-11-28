@@ -100,6 +100,34 @@ std::vector<MapInfoDto> Lobby::list_maps() {
   return maps;
 }
 
+std::vector<SavedMatchInfoDto> Lobby::list_saved_matches() {
+  std::vector<SavedMatchInfoDto> saved_matches;
+  for (const PartidaGuardada &partida : listarPartidas()) {
+    if (partida.nombre.empty() || partida.codigo.empty())
+      continue;
+    SavedMatchInfoDto info;
+    info.code = partida.codigo;
+    info.name = partida.nombre;
+    info.day = static_cast<int>(partida.dia);
+    info.multiplayer = partida.multiplayer;
+    for (const JugadorGuardado &jugador : partida.jugadores) {
+      if (jugador.nombre.empty())
+        continue;
+      SavedCharacterDto character;
+      character.name = jugador.nombre;
+      character.outfit.hat = static_cast<PlayerHatsDto>(jugador.outfit.gorro);
+      character.outfit.hair = static_cast<PlayerHairsDto>(jugador.outfit.pelo);
+      character.outfit.tshirt =
+          static_cast<PlayerTShirtsDto>(jugador.outfit.remera);
+      character.outfit.pants =
+          static_cast<PlayerPantsDto>(jugador.outfit.pantalon);
+      info.characters.push_back(std::move(character));
+    }
+    saved_matches.push_back(std::move(info));
+  }
+  return saved_matches;
+}
+
 Match *Lobby::find_match(const std::string &code) {
   std::lock_guard<std::mutex> lock(mutex);
   auto map_iterator = matches.find(code);

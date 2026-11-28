@@ -23,6 +23,8 @@ void ServerReceiver::run() {
         protocol.send_match_list(lobby.list_matches());
       } else if (request.action == LobbyActionDto::ListMaps) {
         protocol.send_map_list(lobby.list_maps());
+      } else if (request.action == LobbyActionDto::ListSaved) {
+        protocol.send_saved_match_list(lobby.list_saved_matches());
       } else if (request.action == LobbyActionDto::Join) {
         Match *found = lobby.find_match(request.code);
         bool was_found = found != nullptr;
