@@ -21,6 +21,8 @@ DIR_BIN="$HOME/.local/bin"
 DIR_DATOS="$HOME/.local/share/$NOMBRE"
 DIR_CONFIG="$HOME/.config/$NOMBRE"
 DIR_INICIAL="$(pwd)"
+QT_VERSION="6.4.2"
+DIR_QT="$HOME/.local/share/Qt/$QT_VERSION/gcc_64"
 
 LANZADOR_SERVIDOR="$NOMBRE-servidor"
 LANZADOR_CLIENTE="$NOMBRE-cliente"
@@ -29,7 +31,7 @@ LANZADOR_EDITOR="$NOMBRE-editor"
 # estas son las dependencias que instalo en el sistema
 # son las de ubuntu (en teoria) no funcionaria en fedora o algo basado en arch
 DEPENDENCIAS=(
-  build-essential cmake git pkg-config iproute2 valgrind
+  build-essential cmake git pkg-config iproute2 valgrind python3-pip
   qt6-base-dev qt6-qpa-plugins libgl1-mesa-dev
   libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev
   libxkbcommon-dev libwayland-dev wayland-protocols libegl1-mesa-dev
@@ -94,6 +96,16 @@ ubicar_o_clonar_repo() {
   cd "$CARPETA_REPO"
 }
 
+instalar_qt() {
+  if [[ -d "$DIR_QT" ]]; then
+    informar "Qt $QT_VERSION ya está instalado en $DIR_QT"
+    return
+  fi
+  informar "Instalando Qt $QT_VERSION con aqtinstall"
+  pip3 install --user aqtinstall
+  "$HOME/.local/bin/aqt" install-qt linux desktop "$QT_VERSION" gcc_64 -O "$HOME/.local/share/Qt"
+}
+
 instalar_dependencias() {
   if ! command -v apt-get >/dev/null; then
     fallar "este instalador es para Ubuntu/Xubuntu (necesita apt-get)."
@@ -101,6 +113,8 @@ instalar_dependencias() {
   informar "Instalando dependencias (pide la contraseña de sudo)"
   sudo apt-get update
   sudo apt-get install -y "${DEPENDENCIAS[@]}"
+  pip3 install --user cmake
+  instalar_qt
 }
 
 build() {
@@ -109,13 +123,15 @@ build() {
     rm -rf "$CARPETA_BUILD"
   fi
   informar "Compilando"
-  cmake -S . -B "$CARPETA_BUILD" -DCMAKE_BUILD_TYPE=Release \
-    -DTALLER_MAKE_WARNINGS_AS_ERRORS=OFF
-  cmake --build "$CARPETA_BUILD" -j"$(nproc)"
+  "$DIR_BIN/cmake" -S . -B "$CARPETA_BUILD" -DCMAKE_BUILD_TYPE=Release \
+    -DTALLER_MAKE_WARNINGS_AS_ERRORS=OFF \
+    -DCMAKE_PREFIX_PATH="$DIR_QT"
+  "$DIR_BIN/cmake" --build "$CARPETA_BUILD" -j"$(nproc)"
 }
 
 correr_tests() {
   informar "Corriendo los tests"
+  export LD_LIBRARY_PATH="$DIR_QT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   "./$CARPETA_BUILD/$BIN_TESTS"
 }
 
@@ -149,6 +165,7 @@ crear_lanzador() {
   local destino="$DIR_INICIAL/$1"
   cat >"$destino" <<EOF
 #!/usr/bin/env bash
+export LD_LIBRARY_PATH="$DIR_QT/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
 cd "$DIR_DATOS"
 $2
 EOF
@@ -239,7 +256,7 @@ run() {
   fi
 
   cd "$DIR_DATOS" 2>/dev/null || fallar "no está instalado: corré primero '$0 install'."
-
+  export LD_LIBRARY_PATH="$DIR_QT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   case "$modo" in
   server)
     verificar_instalado "$BIN_SERVIDOR"
