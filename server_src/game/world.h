@@ -43,6 +43,11 @@ private:
   void respawnNextTo(Player &player, Sector &sector, Position spot);
   bool dayIsOver() const;
 
+  void applySetFightReward();
+  void applySetMetalReward();
+  void applySetCropReward();
+  void applySetAnimalReward();
+
 public:
   explicit World(const std::string& name, const std::string& code, size_t dayNumber = 1)
       : name(name), code(code), speed(DaySpeed::MEDIUM), dayTick(0), dayNumber(dayNumber) {
