@@ -87,6 +87,7 @@ void World::removePlayer(int id) {
       sector->removeEntity(player->position);
     }
   }
+  dayConfirmations.erase(id);
   this->players.erase(id);
 }
 
@@ -300,12 +301,12 @@ void World::applySetReward(SetType type) {
 
 bool World::tick() {
   if (dayIsOver()) {
-    if(newDayConfirmations >= players.size()) {
+    if(dayConfirmations.size() >= players.size()) {
       moneySetRewardActive = false;
       dayTick = 0;
       dayNumber++;
       endDay();
-      newDayConfirmations = 0;
+      dayConfirmations.clear();
       if (moneySetRewardPending) {
         moneySetRewardActive = true;
         moneySetRewardPending = false;
@@ -315,7 +316,7 @@ bool World::tick() {
     return false;
   }
 
-  newDayConfirmations = 0;
+  dayConfirmations.clear();
   for (auto &[id, sector] : sectors) {
     sector->tick();
   }
@@ -420,9 +421,9 @@ bool World::dayIsOver() const {
   return allPlayersDoneForTheDay() || dayTick >= TICKS_PER_DAY;
 }
 
-void World::addADayConfirmation() {
+void World::addADayConfirmation(int playerId) {
   if(dayIsOver())
-    newDayConfirmations++;
+    dayConfirmations.insert(playerId);
 }
 
 size_t World::getCabinCount() const {

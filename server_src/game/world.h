@@ -34,7 +34,7 @@ private:
 
   size_t dayTick;
   size_t dayNumber;
-  size_t newDayConfirmations = 0;
+  std::set<int> dayConfirmations;
 
   bool moneySetRewardPending = false;
   bool moneySetRewardActive = false;
@@ -103,7 +103,7 @@ public:
   void endDay();
   Bed *findBedOf(int playerId, Sector *&bedSector);
 
-  void addADayConfirmation();
+  void addADayConfirmation(int playerId);
   /*
   * State
   */

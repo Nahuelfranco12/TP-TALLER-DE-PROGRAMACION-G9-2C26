@@ -5,8 +5,11 @@
 #include "../world.h"
 
 class ConfirmDayCommand : public Command {
+private:
+    int playerId;
 public:
-  void execute(World &world) override { world.addADayConfirmation(); }
+  explicit ConfirmDayCommand(int playerId) : playerId(playerId) {}
+  void execute(World &world) override { world.addADayConfirmation(playerId); }
 };
 
 #endif // CONFIRM_DAY_COMMAND_H_

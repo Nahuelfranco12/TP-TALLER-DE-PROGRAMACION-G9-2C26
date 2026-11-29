@@ -107,7 +107,7 @@ void ServerReceiver::run() {
         match->push_command(factory.create_cheat_enemies_damage(client_id));
         break;
       case OP_CONFIRM_DAY:
-        match->push_command(factory.create_confirm_day());
+        match->push_command(factory.create_confirm_day(client_id));
         break;
       default:
         throw std::runtime_error("Operación desconocida");
