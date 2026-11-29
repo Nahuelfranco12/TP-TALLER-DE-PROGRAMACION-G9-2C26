@@ -9,6 +9,7 @@ target_sources(taller_tests
     game/player_test.cpp
     game/animals_test.cpp
     game/commands_test.cpp
+    game/commands_move_test.cpp
     game/commands_combat_test.cpp
     game/commands_cheats_test.cpp
     game/commands_chest_test.cpp

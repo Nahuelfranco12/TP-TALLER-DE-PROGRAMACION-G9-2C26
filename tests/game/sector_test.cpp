@@ -1,6 +1,7 @@
 #include "gtest/gtest.h"
 
 #include "server_src/game/entities/entity.h"
+#include "server_src/game/entities/player.h"
 #include "server_src/game/sectors/sector.h"
 
 namespace {
@@ -73,6 +74,41 @@ TEST(SectorTest, MoveRejectsOutOfBounds)
 
     MoveResult result = sector.move(origin, Position(9, 9));
     EXPECT_FALSE(result.success);
+}
+
+TEST(SectorTest, CanMoveToChecksBoundsTerrainAndOccupancy)
+{
+    Sector sector(3, 3, IdSector::FARM, Terrain(true, true, TerrainType::DIRT));
+    Position pos(1, 1);
+    EXPECT_TRUE(sector.canMoveTo(pos));
+
+    EXPECT_FALSE(sector.canMoveTo(Position(9, 9)));
+    sector.blockTile(Position(0, 0), TerrainType::GRASS);
+    EXPECT_FALSE(sector.canMoveTo(Position(0, 0)));
+
+    std::unique_ptr<Entity> entity = std::make_unique<TestEntity>(Position(0, 0));
+    ASSERT_TRUE(sector.tryAddEntity(entity, pos));
+    EXPECT_FALSE(sector.canMoveTo(pos));
+}
+
+TEST(SectorTest, FindFreeNextToFindsNeighbor)
+{
+    Sector sector(3, 3, IdSector::FARM, Terrain(true, true, TerrainType::DIRT));
+    Position center(1, 1);
+    Position result(0, 0);
+    EXPECT_TRUE(sector.findFreeNextTo(center, result));
+}
+
+TEST(SectorTest, PlayerCountTracksPlayers)
+{
+    Sector sector(3, 3, IdSector::FARM, Terrain(true, true, TerrainType::DIRT));
+    EXPECT_EQ(sector.playerCount(), 0u);
+
+    PlayerOutfit outfit(PlayerHats::HAT_DEFAULT, PlayerHairs::BLONDE,
+                        PlayerShirts::TSHIRT_DEFAULT, PlayerPants::PANTS_DEFAULT);
+    std::unique_ptr<Entity> player = std::make_unique<Player>(Position(0, 0), 1, "P1", &sector, outfit);
+    ASSERT_TRUE(sector.tryAddEntity(player, Position(0, 0)));
+    EXPECT_EQ(sector.playerCount(), 1u);
 }
 
 } // namespace

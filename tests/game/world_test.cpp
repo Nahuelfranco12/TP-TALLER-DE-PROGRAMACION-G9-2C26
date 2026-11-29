@@ -87,6 +87,57 @@ TEST(WorldTest, TickStartsNewDayWhenAllPlayersDone)
     EXPECT_EQ(world.state().dayNumber, 2u);
 }
 
+TEST(WorldTest, MetalSetRewardGrantsCoins)
+{
+    World world("mundo", "CODE");
+    world.addSector(std::make_unique<Sector>(4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT)));
+    world.addPlayer(1, "Alice", outfit(), IdSector::FARM);
+    world.getPlayer(1)->setCoins(0);
+
+    world.recordProgress(GoalTypes(MineralTypes::COAL), SET_METALS_COUNT_COAL);
+    world.recordProgress(GoalTypes(MineralTypes::LAPIZLAZULI), SET_METALS_COUNT_LAPIZLAZULI);
+    world.recordProgress(GoalTypes(MineralTypes::IRON), SET_METALS_COUNT_IRON);
+    world.recordProgress(GoalTypes(MineralTypes::GOLD), SET_METALS_COUNT_GOLD);
+
+    EXPECT_EQ(world.getPlayer(1)->getCoins(), SET_METALS_RECOMPENSE_GOLD);
+}
+
+TEST(WorldTest, EndDayKeepsPlayerInFarm)
+{
+    World world("mundo", "CODE");
+    world.addSector(std::make_unique<Sector>(4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT)));
+    world.addPlayer(1, "Alice", outfit(), IdSector::FARM);
+
+    world.endDay();
+    EXPECT_EQ(world.getPlayer(1)->getActualSector()->getId(), IdSector::FARM);
+}
+
+TEST(WorldTest, GrowthAndCavernCheatsDoNotCrash)
+{
+    World world("mundo", "CODE");
+    world.addSector(std::make_unique<Sector>(4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT)));
+    world.growthCheatAll();
+    world.cavernCheat();
+    world.endDayCheat();
+    EXPECT_LT(world.state().time.hours, 24);
+}
+
+TEST(WorldTest, SpawnEnemyAndMerchantInFarm)
+{
+    World world("mundo", "CODE");
+    world.addSector(std::make_unique<Sector>(4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT)));
+    EXPECT_TRUE(world.spawnEnemy(IdSector::FARM, Position(1, 1), EnemyType::SKELETON));
+    EXPECT_TRUE(world.spawnMerchant(IdSector::FARM, Position(2, 2), MerchantType::PIERRE));
+}
+
+TEST(WorldTest, TickReturnsFalseBeforeDayEnd)
+{
+    World world("mundo", "CODE");
+    world.addSector(std::make_unique<Sector>(4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT)));
+    world.addPlayer(1, "Alice", outfit(), IdSector::FARM);
+    EXPECT_FALSE(world.tick());
+}
+
 TEST(WorldTest, DayStateHelpers)
 {
     World world("mundo", "CODE");
