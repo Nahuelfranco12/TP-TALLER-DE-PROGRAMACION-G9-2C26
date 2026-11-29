@@ -37,17 +37,29 @@ ItemSubtype subtipoDe(const ItemState &item) {
   throw std::logic_error(ERROR_ADAPTADOR_ITEM_SIN_SUBTIPO);
 }
 
-std::vector<CamaGuardada> camasDe(const World &mundo, const WorldState &estado) {
-  std::vector<CamaGuardada> camas;
+void actualizarCama(std::vector<CamaGuardada> &camas, CamaGuardada cama) {
+  for (CamaGuardada &guardada : camas) {
+    // cppcheck-suppress useStlAlgorithm
+    if (guardada.duenio == cama.duenio) {
+      guardada = std::move(cama);
+      return;
+    }
+  }
+  camas.push_back(std::move(cama));
+}
+
+void actualizarCamas(std::vector<CamaGuardada> &camas, const World &mundo, const WorldState &estado) {
+  const std::map<int, Player *> jugadores = mundo.getPlayers();
   for (const SectorState &sector : estado.sectors)
-    for (const EntityState &entidad : sector.entities)
-      if (entidad.type == EntityTypes::FURNITURE &&
-          entidad.furniture.type == FurnitureType::BED) {
-        const Player *duenio = mundo.getPlayers().at(entidad.bed.ownerId);
-        camas.push_back(CamaGuardada{duenio->getName(), sector.id,
-                                     entidad.position.x, entidad.position.y});
-      }
-  return camas;
+    for (const EntityState &entidad : sector.entities) {
+      if (entidad.type != EntityTypes::FURNITURE ||
+          entidad.furniture.type != FurnitureType::BED)
+        continue;
+      auto duenio = jugadores.find(entidad.bed.ownerId);
+      if (duenio == jugadores.end())
+        continue;
+      actualizarCama(camas, CamaGuardada{duenio->second->getName(), sector.id, entidad.position.x, entidad.position.y});
+    }
 }
 
 bool esGuardable(const ItemState &item) {
@@ -304,7 +316,7 @@ PartidaGuardada extraerPartida(const World &mundo,
   partida.granja.cofres = cofresDe(estado);
   partida.granja.animales = animalesDe(estado);
   partida.granja.decoraciones = decoracionesDe(estado);
-  partida.camas = camasDe(mundo, estado);
+  actualizarCamas(partida.camas, mundo, estado);
   return partida;
 }
 
