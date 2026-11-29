@@ -18,7 +18,7 @@ public:
 
 TEST(InventoryTest, StacksCompatibleItems)
 {
-    Inventory inventory;
+    Inventory inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK);
 
     EXPECT_TRUE(inventory.addItem(std::make_unique<MineralItem>(PRICE_COAL,
                                                                  MineralTypes::COAL)));
@@ -32,7 +32,7 @@ TEST(InventoryTest, StacksCompatibleItems)
 
 TEST(InventoryTest, RejectsDuplicateTools)
 {
-    Inventory inventory;
+    Inventory inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK);
 
     EXPECT_TRUE(inventory.addTool(std::make_unique<Tool>(AvailableTools::PICKAXE)));
     EXPECT_FALSE(inventory.addTool(std::make_unique<Tool>(AvailableTools::PICKAXE)));
@@ -42,7 +42,7 @@ TEST(InventoryTest, RejectsDuplicateTools)
 
 TEST(InventoryTest, EnforcesItemSlotLimit)
 {
-    Inventory inventory;
+    Inventory inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK);
     for (int index = 0; index < MAX_INVENTORY_ITEMS; ++index)
         ASSERT_TRUE(inventory.addItem(std::make_unique<NonStackingItem>(index)));
 
@@ -52,8 +52,8 @@ TEST(InventoryTest, EnforcesItemSlotLimit)
 
 TEST(InventoryTest, GivesAnExistingSlotToAnotherInventory)
 {
-    Inventory giver;
-    Inventory receiver;
+    Inventory giver(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK);
+    Inventory receiver(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK);
     ASSERT_TRUE(giver.addItem(std::make_unique<Seed>(10, CropTypes::POTATO)));
 
     EXPECT_TRUE(giver.giveSlotTo(0, receiver));
@@ -66,7 +66,7 @@ TEST(InventoryTest, GivesAnExistingSlotToAnotherInventory)
 
 TEST(InventoryTest, StackFilledMaxCapacity)
 {
-    Inventory inventory;
+    Inventory inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK);
     
     for (size_t i = 0; i < MAX_INVETORY_STACK; i++)
         EXPECT_TRUE(inventory.addItem(std::make_unique<MineralItem>(PRICE_COAL,
@@ -78,7 +78,7 @@ TEST(InventoryTest, StackFilledMaxCapacity)
 
 TEST(InventoryTest, StackTryFillMoreThanMaxCapacity)
 {
-    Inventory inventory;
+    Inventory inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK);
 
     for (size_t i = 0; i < MAX_INVETORY_STACK; i++)
         ASSERT_TRUE(inventory.addItem(

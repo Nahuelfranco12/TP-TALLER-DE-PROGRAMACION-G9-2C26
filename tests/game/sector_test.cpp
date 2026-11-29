@@ -54,4 +54,25 @@ TEST(SectorTest, TillsArableTilesOnce)
     EXPECT_FALSE(sector.till(Position(9, 9)));
 }
 
+TEST(SectorTest, FindFreePositionAndEmpty)
+{
+    Sector sector(3, 3, IdSector::FARM, Terrain(true, true, TerrainType::DIRT));
+    Position pos(1, 1);
+    EXPECT_TRUE(sector.isEmpty(pos));
+
+    Position freePos(0, 0);
+    EXPECT_TRUE(sector.findFreePosition(freePos));
+}
+
+TEST(SectorTest, MoveRejectsOutOfBounds)
+{
+    Sector sector(3, 3, IdSector::FARM, Terrain(true, true, TerrainType::DIRT));
+    Position origin(1, 1);
+    std::unique_ptr<Entity> entity = std::make_unique<TestEntity>(Position(0, 0));
+    ASSERT_TRUE(sector.tryAddEntity(entity, origin));
+
+    MoveResult result = sector.move(origin, Position(9, 9));
+    EXPECT_FALSE(result.success);
+}
+
 } // namespace

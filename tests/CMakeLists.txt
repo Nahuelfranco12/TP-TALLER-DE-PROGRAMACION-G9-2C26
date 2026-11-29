@@ -4,7 +4,13 @@ target_sources(taller_tests
     game/position_test.cpp
     game/sector_test.cpp
     game/inventory_test.cpp
-    game/entities_world_test.cpp
+    game/mineral_test.cpp
+    game/crop_test.cpp
+    game/player_test.cpp
+    game/animals_test.cpp
     game/commands_test.cpp
+    game/commands_combat_test.cpp
+    game/world_test.cpp
     game/cavern_sector_test.cpp
+    game/sets_test.cpp
 )
