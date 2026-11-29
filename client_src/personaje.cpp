@@ -204,15 +204,26 @@ void Personaje::dibujar(Renderer &renderer, int camara_x, int camara_y) {
     rebote = 0;
   }
 
-  int x = tile_x * TAMANIO_TILE - camara_x;
-  int y = tile_y * TAMANIO_TILE - TAMANIO_TILE - camara_y;
-  dibujar_capas(renderer, x, y, TAMANIO_TILE, columna, fila_cuerpo, mirando,
-                rebote, angulo_caida());
-  if (!muerto) {
-    dibujar_herramienta(renderer, x, y, TAMANIO_TILE);
-  }
+//   int x = tile_x * TAMANIO_TILE - camara_x;
+//   int y = tile_y * TAMANIO_TILE - TAMANIO_TILE - camara_y;
+//   dibujar_capas(renderer, x, y, TAMANIO_TILE, columna, fila_cuerpo, mirando,
+//                 rebote, angulo_caida());
+//   if (!muerto) {
+//     dibujar_herramienta(renderer, x, y, TAMANIO_TILE);
+//   }
+//
+//   int barra_x = x + TAMANIO_TILE / 2 - BARRA_ANCHO / 2;
 
-  int barra_x = x + TAMANIO_TILE / 2 - BARRA_ANCHO / 2;
+//esta version es con el personaje mas chico
+	int x = tile_x * TAMANIO_TILE + TAMANIO_TILE / 2 - LADO_PERSONAJE / 2 - camara_x;
+	int y = (tile_y + 1) * TAMANIO_TILE - 2 * LADO_PERSONAJE - camara_y;
+	dibujar_capas(renderer, x, y, LADO_PERSONAJE, columna, fila_cuerpo, mirando,
+	              rebote, angulo_caida());
+	if (!muerto) {
+	  dibujar_herramienta(renderer, x, y, LADO_PERSONAJE);
+	}
+
+	int barra_x = x + LADO_PERSONAJE / 2 - BARRA_ANCHO / 2;
   int barra_energia_y = y - BARRA_ALTO - BARRA_SEPARACION;
   int barra_vida_y = barra_energia_y - BARRA_ALTO - BARRA_SEPARACION;
   const SDL2pp::Color color_vida = COLOR_BARRA_VIDA;
