@@ -347,10 +347,17 @@ void restaurarCama(World &mundo, Player &jugador, const PartidaGuardada &partida
   for (const CamaGuardada &cama : partida.camas) {
     if (cama.duenio != jugador.getName())
       continue;
+    Sector *sector = mundo.getSector(cama.sector);
     Position posicion(cama.x, cama.y);
-    std::unique_ptr<Entity> entidad = std::make_unique<Bed>(posicion, jugador.getId());
-    if (mundo.getSector(cama.sector)->tryAddEntity(entidad, posicion))
-      jugador.getInventory().remove(BedItem(jugador.getId()), 1);
+    Bed *existente = dynamic_cast<Bed *>(sector->getEntity(posicion));
+    if (existente) {
+      existente->setOwnerId(jugador.getId());
+    } else {
+      std::unique_ptr<Entity> entidad = std::make_unique<Bed>(posicion, jugador.getId());
+      if (!sector->tryAddEntity(entidad, posicion))
+        return;
+    }
+    jugador.getInventory().remove(BedItem(jugador.getId()), 1);
     return;
   }
 }
