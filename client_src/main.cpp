@@ -225,7 +225,11 @@ int main(int argc, char *argv[]) try {
         GamePositionDto posicion_npc;
 
         int casillero_cofre = 0;
-        if (ventana_cofre.click(mouse_x, mouse_y, window.GetWidth(),
+        if(interfaz.click_fin_dia(mouse_x, mouse_y)) {
+          client.send_confirm_day();
+        } else if (interfaz.hay_fin_de_dia()) {
+          // nada
+        } else if (ventana_cofre.click(mouse_x, mouse_y, window.GetWidth(),
                                 window.GetHeight(), casillero_cofre)) {
           client.send_chest_move(casillero_cofre, false);
         } else if (ventana_cofre.esta_abierta() &&
@@ -431,6 +435,7 @@ int main(int argc, char *argv[]) try {
       chat.agregar(state.chat);
       ventana_cofre.actualizar(state.entities);
       interfaz.actualizar_tiempo(renderer, state.time, state.dayNumber);
+      interfaz.actualizar_fin_dia(state.waitingNewDayConfirmation);
 
       // Cambio de zona y música
       if (state.type != zona) {
@@ -534,7 +539,7 @@ int main(int argc, char *argv[]) try {
       corriendo = false;
     }
 
-    bool puede_caminar = !pueblo.hay_tienda_abierta() && !centro.hay_set_abierto() && !personaje.esta_muerto();
+    bool puede_caminar = !pueblo.hay_tienda_abierta() && !centro.hay_set_abierto() && !personaje.esta_muerto() && !interfaz.hay_fin_de_dia();
     if (puede_caminar) {
       const Uint8 *teclado = SDL_GetKeyboardState(nullptr);
       if (teclado[SDL_GetScancodeFromKey(TECLA_ARRIBA)]) {
@@ -626,8 +631,8 @@ int main(int argc, char *argv[]) try {
 
     // Mapa del mundo (M)
     if (viendo_mapa) {
-      mapa_mundo.dibujar(renderer, window.GetWidth(), window.GetHeight(), zona,
-                         personaje);
+      mapa_mundo.dibujar(renderer, window.GetWidth(), window.GetHeight(), ultimo_estado.playerLocations,
+                         client.get_my_id(), personaje);
     }
 
     interfaz.dibujar(renderer, audio);
@@ -643,6 +648,8 @@ int main(int argc, char *argv[]) try {
     if (!viendo_mapa) {
       inventario.dibujar(renderer, window.GetWidth(), window.GetHeight());
     }
+
+    interfaz.dibujar_fin_dia(renderer);
 
     renderer.Present();
 

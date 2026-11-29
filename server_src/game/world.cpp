@@ -297,46 +297,22 @@ void World::applySetReward(SetType type) {
     break;
   }
 }
-//ESTA VERSION FUNCIONA, DESCOMENTAR CUANDO SE AGREGUE LA PANTALLA DEL OK
-// bool World::tick() {
-//   if (dayIsOver()) {
-//     if(newDayConfirmations >= players.size()) {
-//       moneySetRewardActive = false;
-//       dayTick = 0;
-//       dayNumber++;
-//       endDay();
-//       newDayConfirmations = 0;
-//       if (moneySetRewardPending) {
-//         moneySetRewardActive = true;
-//         moneySetRewardPending = false;
-//       }
-//       return true;
-//     }
-//     return false;
-//   }
-//
-//   newDayConfirmations = 0;
-//   for (auto &[id, sector] : sectors) {
-//     sector->tick();
-//   }
-//
-//   dayTick++;
-//   return false;
-// }
 
-// ESTO NO FUNCIONA, ES PARA PROBAR LA PERSISTENCIA, DESPUES BORRARLO!!!
 bool World::tick() {
   if (dayIsOver()) {
-    moneySetRewardActive = false;
-    dayTick = 0;
-    dayNumber++;
-    endDay();
-    newDayConfirmations = 0;
-    if (moneySetRewardPending) {
-      moneySetRewardActive = true;
-      moneySetRewardPending = false;
+    if(newDayConfirmations >= players.size()) {
+      moneySetRewardActive = false;
+      dayTick = 0;
+      dayNumber++;
+      endDay();
+      newDayConfirmations = 0;
+      if (moneySetRewardPending) {
+        moneySetRewardActive = true;
+        moneySetRewardPending = false;
+      }
+      return true;
     }
-    return true;
+    return false;
   }
 
   newDayConfirmations = 0;
@@ -393,6 +369,29 @@ void World::respawnNextTo(Player &player, Sector &sector, Position spot) {
     return;
 
   Sector *origin = player.getActualSector();
+
+  // Registrar supervivencia de la calavera si se sale de un nivel de caverna
+  // sin haber recibido dano.
+  if (origin && origin->getId() >= IdSector::CAVERN_LEVEL_1 &&
+      origin->getId() <= IdSector::CAVERN_LEVEL_10 &&
+      !player.tookDamageInCavern()) {
+    SetFight *fightSet = nullptr;
+    for (const auto &set : sets) {
+      if (set->type() == SetType::FIGHT) {
+        fightSet = dynamic_cast<SetFight *>(set.get());
+        break;
+      }
+    }
+    if (fightSet) {
+      bool wasComplete = fightSet->isComplete();
+      fightSet->recordSkullSurvival(origin->getId());
+      if (!wasComplete && fightSet->isComplete() && !fightSet->isRewardApplied()) {
+        applySetReward(SetType::FIGHT);
+        fightSet->markRewardApplied();
+      }
+    }
+  }
+
   origin->closeChestsOf(player.getId());
   std::unique_ptr<Entity> entity = origin->removeEntity(player.position);
   if (!entity)

@@ -47,6 +47,14 @@ private:
   SDL2pp::Rect boton_aceptar;
   SDL2pp::Rect boton_rechazar;
 
+  // Fin del día
+  bool fin_de_dia = false;
+  bool confirme_dia = false;
+  SDL2pp::Texture texto_fin_dia;
+  SDL2pp::Texture texto_esperando;
+  SDL2pp::Texture texto_continuar;
+  SDL2pp::Rect boton_continuar;
+
   static void dibujar_boton(SDL2pp::Renderer &renderer,
                             const SDL2pp::Rect &boton, SDL2pp::Texture &texto);
 
@@ -75,5 +83,13 @@ public:
   size_t obtener_monedas() const;
 
   void actualizar_monedas(SDL2pp::Renderer &renderer, size_t nuevas_monedas);
+
+  void actualizar_fin_dia(bool esperando);
+
+  bool hay_fin_de_dia() const;
+  
+  bool click_fin_dia(int x, int y);
+
+  void dibujar_fin_dia(SDL2pp::Renderer &renderer);
 };
 #endif

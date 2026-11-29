@@ -4,8 +4,11 @@
 #include "../entities/enemies/enemies_factory.h"
 #include "sector.h"
 
+#include <map>
 #include <memory>
 #include <random>
+#include <set>
+#include <utility>
 #include <vector>
 
 struct EnemySpawnConfig {
@@ -28,6 +31,8 @@ struct CavernLevelConfig {
 class CavernSector : public Sector {
 private:
   CavernLevelConfig config;
+  // posiciones reservadas para las puertas
+  std::set<Position> reservedPositions;
   int nextOrcGroupId = 0;
   bool pendingReset = false;
   std::mt19937 rng;
@@ -40,6 +45,7 @@ private:
   void spawnTraps();
   void clearEntities();
   void initEntities();
+  bool isSpawnable(Position pos) const;
   Position randomFreePosition();
   Position randomNearPosition(Position center, int radius);
 
@@ -47,10 +53,12 @@ public:
   CavernSector(size_t width, size_t height, IdSector id,
                const CavernLevelConfig &config,
                std::map<Position, TerrainDecoration> decorations = {},
-               std::vector<Building> buildings = {})
+               std::vector<Building> buildings = {},
+               std::set<Position> reservedPositions = {})
       : Sector(width, height, id, Terrain(true, false, TerrainType::GROUND),
                std::move(decorations), std::move(buildings)),
-        config(config), enemiesFactory() {
+        config(config), reservedPositions(std::move(reservedPositions)),
+        enemiesFactory() {
     initEntities();
   }
 

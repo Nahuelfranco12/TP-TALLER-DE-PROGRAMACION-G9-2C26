@@ -11,7 +11,7 @@
 #include "persistencia/archivo_partida.h"
 
 Lobby::Lobby(const std::filesystem::path &maps_directory)
-    : maps(load_maps(maps_directory)) {}
+    : maps_directory(maps_directory), maps(load_maps(maps_directory)) {}
 
 std::vector<MapInfoDto>
 Lobby::load_maps(const std::filesystem::path &maps_directory) {
@@ -55,6 +55,7 @@ Lobby::load_maps(const std::filesystem::path &maps_directory) {
 std::string Lobby::create_match(const std::string &name,
                                 const std::string &map_path) {
   std::lock_guard<std::mutex> lock(mutex);
+  this->maps = load_maps(this->maps_directory);
   auto selected_map = std::find_if(
       maps.begin(), maps.end(), [&map_path](const MapInfoDto &map) {
         return map.path == map_path;
@@ -127,6 +128,7 @@ std::vector<MatchInfoDto> Lobby::list_matches() {
 
 std::vector<MapInfoDto> Lobby::list_maps() {
   std::lock_guard<std::mutex> lock(mutex);
+  this->maps = load_maps(this->maps_directory);
   return maps;
 }
 

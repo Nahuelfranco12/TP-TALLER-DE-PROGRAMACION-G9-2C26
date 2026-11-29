@@ -18,6 +18,7 @@ class Lobby {
 private:
   std::mutex mutex;
   std::map<std::string, std::unique_ptr<Match>> matches;
+  std::filesystem::path maps_directory;
   std::vector<MapInfoDto> maps;
   std::mt19937 rng{std::random_device{}()};
   std::string generate_code();

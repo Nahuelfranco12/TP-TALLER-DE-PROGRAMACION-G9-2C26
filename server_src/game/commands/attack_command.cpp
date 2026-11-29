@@ -73,11 +73,6 @@ void AttackCommand::execute(World &world) {
         if (orcGroupId >= 0)
           fightSet->recordOrcKill(orcGroupId);
         break;
-      case EnemyType::SKULL_BLUE:
-      case EnemyType::SKULL_GREEN:
-        if (!player->tookDamageInCavern())
-          fightSet->recordSkullSurvival(sectorId);
-        break;
       default:
         break;
       }

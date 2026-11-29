@@ -45,9 +45,9 @@ public:
         terrain = Terrain(terrain.isTransitable(), terrain.isArable(),
                           terrain.getTerrainType(), decoration);
       }
+    }
     for (const Building &building : buildings)
       placeBuilding(building);
-    }
   }
   virtual ~Sector() = default;
 
@@ -61,7 +61,7 @@ public:
       return;
     tiles[pos.x][pos.y] = Terrain(false, false, type, TerrainDecoration::NONE);
   }
-    
+
   bool assignBuildingOwner(BuildingType type, int ownerId);
   std::optional<Building> findBuilding(BuildingType type) const;
   bool placeBuilding(const Building &building);
