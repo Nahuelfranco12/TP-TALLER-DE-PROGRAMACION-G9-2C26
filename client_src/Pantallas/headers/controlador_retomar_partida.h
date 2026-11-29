@@ -1,6 +1,8 @@
 #ifndef CONTROLADOR_RETOMAR_PARTIDA_H_
 #define CONTROLADOR_RETOMAR_PARTIDA_H_
 
+#include <QString>
+
 #include "controlador_pagina.h"
 #include "dibujar_personaje.h"
 #include "dtos_pantallas.h"
@@ -21,6 +23,8 @@ private:
   DatosPartida &datosPartida;
   const DibujarPersonaje &dibujante;
   ServicioLobby &servicio;
+  QString nombreBuscado;
+  void buscarPartidas();
   void pedirYMostrarPartidas();
   void jugarPartidaElegida();
 };
