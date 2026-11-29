@@ -158,12 +158,16 @@ std::vector<SavedMatchInfoDto> Lobby::list_saved_matches() {
   return saved_matches;
 }
 
-Match *Lobby::find_match(const std::string &code) {
+Match *Lobby::join_match(const std::string &code, int client_id,
+                         Queue<WorldState> &to_send_queue) {
   std::lock_guard<std::mutex> lock(mutex);
   auto map_iterator = matches.find(code);
   if (map_iterator == matches.end())
     return nullptr;
-  return map_iterator->second.get();
+  Match *match = map_iterator->second.get();
+  if (!match->join(client_id, to_send_queue))
+    return nullptr;
+  return match;
 }
 
 std::string Lobby::generate_code() {

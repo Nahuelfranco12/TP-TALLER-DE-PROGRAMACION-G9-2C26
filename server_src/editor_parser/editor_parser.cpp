@@ -330,6 +330,7 @@ World EditorParser::operator()() const {
 
     World world(*name, this->code);
     parseFarm(world, route);
+    world.createCabins();
     parseVillage(world, route);
     parseCavern(world, route);
 

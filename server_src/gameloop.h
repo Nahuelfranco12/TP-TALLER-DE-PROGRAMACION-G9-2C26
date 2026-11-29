@@ -43,6 +43,8 @@ public:
            PartidaGuardada initial_save, bool resumed);
 
   void run() override;
+
+  size_t cabin_count() const;
 };
 
 #endif
