@@ -20,10 +20,10 @@ private:
   bool triggered;
 
 public:
-  Trap(size_t pos_x, size_t pos_y, EnemyType trapType,
+  Trap(Position position, EnemyType trapType,
        DirectionDto direction, int damage, size_t activeTicks,
        size_t inactiveTicks)
-      : Entity(pos_x, pos_y, EntityTypes::ENEMY), trapType(trapType),
+      : Entity(position, EntityTypes::ENEMY), trapType(trapType),
         direction(direction), damage(damage), activeTicks(activeTicks),
         inactiveTicks(inactiveTicks), remainingTicks(inactiveTicks),
         active(false), triggered(false) {}

@@ -10,7 +10,7 @@ private:
 
 public:
   Decoration(Position position, FurnitureType decorationType)
-      : Entity(position.x, position.y, EntityTypes::FURNITURE),
+      : Entity(position, EntityTypes::FURNITURE),
         decorationType(decorationType) {}
 
   EntityState entityState() const override {

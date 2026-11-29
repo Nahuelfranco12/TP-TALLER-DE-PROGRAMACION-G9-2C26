@@ -164,6 +164,16 @@ std::vector<MatchInfoDto> Client::list_matches() {
   return protocol.receive_match_list();
 }
 
+std::vector<SavedMatchInfoDto> Client::list_saved_matches(const std::string &player_name) {
+  protocol.send_list_saved_matches(player_name);
+  return protocol.receive_saved_match_list();
+}
+
+bool Client::resume_match(const std::string &code) {
+  protocol.send_resume_match(code);
+  return protocol.receive_resume_result();
+}
+
 bool Client::join_match(const std::string &code, const std::string &player_name,
                         const PlayerOutfitDto &outfit) {
   protocol.send_join_match(code, player_name, outfit);

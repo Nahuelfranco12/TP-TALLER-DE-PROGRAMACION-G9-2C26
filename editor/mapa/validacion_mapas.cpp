@@ -1,6 +1,5 @@
 #include "validacion_mapas.h"
 
-#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <utility>
@@ -12,10 +11,21 @@
 
 namespace {
 template <typename T> int contarObjetosDeTipo(const MapaZona<T> &zona, T tipo) {
-  return static_cast<int>(
-      std::ranges::count_if(zona.objetos(), [tipo](const auto &objeto) {
-        return objeto.tipo == tipo;
-      }));
+  int cantidad = 0;
+  for (const ObjetoColocado<T> &objeto : zona.objetos())
+    if (objeto.tipo == tipo)
+      // cppcheck-suppress useStlAlgorithm
+      ++cantidad;
+  return cantidad;
+}
+
+int contarCabanias(const MapaZona<ElementosGranja> &granja) {
+  int cantidad = 0;
+  for (const ObjetoColocado<ElementosGranja> &objeto : granja.objetos())
+    if (esCabania(objeto.tipo))
+      // cppcheck-suppress useStlAlgorithm
+      ++cantidad;
+  return cantidad;
 }
 
 std::string mensajeConLugar(const std::string &lugar,
@@ -33,10 +43,7 @@ std::string mensajeSobra(const std::string &zona, const std::string &elemento) {
 
 void validarGranja(const MapaZona<ElementosGranja> &granja,
                    std::vector<std::string> &errores) {
-  int cabanias = static_cast<int>(
-      std::ranges::count_if(granja.objetos(), [](const auto &objeto) {
-        return esCabania(objeto.tipo);
-      }));
+  int cabanias = contarCabanias(granja);
   if (cabanias < VALIDACION_CABANIAS_MINIMAS)
     errores.push_back(
         mensajeConLugar(VALIDACION_TEXTO_ZONA_GRANJA,
@@ -68,12 +75,14 @@ void validarPueblo(const MapaZona<ElementosPueblo> &pueblo,
       errores.push_back(mensajeFalta(VALIDACION_TEXTO_ZONA_PUEBLO, nombre));
 }
 
-struct ReglaCaverna {
-  ElementosCaverna tipo;
-  const char *nombre;
-  bool vaEnPrimerNivel;
-  bool vaEnUltimoNivel;
-};
+bool estaEnLaParedDeArriba(const MapaZona<ElementosCaverna> &nivel,
+                           const ObjetoColocado<ElementosCaverna> &objeto) {
+  TamanioEnCeldas tamanio = tamanioEnCeldasDe(objeto.tipo);
+  bool enLaFilaDeArriba = objeto.y == 0;
+  bool lejosDelExtremoIzquierdo = objeto.x > 0;
+  bool lejosDelExtremoDerecho = objeto.x + tamanio.ancho < nivel.ancho();
+  return enLaFilaDeArriba && lejosDelExtremoIzquierdo && lejosDelExtremoDerecho;
+}
 
 void validarCaverna(const std::vector<MapaZona<ElementosCaverna>> &niveles,
                     std::vector<std::string> &errores) {
@@ -98,6 +107,12 @@ void validarCaverna(const std::vector<MapaZona<ElementosCaverna>> &niveles,
       errores.push_back(mensajeFalta(nivel, TEXTO_ESCALERA));
     if (esPrimero && hayEscalera)
       errores.push_back(mensajeSobra(nivel, TEXTO_ESCALERA));
+
+    for (const ObjetoColocado<ElementosCaverna> &objeto : niveles[i].objetos())
+      if (objeto.tipo == ElementosCaverna::Escalera &&
+          !estaEnLaParedDeArriba(niveles[i], objeto))
+        errores.push_back(
+            mensajeConLugar(nivel, VALIDACION_TEXTO_ESCALERA_PARED));
   }
 }
 } // namespace

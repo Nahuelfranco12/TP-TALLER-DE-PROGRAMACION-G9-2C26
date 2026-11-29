@@ -5,6 +5,10 @@
 #include <memory>
 #include <string>
 #include <toml++/toml.hpp>
+#include <utility>
+#include <cctype>
+
+#include "persistencia/archivo_partida.h"
 
 Lobby::Lobby(const std::filesystem::path &maps_directory)
     : maps(load_maps(maps_directory)) {}
@@ -59,16 +63,58 @@ std::string Lobby::create_match(const std::string &name,
     return {};
 
   std::string code = generate_code();
+  std::string folder = carpetaDePartida(code);
+  PartidaGuardada initial_save;
+  initial_save.nombre = name;
+  initial_save.codigo = code;
   try {
-    auto match = std::make_unique<Match>(name, selected_map->path, code);
+    copiarMapa(selected_map->path, folder);
+    escribirPartida(initial_save, folder);
+    auto match = std::make_unique<Match>(rutaMapaGuardado(folder),
+                                         std::move(initial_save), false);
     matches.emplace(code, std::move(match));
   } catch (const std::exception &exception) {
     std::cerr << "No se pudo crear la partida con el mapa '" << map_path
               << "': " << exception.what() << '\n';
+    // Do not leave a half-created save behind.
+    std::error_code error;
+    std::filesystem::remove_all(folder, error);
     return {};
   }
   return code;
 }
+
+bool Lobby::resume_match(const std::string &code) {
+  if (!is_valid_code(code))
+    return false;
+  std::lock_guard<std::mutex> lock(mutex);
+  if (matches.count(code) != 0)
+    return true;
+
+  std::string folder = carpetaDePartida(code);
+  try {
+    PartidaGuardada saved = cargarPartida(folder);
+    auto match = std::make_unique<Match>(rutaMapaGuardado(folder),
+                                         std::move(saved), true);
+    matches.emplace(code, std::move(match));
+  } catch (const std::exception &exception) {
+    std::cerr << "No se pudo retomar la partida '" << code
+              << "': " << exception.what() << '\n';
+    return false;
+  }
+  return true;
+}
+
+bool Lobby::is_valid_code(const std::string &code) {
+  if (code.empty())
+    return false;
+  for (char character : code) {
+    if (!std::isalnum(static_cast<unsigned char>(character)))
+      return false;
+  }
+  return true;
+}
+
 std::vector<MatchInfoDto> Lobby::list_matches() {
   std::lock_guard<std::mutex> lock(mutex);
   std::vector<MatchInfoDto> matches_info;
@@ -84,12 +130,47 @@ std::vector<MapInfoDto> Lobby::list_maps() {
   return maps;
 }
 
-Match *Lobby::find_match(const std::string &code) {
+std::vector<SavedMatchInfoDto>
+Lobby::list_saved_matches(const std::string &player_name) {
+  std::vector<SavedMatchInfoDto> saved_matches;
+  for (const PartidaGuardada &partida : listarPartidas()) {
+    if (partida.nombre.empty() || partida.codigo.empty())
+      continue;
+    SavedMatchInfoDto info;
+    info.code = partida.codigo;
+    info.name = partida.nombre;
+    info.day = static_cast<int>(partida.dia);
+    info.multiplayer = partida.multiplayer;
+    for (const JugadorGuardado &jugador : partida.jugadores) {
+      if (jugador.nombre.empty() || jugador.nombre != player_name)
+        continue;
+      SavedCharacterDto character;
+      character.name = jugador.nombre;
+      character.outfit.hat = static_cast<PlayerHatsDto>(jugador.outfit.gorro);
+      character.outfit.hair = static_cast<PlayerHairsDto>(jugador.outfit.pelo);
+      character.outfit.tshirt =
+          static_cast<PlayerTShirtsDto>(jugador.outfit.remera);
+      character.outfit.pants =
+          static_cast<PlayerPantsDto>(jugador.outfit.pantalon);
+      info.characters.push_back(std::move(character));
+    }
+    if (info.characters.empty())
+      continue;
+    saved_matches.push_back(std::move(info));
+  }
+  return saved_matches;
+}
+
+Match *Lobby::join_match(const std::string &code, int client_id,
+                         Queue<WorldState> &to_send_queue) {
   std::lock_guard<std::mutex> lock(mutex);
   auto map_iterator = matches.find(code);
   if (map_iterator == matches.end())
     return nullptr;
-  return map_iterator->second.get();
+  Match *match = map_iterator->second.get();
+  if (!match->join(client_id, to_send_queue))
+    return nullptr;
+  return match;
 }
 
 std::string Lobby::generate_code() {
@@ -102,7 +183,9 @@ std::string Lobby::generate_code() {
       code += LETTERS[letter(rng)];
     for (int i = 0; i < 2; ++i)
       code += static_cast<char>('0' + digit(rng));
-    if (matches.count(code) == 0)
+    std::error_code error;
+    if (matches.count(code) == 0 &&
+        !std::filesystem::exists(carpetaDePartida(code), error))
       return code;
   }
 }

@@ -36,13 +36,10 @@ private:
   size_t dayNumber;
   size_t newDayConfirmations = 0;
 
-
   bool moneySetRewardPending = false;
   bool moneySetRewardActive = false;
 
   Sector *findSectorOf(const Player *player);
-  bool sendPlayerToFarm(Player *player, Sector &farm);
-  void sendPlayersToFarm();
   void respawnNextTo(Player &player, Sector &sector, Position spot);
   bool dayIsOver() const;
 
@@ -64,7 +61,7 @@ public:
                DoorType typeOrigin = DoorType::VillageEntry,
                DoorType typeDestine = DoorType::VillageEntry);
 
-  bool createCabin(int playerId, Position top);
+  void createCabins();
 
   /*
   * Entities
@@ -72,7 +69,7 @@ public:
   void addPlayer(int id, const std::string &name, PlayerOutfit outfit,
                  IdSector idSector);
   void removePlayer(int id);
-  bool spawnAnimal(IdSector sectorId, Position pos, AnimalType type);
+  bool spawnAnimal(IdSector sectorId, Position pos, AnimalType type, size_t progress = 0);
   bool spawnEnemy(IdSector sectorId, Position pos, EnemyType type);
   bool spawnMerchant(IdSector sectorId, Position pos, MerchantType type);
 
@@ -83,6 +80,7 @@ public:
   const std::map<int, Player *> getPlayers() const;
   Sector *getSector(IdSector id);
   const Sector *getSector(IdSector id) const;
+  size_t getCabinCount() const;
 
   /*
   * Cheats
@@ -101,7 +99,7 @@ public:
   void clearChat();
   Player *getPlayerByName(const std::string &name);
 
-  void tick();
+  bool tick();
   void endDay();
   Bed *findBedOf(int playerId, Sector *&bedSector);
 

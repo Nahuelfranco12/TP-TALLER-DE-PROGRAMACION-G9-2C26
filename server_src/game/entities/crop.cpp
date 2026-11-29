@@ -26,10 +26,10 @@ double delayPenalty(size_t ticks) {
 }
 } // namespace
 
-Crop::Crop(Position position, CropTypes type)
-    : Entity(position.x, position.y, EntityTypes::CROP), type(type),
-      config(cropConfig(type)), extraHarvestsLeft(config.extraHarvests),
-      luck(rollLuck()) {
+Crop::Crop(Position position, CropTypes type, size_t growthTicks, size_t sinceWatered, size_t thirstyTicks, size_t readyTicks, size_t extraHarvestLeft, double luck)
+    : Entity(position, EntityTypes::CROP), type(type),
+      config(cropConfig(type)), growthTicks(growthTicks), sinceWatered(sinceWatered), thirstyTicks(thirstyTicks), readyTicks(readyTicks), extraHarvestsLeft(extraHarvestLeft > 0 ? extraHarvestLeft : config.extraHarvests),
+      luck(luck != 0 ? luck : rollLuck()) {
   // Recien plantada
   sinceWatered = waterIntervalTicks();
 }

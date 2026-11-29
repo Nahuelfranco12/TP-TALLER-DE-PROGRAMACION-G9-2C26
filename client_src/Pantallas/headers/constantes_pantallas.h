@@ -107,11 +107,12 @@
 
 // Errores del lobby -> controlador_pagina.cpp, servicio_lobby_red.cpp
 #define TITULO_ERROR_JUGAR "No se pudo entrar"
-#define ERROR_LOBBY_CODIGO "No existe una partida con ese código."
+#define ERROR_LOBBY_CODIGO "Hubo un error al entrar a la partida."
 #define ERROR_LOBBY_NO_DISPONIBLE "Esta opción todavía no está disponible."
 #define ERROR_LOBBY_CONEXION "Se perdió la conexión con el servidor: "
 #define ERROR_LOBBY_CREAR "No se pudo crear la partida."
 #define ERROR_LOBBY_ENTRAR_CREADA "Se creó la partida, pero no se pudo entrar."
 #define ERROR_LOBBY_SIN_MODO "No se eligió cómo jugar la partida."
+#define ERROR_LOBBY_RETOMAR "No se pudo retomar la partida."
 
 #endif // CONSTANTES_PANTALLAS_H_

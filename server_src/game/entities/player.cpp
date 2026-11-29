@@ -51,6 +51,8 @@ bool Player::mine(Mineral &mineral) {
     mineral.pickaxeEffect(*actualSector, position);
     if (!mineral.breaks())
       inventory.addItem(mineral.toItem());
+    //this->inventory.addItem(std::move(item));
+    return true;
   }
   return false;
 }

@@ -8,8 +8,8 @@ private:
   int ticksDead;
 
 public:
-  Skeleton(size_t pos_x, size_t pos_y, EnemyStats skeletonStats)
-      : Enemy(EnemyType::SKELETON, pos_x, pos_y, skeletonStats),
+  Skeleton(Position position, EnemyStats skeletonStats)
+      : Enemy(EnemyType::SKELETON, position, skeletonStats),
         ticksDead(0) {}
 
   bool removeOnDeath() const override { return false; }

@@ -65,6 +65,11 @@ public:
   std::vector<MatchInfoDto> receive_match_list();
   std::vector<MapInfoDto> receive_map_list();
   bool receive_join_result();
+  void send_list_saved_matches();
+  void send_list_saved_matches(const std::string &player_name);
+  void send_resume_match(const std::string &code);
+  std::vector<SavedMatchInfoDto> receive_saved_match_list();
+  bool receive_resume_result();
 
   void shutdown();
 };

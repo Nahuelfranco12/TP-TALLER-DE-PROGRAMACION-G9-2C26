@@ -320,6 +320,14 @@ LobbyRequestDto ServerProtocol::receive_lobby_request() {
     request.player_name = protocol.receive_string();
     request.player_outfit = receive_outfit();
     break;
+  case OP_LIST_SAVED_MATCHES:
+    request.action = LobbyActionDto::ListSaved;
+    request.player_name = protocol.receive_string();
+    break;
+  case OP_RESUME_MATCH:
+    request.action = LobbyActionDto::Resume;
+    request.code = protocol.receive_string();
+    break;
   default:
     throw std::runtime_error("Mensaje inesperado");
   }
@@ -352,6 +360,32 @@ void ServerProtocol::send_map_list(const std::vector<MapInfoDto> &maps) {
 
 void ServerProtocol::send_join_result(bool result) {
   protocol.send_u8(OP_JOIN_MATCH);
+  if (result) {
+    protocol.send_u8(JOIN_SUCCESS);
+  } else {
+    protocol.send_u8(JOIN_FAILURE);
+  }
+}
+
+void ServerProtocol::send_saved_match_list(
+    const std::vector<SavedMatchInfoDto> &matches) {
+  protocol.send_u8(OP_LIST_SAVED_MATCHES);
+  protocol.send_u16(static_cast<uint16_t>(matches.size()));
+  for (const SavedMatchInfoDto &match : matches) {
+    protocol.send_string(match.code);
+    protocol.send_string(match.name);
+    protocol.send_u16(static_cast<uint16_t>(match.day));
+    protocol.send_u8(static_cast<uint8_t>(match.multiplayer));
+    protocol.send_u8(static_cast<uint8_t>(match.characters.size()));
+    for (const SavedCharacterDto &character : match.characters) {
+      protocol.send_string(character.name);
+      send_outfit(character.outfit);
+    }
+  }
+}
+
+void ServerProtocol::send_resume_result(bool result) {
+  protocol.send_u8(OP_RESUME_MATCH);
   if (result) {
     protocol.send_u8(JOIN_SUCCESS);
   } else {

@@ -39,12 +39,21 @@
 #define CLAVE_PARTIDA_MADURO "maduro"
 #define CLAVE_PARTIDA_COSECHAS_EXTRA "cosechas_extra"
 #define CLAVE_PARTIDA_SUERTE "suerte"
+#define CLAVE_PARTIDA_COFRES "cofres"
+#define CLAVE_PARTIDA_ANIMALES "animales"
+#define CLAVE_PARTIDA_LISTO "listo"
+#define CLAVE_PARTIDA_PROGRESO "progreso"
+#define CLAVE_PARTIDA_DECORACIONES "decoraciones"
+#define CLAVE_PARTIDA_CAMAS "camas"
+#define CLAVE_PARTIDA_DUENIO "duenio"
+#define CLAVE_PARTIDA_SECTOR "sector"
 
 // Archivo TOML: errores al escribir y leer -> archivo_partida.cpp
 #define ERROR_PARTIDA_ESCRIBIR "No se pudo escribir la partida: "
 #define ERROR_PARTIDA_COPIAR_MAPA "No se pudo copiar el mapa: "
 #define ERROR_PARTIDA_LEER "No se pudo leer la partida: "
 #define ERROR_PARTIDA_VERSION "Versión de partida no soportada."
+#define ERROR_PARTIDA_IGNORADA "Se ignora la partida guardada en "
 #define SEPARADOR_DETALLE_PARTIDA ": "
 
 // Archivo TOML: errores de campos -> lectura_toml.h, lectura_toml.cpp
@@ -87,11 +96,28 @@
 #define ID_ITEM_VACA "vaca"
 #define ID_ITEM_GALLINA "gallina"
 #define ID_ITEM_COFRE "cofre"
+#define ID_ITEM_SILLA "silla"
+#define ID_ITEM_MESA "mesa"
+#define ID_ITEM_MESA_DE_LUZ "mesaDeLuz"
+#define ID_ITEM_CHIMENEA "chimenea"
+#define ID_ITEM_JARRON "jarron"
+#define ID_ITEM_SILLON "sillon"
+#define ID_ITEM_CAJON "cajon"
+#define ID_ITEM_BARRIL "barril"
+#define ID_ITEM_MACETA "maceta"
+#define ID_ITEM_GIRASOL "girasol"
+#define ID_ITEM_ALJIBE "aljibe"
 
 // Adaptador del mundo -> adaptador_partida.cpp
 #define MINIMO_JUGADORES_MULTIPLAYER 2
 #define ERROR_ADAPTADOR_SIN_GRANJA "La partida no tiene granja"
 #define ERROR_ADAPTADOR_ITEM_SIN_SUBTIPO "Hay un ítem sin subtipo para guardar"
+#define ERROR_ADAPTADOR_COFRE_OCUPADO                                          \
+  "No se pudo restaurar un cofre: la celda está ocupada"
+#define ERROR_ADAPTADOR_ANIMAL_OCUPADO                                         \
+  "No se pudo restaurar un animal: la celda está ocupada"
+#define ERROR_ADAPTADOR_DECORACION_OCUPADA                                     \
+  "No se pudo restaurar una decoración: la celda está ocupada"
 #define ERROR_ADAPTADOR_ITEM_SIN_PRECIO "Item sin precio"
 
 #endif // CONSTANTES_PERSISTENCIA_H_

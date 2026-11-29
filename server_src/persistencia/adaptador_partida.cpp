@@ -2,15 +2,21 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <memory>
 #include <stdexcept>
 #include <utility>
-#include <vector>
-#include <memory>
 #include <variant>
+#include <vector>
 
-#include "constantes_persistencia.h"
+#include "../game/entities/bed.h"
+#include "../game/inventory/bed_item.h"
+#include "../game/cheatable/growth_cheat.h"
+#include "../game/entities/chest.h"
+#include "../game/entities/decoration.h"
 #include "../game/inventory/item_factory.h"
+#include "constantes_persistencia.h"
 #include "ids_partida.h"
+#include "server_src/persistencia/partida_guardada.h"
 
 namespace {
 ItemSubtype subtipoDe(const ItemState &item) {
@@ -31,13 +37,35 @@ ItemSubtype subtipoDe(const ItemState &item) {
   throw std::logic_error(ERROR_ADAPTADOR_ITEM_SIN_SUBTIPO);
 }
 
+std::vector<CamaGuardada> camasDe(const World &mundo, const WorldState &estado) {
+  std::vector<CamaGuardada> camas;
+  for (const SectorState &sector : estado.sectors)
+    for (const EntityState &entidad : sector.entities)
+      if (entidad.type == EntityTypes::FURNITURE &&
+          entidad.furniture.type == FurnitureType::BED) {
+        const Player *duenio = mundo.getPlayers().at(entidad.bed.ownerId);
+        camas.push_back(CamaGuardada{duenio->getName(), sector.id,
+                                     entidad.position.x, entidad.position.y});
+      }
+  return camas;
+}
+
 bool esGuardable(const ItemState &item) {
-  bool esCama = item.type == ItemType::FURNITURE && static_cast<FurnitureType>(item.subtype) == FurnitureType::BED;
-  return item.type != ItemType::DECORATION_PRODUCT&& !esCama;
+  bool esCama = item.type == ItemType::FURNITURE &&
+                static_cast<FurnitureType>(item.subtype) == FurnitureType::BED;
+  return item.type != ItemType::DECORATION_PRODUCT && !esCama;
 }
 
 ItemGuardado itemGuardadoDe(const ItemState &item) {
   return ItemGuardado{item.type, subtipoDe(item), item.quality, item.count};
+}
+
+std::vector<ItemGuardado> itemsGuardablesDe(const InventoryState &inventario) {
+  std::vector<ItemGuardado> items;
+  for (const ItemState &item : inventario.items)
+    if (esGuardable(item))
+      items.push_back(itemGuardadoDe(item));
+  return items;
 }
 
 OutfitGuardado outfitGuardadoDe(const PlayerOutfitState &outfit) {
@@ -48,30 +76,23 @@ OutfitGuardado outfitGuardadoDe(const PlayerOutfitState &outfit) {
 
 JugadorGuardado jugadorGuardadoDe(const Player &jugador) {
   PlayerState estado = jugador.state();
-  std::vector<ItemGuardado> inventario;
-  for (const ItemState &item : estado.inventory.items){
-  	if(esGuardable(item))
-   		inventario.push_back(itemGuardadoDe(item));
-  }
   return JugadorGuardado{jugador.getName(),
-                         static_cast<std::size_t>(estado.id),
-                         outfitGuardadoDe(estado.outfit),
-                         estado.life,
-                         estado.energy,
-                         estado.coins,
-                         std::move(inventario)};
+                         // static_cast<std::size_t>(estado.id),
+                         outfitGuardadoDe(estado.outfit), estado.life,
+                         estado.energy, estado.coins,
+                         itemsGuardablesDe(estado.inventory)};
 }
 
 void actualizarJugador(std::vector<JugadorGuardado> &jugadores,
                        JugadorGuardado jugador) {
-  auto existente = std::ranges::find_if(
-      jugadores, [&jugador](const JugadorGuardado &guardado) {
-        return guardado.nombre == jugador.nombre;
-      });
-  if (existente == jugadores.end())
-    jugadores.push_back(std::move(jugador));
-  else
-    *existente = std::move(jugador);
+  for (JugadorGuardado &guardado : jugadores) {
+    // cppcheck-suppress useStlAlgorithm
+    if (guardado.nombre == jugador.nombre) {
+      guardado = std::move(jugador);
+      return;
+    }
+  }
+  jugadores.push_back(std::move(jugador));
 }
 
 std::vector<CeldaGuardada> aradasDe(const Sector &granja) {
@@ -85,15 +106,66 @@ std::vector<CeldaGuardada> aradasDe(const Sector &granja) {
 
 CultivoGuardado cultivoGuardadoDe(const EntityState &entidad) {
   const CropState &cultivo = entidad.crop;
-  return CultivoGuardado{cultivo.type,
-                         entidad.position.x,
-                         entidad.position.y,
-                         cultivo.growthTicks,
-                         cultivo.sinceWatered,
-                         cultivo.thirstyTicks,
-                         cultivo.readyTicks,
-                         cultivo.extraHarvestsLeft,
-                         cultivo.luck};
+  return CultivoGuardado{
+      cultivo.type,        entidad.position.x,        entidad.position.y,
+      cultivo.growthTicks, cultivo.sinceWatered,      cultivo.thirstyTicks,
+      cultivo.readyTicks,  cultivo.extraHarvestsLeft, cultivo.luck};
+}
+
+bool esCofre(const EntityState &entidad) {
+  return entidad.type == EntityTypes::FURNITURE &&
+         entidad.furniture.type == FurnitureType::CHEST;
+}
+
+CofreGuardado cofreGuardadoDe(const EntityState &entidad) {
+  return CofreGuardado{entidad.position.x, entidad.position.y,
+                       itemsGuardablesDe(entidad.chest.inventory)};
+}
+
+std::vector<CofreGuardado> cofresDe(const WorldState &estado) {
+  std::vector<CofreGuardado> cofres;
+  for (const SectorState &sector : estado.sectors)
+    if (sector.id == IdSector::FARM)
+      for (const EntityState &entidad : sector.entities)
+        if (esCofre(entidad))
+          cofres.push_back(cofreGuardadoDe(entidad));
+  return cofres;
+}
+
+bool esDecoracion(const EntityState &entidad) {
+  return entidad.type == EntityTypes::FURNITURE &&
+         entidad.furniture.type != FurnitureType::CHEST &&
+         entidad.furniture.type != FurnitureType::BED;
+}
+
+DecoracionGuardada decoracionGuardadaDe(const EntityState &entidad) {
+  return DecoracionGuardada{entidad.furniture.type, entidad.position.x,
+                            entidad.position.y};
+}
+
+std::vector<DecoracionGuardada> decoracionesDe(const WorldState &estado) {
+  std::vector<DecoracionGuardada> decoraciones;
+  for (const SectorState &sector : estado.sectors)
+    if (sector.id == IdSector::FARM)
+      for (const EntityState &entidad : sector.entities)
+        if (esDecoracion(entidad))
+          decoraciones.push_back(decoracionGuardadaDe(entidad));
+  return decoraciones;
+}
+
+AnimalGuardado animalGuardadoDe(const EntityState &entidad) {
+  return AnimalGuardado{entidad.animal.type, entidad.position.x,
+                        entidad.position.y, entidad.animal.is_ready, entidad.animal.progress};
+}
+
+std::vector<AnimalGuardado> animalesDe(const WorldState &estado) {
+  std::vector<AnimalGuardado> animales;
+  for (const SectorState &sector : estado.sectors)
+    if (sector.id == IdSector::FARM)
+      for (const EntityState &entidad : sector.entities)
+        if (entidad.type == EntityTypes::ANIMAL)
+          animales.push_back(animalGuardadoDe(entidad));
+  return animales;
 }
 
 std::vector<CultivoGuardado> cultivosDe(const WorldState &estado) {
@@ -126,17 +198,26 @@ const TablaPrecios &tablaPrecios() {
       {{ItemType::ANIMAL_PRODUCT, AnimalType::CHICKEN}, PRICE_EGG},
       {{ItemType::ANIMAL, AnimalType::COW}, PRICE_COW},
       {{ItemType::ANIMAL, AnimalType::CHICKEN}, PRICE_CHICKEN},
-      {{ItemType::FURNITURE, FurnitureType::CHEST}, PRICE_CHEST}};
+      {{ItemType::FURNITURE, FurnitureType::CHEST}, PRICE_CHEST},
+      {{ItemType::FURNITURE, FurnitureType::CHAIR}, PRICE_CHAIR},
+      {{ItemType::FURNITURE, FurnitureType::TABLE}, PRICE_TABLE},
+      {{ItemType::FURNITURE, FurnitureType::NIGHTSTAND}, PRICE_NIGHTSTAND},
+      {{ItemType::FURNITURE, FurnitureType::FIREPLACE}, PRICE_FIREPLACE},
+      {{ItemType::FURNITURE, FurnitureType::VASE}, PRICE_VASE},
+      {{ItemType::FURNITURE, FurnitureType::SOFA}, PRICE_SOFA},
+      {{ItemType::FURNITURE, FurnitureType::CRATE}, PRICE_CRATE},
+      {{ItemType::FURNITURE, FurnitureType::BARREL}, PRICE_BARREL},
+      {{ItemType::FURNITURE, FurnitureType::FLOWER_POT}, PRICE_FLOWER_POT},
+      {{ItemType::FURNITURE, FurnitureType::SUNFLOWER}, PRICE_SUNFLOWER},
+      {{ItemType::FURNITURE, FurnitureType::WELL}, PRICE_WELL}};
   return tabla;
 }
 
 int precioDe(const ClaveItem &clave) {
-  auto encontrado = std::ranges::find_if(
-      tablaPrecios(),
-      [&clave](const auto &entrada) { return entrada.first == clave; });
-  if (encontrado == tablaPrecios().end())
-    throw std::logic_error(ERROR_ADAPTADOR_ITEM_SIN_PRECIO);
-  return encontrado->second;
+  for (const auto &[claveTabla, precio] : tablaPrecios())
+    if (claveTabla == clave)
+      return precio;
+  throw std::logic_error(ERROR_ADAPTADOR_ITEM_SIN_PRECIO);
 }
 
 int subtipoEntero(const ItemSubtype &subtipo) {
@@ -162,12 +243,41 @@ void vaciarInventario(Player &jugador) {
   }
 }
 
-void cargarInventario(Player &jugador,
-                      const std::vector<ItemGuardado> &items) {
-  Inventory &inventario = jugador.getInventory();
+void cargarItems(Inventory &inventario,
+                 const std::vector<ItemGuardado> &items) {
   for (const ItemGuardado &item : items)
     for (int i = 0; i < item.cantidad; ++i)
       inventario.addItem(crearItem(item));
+}
+
+void restaurarCofre(Sector &granja, const CofreGuardado &guardado) {
+  Position posicion(guardado.x, guardado.y);
+  std::unique_ptr<Chest> cofre = std::make_unique<Chest>(posicion);
+  cargarItems(cofre->getInventory(), guardado.inventario);
+  std::unique_ptr<Entity> entidad = std::move(cofre);
+  if (!granja.tryAddEntity(entidad, posicion))
+    throw std::runtime_error(ERROR_ADAPTADOR_COFRE_OCUPADO);
+}
+
+void restaurarDecoracion(Sector &granja, const DecoracionGuardada &guardada) {
+  Position posicion(guardada.x, guardada.y);
+  std::unique_ptr<Entity> decoracion =
+      std::make_unique<Decoration>(posicion, guardada.tipo);
+  if (!granja.tryAddEntity(decoracion, posicion))
+    throw std::runtime_error(ERROR_ADAPTADOR_DECORACION_OCUPADA);
+}
+
+void restaurarAnimal(World &mundo, Sector &granja,
+                     const AnimalGuardado &guardado) {
+  Position posicion(guardado.x, guardado.y);
+  if (!mundo.spawnAnimal(IdSector::FARM, posicion, guardado.tipo, guardado.progreso))
+    throw std::runtime_error(ERROR_ADAPTADOR_ANIMAL_OCUPADO);
+  if (!guardado.listo)
+    return;
+  Entity *entidad = granja.getEntity(posicion);
+  IGrowthCheat *animal = dynamic_cast<IGrowthCheat *>(entidad);
+  if (animal != nullptr)
+    animal->growthCheat();
 }
 
 } // namespace
@@ -180,7 +290,8 @@ PartidaGuardada extraerPartida(const World &mundo,
 
   const WorldState estado = mundo.state();
   PartidaGuardada partida = anterior;
-  partida.nombre = estado.name;
+  if (partida.nombre.empty())
+    partida.nombre = estado.name;
   if (partida.codigo.empty())
     partida.codigo = estado.code;
   partida.dia = estado.dayNumber;
@@ -190,6 +301,10 @@ PartidaGuardada extraerPartida(const World &mundo,
       partida.jugadores.size() >= MINIMO_JUGADORES_MULTIPLAYER;
   partida.granja.aradas = aradasDe(*granja);
   partida.granja.cultivos = cultivosDe(estado);
+  partida.granja.cofres = cofresDe(estado);
+  partida.granja.animales = animalesDe(estado);
+  partida.granja.decoraciones = decoracionesDe(estado);
+  partida.camas = camasDe(mundo, estado);
   return partida;
 }
 
@@ -198,7 +313,7 @@ void restaurarJugador(Player &jugador, const JugadorGuardado &guardado) {
   jugador.setEnergy(guardado.energia);
   jugador.setCoins(guardado.oro);
   vaciarInventario(jugador);
-  cargarInventario(jugador, guardado.inventario);
+  cargarItems(jugador.getInventory(), guardado.inventario);
 }
 
 void restaurarPartida(World &mundo, const PartidaGuardada &partida) {
@@ -208,4 +323,22 @@ void restaurarPartida(World &mundo, const PartidaGuardada &partida) {
   mundo.setDayNumber(partida.dia);
   for (const CeldaGuardada &celda : partida.granja.aradas)
     granja->till(Position(celda.x, celda.y));
+  for (const CofreGuardado &cofre : partida.granja.cofres)
+    restaurarCofre(*granja, cofre);
+  for (const AnimalGuardado &animal : partida.granja.animales)
+    restaurarAnimal(mundo, *granja, animal);
+  for (const DecoracionGuardada &decoracion : partida.granja.decoraciones)
+    restaurarDecoracion(*granja, decoracion);
+}
+
+void restaurarCama(World &mundo, Player &jugador, const PartidaGuardada &partida) {
+  for (const CamaGuardada &cama : partida.camas) {
+    if (cama.duenio != jugador.getName())
+      continue;
+    Position posicion(cama.x, cama.y);
+    std::unique_ptr<Entity> entidad = std::make_unique<Bed>(posicion, jugador.getId());
+    if (mundo.getSector(cama.sector)->tryAddEntity(entidad, posicion))
+      jugador.getInventory().remove(BedItem(jugador.getId()), 1);
+    return;
+  }
 }

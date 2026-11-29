@@ -4,7 +4,7 @@
 #include "../world.h"
 
 Merchant::Merchant(Position position, MerchantType merchantType, const std::string &name, const std::string &greeting):
-    Entity(position.x, position.y, EntityTypes::NPC), merchantType(merchantType), name(name), greeting(greeting) {}
+    Entity(position, EntityTypes::NPC), merchantType(merchantType), name(name), greeting(greeting) {}
 
 
 const Offer *Merchant::find(const std::vector<Offer> &offers,
@@ -46,7 +46,7 @@ const std::vector<Offer> &Merchant::getPurchases() const {
 
 void Merchant::interact(World &world, Player &player) {
     player.startTalkingTo(*this);
-    world.addChat({SYSTEM_SENDER_ID, name, player.getId(), greeting + 
+    world.addChat({SYSTEM_SENDER_ID, name, player.getId(), greeting +
                                 " Comandos: /consultar_catalogo, "
                                 "/comprar <producto> <cantidad>, "
                                 "/vender <producto> <cantidad>"});

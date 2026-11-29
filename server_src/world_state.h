@@ -68,6 +68,8 @@ struct MineralState {
 struct AnimalState {
   AnimalType type{};
   bool is_ready = false;
+
+  size_t progress = 0;
 };
 
 struct MerchantState {

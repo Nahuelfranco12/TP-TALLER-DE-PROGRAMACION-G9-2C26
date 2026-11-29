@@ -21,7 +21,6 @@ struct DatosPersonaje {
 struct DatosPartida {
   ModoPartida modo = ModoPartida::Ninguno;
   QString nombrePartida;
-  QString idMundo;
   QString rutaMapa;
   QString codigoUnirsePartida;
   QString idRetomarPartida;
@@ -44,7 +43,6 @@ struct ResultadoLobby {
 
 struct MundoMock {
   QString nombreMundo;
-  QString rutaImagen;
   QString rutaMapa;
 };
 

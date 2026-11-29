@@ -21,6 +21,28 @@ const TablaIds<CropQuality> &tablaIds(CropQuality) {
   return tabla;
 }
 
+const TablaIds<AnimalType> &tablaIds(AnimalType) {
+  static const TablaIds<AnimalType> tabla = {
+      {AnimalType::COW, ID_ITEM_VACA}, {AnimalType::CHICKEN, ID_ITEM_GALLINA}};
+  return tabla;
+}
+
+const TablaIds<FurnitureType> &tablaIds(FurnitureType) {
+  static const TablaIds<FurnitureType> tabla = {
+      {FurnitureType::CHAIR, ID_ITEM_SILLA},
+      {FurnitureType::TABLE, ID_ITEM_MESA},
+      {FurnitureType::NIGHTSTAND, ID_ITEM_MESA_DE_LUZ},
+      {FurnitureType::FIREPLACE, ID_ITEM_CHIMENEA},
+      {FurnitureType::VASE, ID_ITEM_JARRON},
+      {FurnitureType::SOFA, ID_ITEM_SILLON},
+      {FurnitureType::CRATE, ID_ITEM_CAJON},
+      {FurnitureType::BARREL, ID_ITEM_BARRIL},
+      {FurnitureType::FLOWER_POT, ID_ITEM_MACETA},
+      {FurnitureType::SUNFLOWER, ID_ITEM_GIRASOL},
+      {FurnitureType::WELL, ID_ITEM_ALJIBE}};
+  return tabla;
+}
+
 const TablaIds<ClaveItem> &tablaIds(ClaveItem) {
   static const TablaIds<ClaveItem> tabla = {
       {{ItemType::MINERAL, MineralTypes::GOLD}, ID_MINERAL_ORO},
@@ -40,6 +62,17 @@ const TablaIds<ClaveItem> &tablaIds(ClaveItem) {
       {{ItemType::ANIMAL_PRODUCT, AnimalType::CHICKEN}, ID_ITEM_HUEVO},
       {{ItemType::ANIMAL, AnimalType::COW}, ID_ITEM_VACA},
       {{ItemType::ANIMAL, AnimalType::CHICKEN}, ID_ITEM_GALLINA},
-      {{ItemType::FURNITURE, FurnitureType::CHEST}, ID_ITEM_COFRE}};
+      {{ItemType::FURNITURE, FurnitureType::CHEST}, ID_ITEM_COFRE},
+      {{ItemType::FURNITURE, FurnitureType::CHAIR}, ID_ITEM_SILLA},
+      {{ItemType::FURNITURE, FurnitureType::TABLE}, ID_ITEM_MESA},
+      {{ItemType::FURNITURE, FurnitureType::NIGHTSTAND}, ID_ITEM_MESA_DE_LUZ},
+      {{ItemType::FURNITURE, FurnitureType::FIREPLACE}, ID_ITEM_CHIMENEA},
+      {{ItemType::FURNITURE, FurnitureType::VASE}, ID_ITEM_JARRON},
+      {{ItemType::FURNITURE, FurnitureType::SOFA}, ID_ITEM_SILLON},
+      {{ItemType::FURNITURE, FurnitureType::CRATE}, ID_ITEM_CAJON},
+      {{ItemType::FURNITURE, FurnitureType::BARREL}, ID_ITEM_BARRIL},
+      {{ItemType::FURNITURE, FurnitureType::FLOWER_POT}, ID_ITEM_MACETA},
+      {{ItemType::FURNITURE, FurnitureType::SUNFLOWER}, ID_ITEM_GIRASOL},
+      {{ItemType::FURNITURE, FurnitureType::WELL}, ID_ITEM_ALJIBE}};
   return tabla;
 }
