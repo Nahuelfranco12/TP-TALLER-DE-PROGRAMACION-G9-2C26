@@ -251,15 +251,14 @@ void World::recordProgress(GoalTypes goal, size_t count) {
   }
 }
 
-void World::applySetReward(SetType type) {
-  switch (type) {
-  case SetType::METAL:
+void World::applySetMetalReward() {
     for (const auto &[id, player] : getPlayers()) {
-      if (player)
+        if (player)
         player->setCoins(static_cast<int>(player->getCoins()) + SET_METALS_RECOMPENSE_GOLD);
     }
-    break;
-  case SetType::ANIMAL:
+}
+
+void World::applySetAnimalReward() {
     for (const auto &[id, player] : getPlayers()) {
       if (!player)
         continue;
@@ -269,16 +268,18 @@ void World::applySetReward(SetType type) {
       for (int i = 0; i < SET_ANIMALS_RECOMPENSE_CHICKEN; ++i)
         player->getInventory().addItem(factory.create(ItemType::ANIMAL, static_cast<int>(AnimalType::CHICKEN), PRICE_CHICKEN));
     }
-    break;
-  case SetType::FIGHT:
+}
+
+void World::applySetFightReward() {
     for (const auto &[id, player] : getPlayers()) {
       if (!player)
         continue;
       player->setLife(player->state().life + PLAYER_MAX_LIFE * SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT / 100.0);
       player->setEnergy(player->state().energy + PLAYER_MAX_ENERGY * SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT / 100.0);
     }
-    break;
-  case SetType::CROP:
+}
+
+void World::applySetCropReward() {
     for (const auto &[id, player] : getPlayers()) {
       if (!player)
         continue;
@@ -290,6 +291,21 @@ void World::applySetReward(SetType type) {
               factory.create(ItemType::SEED, crop, PRICE_SEED));
       }
     }
+}
+
+void World::applySetReward(SetType type) {
+  switch (type) {
+  case SetType::METAL:
+    applySetMetalReward();
+    break;
+  case SetType::ANIMAL:
+    applySetAnimalReward();
+    break;
+  case SetType::FIGHT:
+    applySetFightReward();
+    break;
+  case SetType::CROP:
+    applySetCropReward();
     break;
   case SetType::MONEY:
     moneySetRewardPending = true;
