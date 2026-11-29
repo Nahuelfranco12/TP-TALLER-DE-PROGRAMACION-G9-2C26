@@ -722,4 +722,14 @@
 #define SPRITE_DECO_FAROL_AZUL { 64, 82, 16, 28 }
 #define SPRITE_DECO_BANCO { 36, 59, 25, 19 }
 
+// Cartel de fin del día (px)
+#define FIN_DIA_ANCHO 380
+#define FIN_DIA_ALTO 140
+#define FIN_DIA_MARGEN_TITULO 20
+#define FIN_DIA_BOTON_DESDE_ABAJO 50
+#define FIN_DIA_ANCHO_BOTON 140
+#define TEXTO_JUEGO_FIN_DIA "¡Terminó el día!"
+#define TEXTO_JUEGO_CONTINUAR "Continuar"
+#define TEXTO_JUEGO_ESPERANDO "Esperando a los demás jugadores..."
+
 #endif // CONSTANTES_SDL_H_

@@ -316,9 +316,14 @@ void World::applySetReward(SetType type) {
 void World::tick() {
   if (dayIsOver()) {
     if(newDayConfirmations >= players.size()) {
+      moneySetRewardActive = false;
       dayTick = 0;
       dayNumber++;
       endDay();
+      if (moneySetRewardPending) {
+        moneySetRewardActive = true;
+        moneySetRewardPending = false;
+      }
       newDayConfirmations = 0;
     }
     return;
@@ -330,17 +335,6 @@ void World::tick() {
   }
 
   dayTick++;
-  if (allPlayersDoneForTheDay() || dayTick >= TICKS_PER_DAY) {
-    moneySetRewardActive = false;
-    dayTick = 0;
-    dayNumber++;
-    // TODO: se debe invocar recien cuando todos los jugadores dan el OK (posible comando).
-    endDay();
-    if (moneySetRewardPending) {
-      moneySetRewardActive = true;
-      moneySetRewardPending = false;
-    }
-  }
 }
 
 Sector *World::findSectorOf(const Player *player) {
