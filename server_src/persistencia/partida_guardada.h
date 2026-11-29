@@ -95,6 +95,15 @@ struct GranjaGuardada {
   bool operator==(const GranjaGuardada &) const = default;
 };
 
+struct CamaGuardada {
+  std::string duenio;
+  IdSector sector{};
+  std::size_t x{};
+  std::size_t y{};
+
+  bool operator==(const CamaGuardada &) const = default;
+};
+
 struct PartidaGuardada {
   std::string nombre;
   std::string codigo;
@@ -102,6 +111,7 @@ struct PartidaGuardada {
   bool multiplayer{};
   std::vector<JugadorGuardado> jugadores;
   GranjaGuardada granja;
+  std::vector<CamaGuardada> camas;
 
   bool operator==(const PartidaGuardada &) const = default;
 };

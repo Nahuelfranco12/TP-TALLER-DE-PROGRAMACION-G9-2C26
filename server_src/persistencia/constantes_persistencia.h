@@ -44,6 +44,9 @@
 #define CLAVE_PARTIDA_LISTO "listo"
 #define CLAVE_PARTIDA_PROGRESO "progreso"
 #define CLAVE_PARTIDA_DECORACIONES "decoraciones"
+#define CLAVE_PARTIDA_CAMAS "camas"
+#define CLAVE_PARTIDA_DUENIO "duenio"
+#define CLAVE_PARTIDA_SECTOR "sector"
 
 // Archivo TOML: errores al escribir y leer -> archivo_partida.cpp
 #define ERROR_PARTIDA_ESCRIBIR "No se pudo escribir la partida: "

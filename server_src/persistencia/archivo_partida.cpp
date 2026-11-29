@@ -94,6 +94,15 @@ toml::table tablaDecoracion(const DecoracionGuardada &decoracion) {
   return tabla;
 }
 
+toml::table tablaCama(const CamaGuardada &cama) {
+  toml::table tabla{{CLAVE_PARTIDA_DUENIO, cama.duenio},
+                    {CLAVE_PARTIDA_SECTOR, static_cast<int>(cama.sector)},
+                    {CLAVE_PARTIDA_X, entero(cama.x)},
+                    {CLAVE_PARTIDA_Y, entero(cama.y)}};
+  tabla.is_inline(true);
+  return tabla;
+}
+
 toml::table tablaJugador(const JugadorGuardado &jugador) {
   return toml::table{
       {CLAVE_PARTIDA_NOMBRE, jugador.nombre},
@@ -185,6 +194,14 @@ DecoracionGuardada decoracionDe(const toml::table &tabla,
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde)};
 }
 
+CamaGuardada camaDe(const toml::table &tabla, const std::string &donde) {
+  return CamaGuardada{
+      leerValor<std::string>(tabla, CLAVE_PARTIDA_DUENIO, donde),
+      static_cast<IdSector>(leerEntero<int>(tabla, CLAVE_PARTIDA_SECTOR, donde)),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde)};
+}
+
 JugadorGuardado jugadorDe(const toml::table &tabla, const std::string &donde) {
   return JugadorGuardado{
       leerValor<std::string>(tabla, CLAVE_PARTIDA_NOMBRE, donde),
@@ -241,7 +258,8 @@ void escribirPartida(const PartidaGuardada &partida,
       {CLAVE_PARTIDA_DIA, entero(partida.dia)},
       {CLAVE_PARTIDA_MULTIPLAYER, partida.multiplayer},
       {CLAVE_PARTIDA_JUGADORES, arrayDe(partida.jugadores, tablaJugador)},
-      {CLAVE_PARTIDA_GRANJA, tablaGranja(partida.granja)}};
+      {CLAVE_PARTIDA_GRANJA, tablaGranja(partida.granja)},
+      {CLAVE_PARTIDA_CAMAS, arrayDe(partida.camas, tablaCama)}};
 
   crearCarpeta(carpeta);
   std::filesystem::path destino =
@@ -286,7 +304,8 @@ PartidaGuardada cargarPartida(const std::string &carpeta) {
       leerEntero<std::size_t>(raiz, CLAVE_PARTIDA_DIA, {}),
       leerValor<bool>(raiz, CLAVE_PARTIDA_MULTIPLAYER, {}),
       leerLista(raiz, CLAVE_PARTIDA_JUGADORES, {}, jugadorDe),
-      granjaDe(raiz)};
+      granjaDe(raiz),
+      leerLista(raiz, CLAVE_PARTIDA_CAMAS, {}, camaDe)};
 }
 
 std::vector<PartidaGuardada> listarPartidas() {

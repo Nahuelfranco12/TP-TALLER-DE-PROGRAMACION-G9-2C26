@@ -8,6 +8,8 @@
 #include <variant>
 #include <vector>
 
+#include "../game/entities/bed.h"
+#include "../game/inventory/bed_item.h"
 #include "../game/cheatable/growth_cheat.h"
 #include "../game/entities/chest.h"
 #include "../game/entities/decoration.h"
@@ -33,6 +35,19 @@ ItemSubtype subtipoDe(const ItemState &item) {
     break;
   }
   throw std::logic_error(ERROR_ADAPTADOR_ITEM_SIN_SUBTIPO);
+}
+
+std::vector<CamaGuardada> camasDe(const World &mundo, const WorldState &estado) {
+  std::vector<CamaGuardada> camas;
+  for (const SectorState &sector : estado.sectors)
+    for (const EntityState &entidad : sector.entities)
+      if (entidad.type == EntityTypes::FURNITURE &&
+          entidad.furniture.type == FurnitureType::BED) {
+        const Player *duenio = mundo.getPlayers().at(entidad.bed.ownerId);
+        camas.push_back(CamaGuardada{duenio->getName(), sector.id,
+                                     entidad.position.x, entidad.position.y});
+      }
+  return camas;
 }
 
 bool esGuardable(const ItemState &item) {
@@ -289,6 +304,7 @@ PartidaGuardada extraerPartida(const World &mundo,
   partida.granja.cofres = cofresDe(estado);
   partida.granja.animales = animalesDe(estado);
   partida.granja.decoraciones = decoracionesDe(estado);
+  partida.camas = camasDe(mundo, estado);
   return partida;
 }
 
@@ -313,4 +329,16 @@ void restaurarPartida(World &mundo, const PartidaGuardada &partida) {
     restaurarAnimal(mundo, *granja, animal);
   for (const DecoracionGuardada &decoracion : partida.granja.decoraciones)
     restaurarDecoracion(*granja, decoracion);
+}
+
+void restaurarCama(World &mundo, Player &jugador, const PartidaGuardada &partida) {
+  for (const CamaGuardada &cama : partida.camas) {
+    if (cama.duenio != jugador.getName())
+      continue;
+    Position posicion(cama.x, cama.y);
+    std::unique_ptr<Entity> entidad = std::make_unique<Bed>(posicion, jugador.getId());
+    if (mundo.getSector(cama.sector)->tryAddEntity(entidad, posicion))
+      jugador.getInventory().remove(BedItem(jugador.getId()), 1);
+    return;
+  }
 }

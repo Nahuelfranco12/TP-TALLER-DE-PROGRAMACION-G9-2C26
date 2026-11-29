@@ -48,6 +48,7 @@ void Gameloop::restore_new_players() {
     for (const JugadorGuardado &saved : saved_match.jugadores) {
       if (saved.nombre == player->getName()) {
         restaurarJugador(*player, saved);
+        restaurarCama(world, *player, saved_match);
         break;
       }
     }
