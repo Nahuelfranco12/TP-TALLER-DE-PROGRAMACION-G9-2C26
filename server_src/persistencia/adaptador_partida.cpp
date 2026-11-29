@@ -17,6 +17,7 @@
 #include "constantes_persistencia.h"
 #include "ids_partida.h"
 #include "server_src/persistencia/partida_guardada.h"
+#include "../game/entities/crop.h"
 
 namespace {
 ItemSubtype subtipoDe(const ItemState &item) {
@@ -279,6 +280,16 @@ void restaurarDecoracion(Sector &granja, const DecoracionGuardada &guardada) {
     throw std::runtime_error(ERROR_ADAPTADOR_DECORACION_OCUPADA);
 }
 
+void restaurarCultivo(Sector &granja, const CultivoGuardado &guardado) {
+  Position posicion(guardado.x, guardado.y);
+  std::unique_ptr<Entity> cultivo = std::make_unique<Crop>(
+      posicion, guardado.tipo, guardado.crecimiento, guardado.desdeRiego,
+      guardado.conSed, guardado.maduro, guardado.cosechasExtra,
+      guardado.suerte);
+  if (!granja.tryAddEntity(cultivo, posicion))
+    throw std::runtime_error(ERROR_ADAPTADOR_CULTIVO_OCUPADO);
+}
+
 void restaurarAnimal(World &mundo, Sector &granja,
                      const AnimalGuardado &guardado) {
   Position posicion(guardado.x, guardado.y);
@@ -335,6 +346,8 @@ void restaurarPartida(World &mundo, const PartidaGuardada &partida) {
   mundo.setDayNumber(partida.dia);
   for (const CeldaGuardada &celda : partida.granja.aradas)
     granja->till(Position(celda.x, celda.y));
+  for (const CultivoGuardado &cultivo : partida.granja.cultivos)
+    restaurarCultivo(*granja, cultivo);
   for (const CofreGuardado &cofre : partida.granja.cofres)
     restaurarCofre(*granja, cofre);
   for (const AnimalGuardado &animal : partida.granja.animales)
