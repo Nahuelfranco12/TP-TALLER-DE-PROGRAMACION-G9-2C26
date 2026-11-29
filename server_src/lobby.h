@@ -33,7 +33,7 @@ public:
   bool resume_match(const std::string &code);
   std::vector<MatchInfoDto> list_matches();
   std::vector<MapInfoDto> list_maps();
-  std::vector<SavedMatchInfoDto> list_saved_matches();
+  std::vector<SavedMatchInfoDto> list_saved_matches(const std::string &player_name);
   Match *join_match(const std::string &code, int client_id, Queue<WorldState> &to_send_queue);
 };
 

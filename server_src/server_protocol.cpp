@@ -322,6 +322,7 @@ LobbyRequestDto ServerProtocol::receive_lobby_request() {
     break;
   case OP_LIST_SAVED_MATCHES:
     request.action = LobbyActionDto::ListSaved;
+    request.player_name = protocol.receive_string();
     break;
   case OP_RESUME_MATCH:
     request.action = LobbyActionDto::Resume;

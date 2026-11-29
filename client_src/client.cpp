@@ -164,8 +164,8 @@ std::vector<MatchInfoDto> Client::list_matches() {
   return protocol.receive_match_list();
 }
 
-std::vector<SavedMatchInfoDto> Client::list_saved_matches() {
-  protocol.send_list_saved_matches();
+std::vector<SavedMatchInfoDto> Client::list_saved_matches(const std::string &player_name) {
+  protocol.send_list_saved_matches(player_name);
   return protocol.receive_saved_match_list();
 }
 

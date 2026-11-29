@@ -23,7 +23,7 @@ void ServerReceiver::run() {
       } else if (request.action == LobbyActionDto::ListMaps) {
         protocol.send_map_list(lobby.list_maps());
       } else if (request.action == LobbyActionDto::ListSaved) {
-        protocol.send_saved_match_list(lobby.list_saved_matches());
+        protocol.send_saved_match_list(lobby.list_saved_matches(request.player_name));
       } else if (request.action == LobbyActionDto::Resume) {
         protocol.send_resume_result(lobby.resume_match(request.code));
       } else if (request.action == LobbyActionDto::Join) {

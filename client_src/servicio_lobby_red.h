@@ -15,7 +15,7 @@ public:
   explicit ServicioLobbyRed(Client &client);
 
   QList<MundoMock> pedirMundosDisponibles() override;
-  QList<PartidaGuardada> pedirPartidasGuardadas() override;
+  QList<PartidaGuardada> pedirPartidasGuardadas(const QString &nombreJugador) override;
   ResultadoLobby entrarAJugar(const DatosPartida &datos) override;
   ResultadoLobby verificarCodigoPartida(const QString &codigo) override;
 

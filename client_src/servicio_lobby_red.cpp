@@ -16,11 +16,14 @@ QList<MundoMock> ServicioLobbyRed::pedirMundosDisponibles() {
   return mundos;
 }
 
-QList<PartidaGuardada> ServicioLobbyRed::pedirPartidasGuardadas() {
+QList<PartidaGuardada>
+ServicioLobbyRed::pedirPartidasGuardadas(const QString &nombreJugador) {
   partidasGuardadas.clear();
   codigosGuardados.clear();
   try {
-    for (const SavedMatchInfoDto &partida : client.list_saved_matches()) {
+    std::vector<SavedMatchInfoDto> partidas =
+        client.list_saved_matches(nombreJugador.toStdString());
+    for (const SavedMatchInfoDto &partida : partidas) {
       for (const SavedCharacterDto &guardado : partida.characters) {
         PartidaGuardada tarjeta;
         tarjeta.id = QString::number(partidasGuardadas.size());

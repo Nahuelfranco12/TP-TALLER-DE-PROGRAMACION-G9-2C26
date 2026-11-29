@@ -297,22 +297,46 @@ void World::applySetReward(SetType type) {
     break;
   }
 }
+//ESTA VERSION FUNCIONA, DESCOMENTAR CUANDO SE AGREGUE LA PANTALLA DEL OK
+// bool World::tick() {
+//   if (dayIsOver()) {
+//     if(newDayConfirmations >= players.size()) {
+//       moneySetRewardActive = false;
+//       dayTick = 0;
+//       dayNumber++;
+//       endDay();
+//       newDayConfirmations = 0;
+//       if (moneySetRewardPending) {
+//         moneySetRewardActive = true;
+//         moneySetRewardPending = false;
+//       }
+//       return true;
+//     }
+//     return false;
+//   }
+//
+//   newDayConfirmations = 0;
+//   for (auto &[id, sector] : sectors) {
+//     sector->tick();
+//   }
+//
+//   dayTick++;
+//   return false;
+// }
 
+// ESTO NO FUNCIONA, ES PARA PROBAR LA PERSISTENCIA, DESPUES BORRARLO!!!
 bool World::tick() {
   if (dayIsOver()) {
-    if(newDayConfirmations >= players.size()) {
-      moneySetRewardActive = false;
-      dayTick = 0;
-      dayNumber++;
-      endDay();
-      newDayConfirmations = 0;
-      if (moneySetRewardPending) {
-        moneySetRewardActive = true;
-        moneySetRewardPending = false;
-      }
-      return true;
+    moneySetRewardActive = false;
+    dayTick = 0;
+    dayNumber++;
+    endDay();
+    newDayConfirmations = 0;
+    if (moneySetRewardPending) {
+      moneySetRewardActive = true;
+      moneySetRewardPending = false;
     }
-    return false;
+    return true;
   }
 
   newDayConfirmations = 0;

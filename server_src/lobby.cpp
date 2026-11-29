@@ -130,7 +130,8 @@ std::vector<MapInfoDto> Lobby::list_maps() {
   return maps;
 }
 
-std::vector<SavedMatchInfoDto> Lobby::list_saved_matches() {
+std::vector<SavedMatchInfoDto>
+Lobby::list_saved_matches(const std::string &player_name) {
   std::vector<SavedMatchInfoDto> saved_matches;
   for (const PartidaGuardada &partida : listarPartidas()) {
     if (partida.nombre.empty() || partida.codigo.empty())
@@ -141,7 +142,7 @@ std::vector<SavedMatchInfoDto> Lobby::list_saved_matches() {
     info.day = static_cast<int>(partida.dia);
     info.multiplayer = partida.multiplayer;
     for (const JugadorGuardado &jugador : partida.jugadores) {
-      if (jugador.nombre.empty())
+      if (jugador.nombre.empty() || jugador.nombre != player_name)
         continue;
       SavedCharacterDto character;
       character.name = jugador.nombre;
@@ -153,6 +154,8 @@ std::vector<SavedMatchInfoDto> Lobby::list_saved_matches() {
           static_cast<PlayerPantsDto>(jugador.outfit.pantalon);
       info.characters.push_back(std::move(character));
     }
+    if (info.characters.empty())
+      continue;
     saved_matches.push_back(std::move(info));
   }
   return saved_matches;

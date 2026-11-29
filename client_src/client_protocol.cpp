@@ -232,8 +232,9 @@ bool ClientProtocol::receive_join_result() {
   return protocol.receive_u8() == JOIN_SUCCESS;
 }
 
-void ClientProtocol::send_list_saved_matches() {
+void ClientProtocol::send_list_saved_matches(const std::string &player_name) {
   protocol.send_u8(OP_LIST_SAVED_MATCHES);
+  protocol.send_string(player_name);
 }
 
 void ClientProtocol::send_resume_match(const std::string &code) {
