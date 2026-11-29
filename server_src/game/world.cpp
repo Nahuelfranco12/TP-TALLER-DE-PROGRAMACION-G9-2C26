@@ -369,6 +369,29 @@ void World::respawnNextTo(Player &player, Sector &sector, Position spot) {
     return;
 
   Sector *origin = player.getActualSector();
+
+  // Registrar supervivencia de la calavera si se sale de un nivel de caverna
+  // sin haber recibido dano.
+  if (origin && origin->getId() >= IdSector::CAVERN_LEVEL_1 &&
+      origin->getId() <= IdSector::CAVERN_LEVEL_10 &&
+      !player.tookDamageInCavern()) {
+    SetFight *fightSet = nullptr;
+    for (const auto &set : sets) {
+      if (set->type() == SetType::FIGHT) {
+        fightSet = dynamic_cast<SetFight *>(set.get());
+        break;
+      }
+    }
+    if (fightSet) {
+      bool wasComplete = fightSet->isComplete();
+      fightSet->recordSkullSurvival(origin->getId());
+      if (!wasComplete && fightSet->isComplete() && !fightSet->isRewardApplied()) {
+        applySetReward(SetType::FIGHT);
+        fightSet->markRewardApplied();
+      }
+    }
+  }
+
   origin->closeChestsOf(player.getId());
   std::unique_ptr<Entity> entity = origin->removeEntity(player.position);
   if (!entity)
