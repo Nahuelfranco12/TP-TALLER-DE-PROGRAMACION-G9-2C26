@@ -7,7 +7,7 @@ namespace {
 
 class TestEntity : public Entity {
 public:
-    TestEntity(size_t x, size_t y) : Entity(x, y, EntityTypes::NPC) {}
+    TestEntity(Position pos) : Entity(pos, EntityTypes::NPC) {}
 };
 
 TEST(SectorTest, AddsAndRemovesEntities)
@@ -15,8 +15,10 @@ TEST(SectorTest, AddsAndRemovesEntities)
     Sector sector(4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT));
     Position position(1, 2);
 
-    EXPECT_TRUE(sector.addEntity(std::make_unique<TestEntity>(0, 0), position));
-    EXPECT_FALSE(sector.addEntity(std::make_unique<TestEntity>(0, 0), position));
+    std::unique_ptr<Entity> entity1 = std::make_unique<TestEntity>(Position(0, 0));
+    EXPECT_TRUE(sector.tryAddEntity(entity1, position));
+    std::unique_ptr<Entity> entity2 = std::make_unique<TestEntity>(Position(0, 0));
+    EXPECT_FALSE(sector.tryAddEntity(entity2, position));
     ASSERT_NE(sector.getEntity(position), nullptr);
     EXPECT_EQ(sector.getEntity(position)->position, position);
 
@@ -29,7 +31,8 @@ TEST(SectorTest, MovesOnlyToValidEmptyPositions)
     Sector sector(4, 4, IdSector::FARM, Terrain(true, false, TerrainType::GRASS));
     Position origin(1, 1);
     Position destination(1, 2);
-    ASSERT_TRUE(sector.addEntity(std::make_unique<TestEntity>(0, 0), origin));
+    std::unique_ptr<Entity> entity = std::make_unique<TestEntity>(Position(0, 0));
+    ASSERT_TRUE(sector.tryAddEntity(entity, origin));
 
     MoveResult result = sector.move(origin, destination);
 

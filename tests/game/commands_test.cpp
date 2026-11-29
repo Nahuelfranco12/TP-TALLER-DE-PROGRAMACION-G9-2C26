@@ -11,10 +11,11 @@
 #include "server_src/game/commands/plant_command.h"
 #include "server_src/game/commands/select_tool_command.h"
 #include "server_src/game/commands/spawn_animal_command.h"
-#include "server_src/game/commands/spawn_mineral_command.h"
 #include "server_src/game/commands/till_command.h"
 #include "server_src/game/commands/water_command.h"
+#include "server_src/game/entities/mineral.h"
 #include "server_src/game/world.h"
+#include "server_src/game/game_constants.h"
 
 namespace {
 
@@ -26,10 +27,10 @@ PlayerOutfit outfit()
 
 World makeWorld()
 {
-    World world(DaySpeed::SLOW);
+    World world("test", "code");
     world.addSector(std::make_unique<Sector>(
         6, 6, IdSector::FARM, Terrain(true, true, TerrainType::DIRT)));
-    world.addPlayer(1, outfit(), IdSector::FARM);
+    world.addPlayer(1, "P1", outfit(), IdSector::FARM);
     return world;
 }
 
@@ -66,9 +67,8 @@ TEST(CommandTest, TillsAndPlantsAdjacentTile)
 TEST(CommandTest, SpawnsAndMinesMineral)
 {
     World world = makeWorld();
-    SpawnMineralCommand spawn( IdSector::FARM, Position(1, 0), MineralTypes::COAL,
-                                SPAWN_FREQ_COAL, PICKAXE_COUNT_COAL);
-    spawn.execute(world);
+    std::unique_ptr<Entity> mineral = std::make_unique<Mineral>(Position(1, 0), MineralTypes::COAL, SPAWN_FREQ_COAL, PICKAXE_COUNT_COAL, 0, 0);
+    ASSERT_TRUE(world.getSector(IdSector::FARM)->tryAddEntity(mineral, Position(1, 0)));
     ASSERT_NE(world.getSector(IdSector::FARM)->getEntity(Position(1, 0)), nullptr);
 
     MineCommand mine(1, DirectionDto::Right);
@@ -80,7 +80,7 @@ TEST(CommandTest, SpawnsAndMinesMineral)
 TEST(CommandTest, SpawnsAnimals)
 {
     World world = makeWorld();
-    SpawnAnimalCommand spawn( IdSector::FARM, Position(2, 2), AnimalType::COW);
+    SpawnAnimalCommand spawn(IdSector::FARM, Position(2, 2), AnimalType::COW);
     spawn.execute(world);
 
     Entity *entity = world.getSector(IdSector::FARM)->getEntity(Position(2, 2));
@@ -90,11 +90,11 @@ TEST(CommandTest, SpawnsAnimals)
 
 TEST(CommandTest, JoinsAndLeavesTheWorld)
 {
-    World world(DaySpeed::SLOW);
+    World world("test", "code");
     world.addSector(std::make_unique<Sector>(
         4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT)));
 
-    JoinCommand join(8, outfit());
+    JoinCommand join(8, "P8", outfit());
     join.execute(world);
     EXPECT_NE(world.getPlayer(8), nullptr);
 
@@ -106,12 +106,12 @@ TEST(CommandTest, JoinsAndLeavesTheWorld)
 TEST(CommandTest, OffersAndAcceptsAnAdjacentGift)
 {
     World world = makeWorld();
-    world.addPlayer(2, outfit(), IdSector::FARM);
+    world.addPlayer(2, "P2", outfit(), IdSector::FARM);
     Player *receiver = world.getPlayer(2);
     ASSERT_NE(receiver, nullptr);
     ASSERT_EQ(receiver->position, Position(0, 1));
 
-    GiftOfferCommand offer(1, 2, 0);
+    GiftOfferCommand offer(1, 2, 1);
     offer.execute(world);
     ASSERT_TRUE(receiver->hasPendingGift());
     EXPECT_EQ(receiver->getPendingGift().giverId, 1);

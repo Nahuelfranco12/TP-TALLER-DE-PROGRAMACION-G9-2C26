@@ -5,6 +5,7 @@
 #include "server_src/game/entities/player.h"
 #include "server_src/game/sectors/sector.h"
 #include "server_src/game/world.h"
+#include "server_src/game/game_constants.h"
 
 namespace {
 
@@ -16,8 +17,8 @@ PlayerOutfit outfit()
 
 TEST(MineralTest, DepletesAfterConfiguredHits)
 {
-    Mineral mineral(1, 1, MineralTypes::IRON, SPAWN_FREQ_IRON,
-                     PICKAXE_COUNT_IRON);
+    Mineral mineral(Position(1, 1), MineralTypes::IRON, SPAWN_FREQ_IRON,
+                     PICKAXE_COUNT_IRON, 0, 0);
 
     for (size_t hit = 0; hit + 1 < PICKAXE_COUNT_IRON; ++hit)
         EXPECT_FALSE(mineral.hit());
@@ -38,7 +39,7 @@ TEST(CropTest, StartsNeedingWaterAndCanBeWatered)
 TEST(PlayerTest, StartsWithToolsAndCanSpendEnergy)
 {
     Sector sector(4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT));
-    Player player(0, 0, 7, &sector, outfit());
+    Player player(Position(0, 0), 7, "Tester", &sector, outfit());
 
     EXPECT_NE(player.getInventory().getTool(AvailableTools::PICKAXE), nullptr);
     EXPECT_EQ(player.getEnergy(), PLAYER_MAX_ENERGY);
@@ -50,22 +51,23 @@ TEST(PlayerTest, StartsWithToolsAndCanSpendEnergy)
 
 TEST(WorldTest, ManagesSectorsPlayersAndSpawns)
 {
-    World world(DaySpeed::SLOW);
+    World world("test", "code");
     ASSERT_TRUE(world.addSector(std::make_unique<Sector>(
         5, 5, IdSector::FARM, Terrain(true, true, TerrainType::DIRT))));
     EXPECT_FALSE(world.addSector(std::make_unique<Sector>(
         5, 5, IdSector::FARM, Terrain(true, true, TerrainType::DIRT))));
 
-    world.addPlayer(7, outfit(), IdSector::FARM);
+    world.addPlayer(7, "Tester", outfit(), IdSector::FARM);
     ASSERT_NE(world.getPlayer(7), nullptr);
     EXPECT_EQ(world.getSector(IdSector::FARM)->playerCount(), 1);
-    EXPECT_TRUE(world.spawnMineral(IdSector::FARM, Position(2, 2),
-                                   MineralTypes::COAL, SPAWN_FREQ_COAL,
-                                   PICKAXE_COUNT_COAL));
+    {
+        std::unique_ptr<Entity> mineral = std::make_unique<Mineral>(Position(2, 2), MineralTypes::COAL, SPAWN_FREQ_COAL, PICKAXE_COUNT_COAL, 0, 0);
+        EXPECT_TRUE(world.getSector(IdSector::FARM)->tryAddEntity(mineral, Position(2, 2)));
+    }
     EXPECT_TRUE(world.spawnAnimal(IdSector::FARM, Position(3, 3),
-                                  AnimalType::CHICKEN));
-    EXPECT_FALSE(world.spawnAnimal(IdSector::VILLAGE, Position(0, 0),
                                    AnimalType::CHICKEN));
+    EXPECT_FALSE(world.spawnAnimal(IdSector::VILLAGE, Position(0, 0),
+                                    AnimalType::CHICKEN));
 
     world.removePlayer(7);
     EXPECT_EQ(world.getPlayer(7), nullptr);
