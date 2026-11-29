@@ -13,7 +13,7 @@ Match::Match(const std::string &map_path, PartidaGuardada initial_save,
       gameloop(received_queue, clients, map_path, std::move(initial_save),
                resumed),
       max_players(gameloop.cabin_count()) {
-  gameloop.start()
+  gameloop.start();
 }
 
 bool Match::join(int client_id, Queue<WorldState> &to_send_queue) {
