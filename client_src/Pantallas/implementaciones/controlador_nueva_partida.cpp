@@ -30,7 +30,8 @@ ControladorNuevaPartida::ControladorNuevaPartida(
 }
 
 void ControladorNuevaPartida::alAbrirPagina(QWidget *pagina) {
-  if (pagina == ui.pageNuevaPartida && !mundosCargados)
+  // TODO: revisar ya que saque la condicion && !mundosCargados
+  if (pagina == ui.pageNuevaPartida)
     pedirYMostrarMundos();
 }
 

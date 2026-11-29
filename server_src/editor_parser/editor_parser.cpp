@@ -250,8 +250,10 @@ void EditorParser::parseCavern(World& world, const toml::table& route) const {
 
     std::vector<std::vector<Object>> levelObjects;
     std::vector<std::string> zones;
+    std::vector<Position> levelExits;
     levelObjects.reserve(levels.size());
     zones.reserve(levels.size());
+    levelExits.reserve(levels.size());
 
     for (size_t i = 0; i < levels.size(); ++i) {
         const toml::table* level = levels[i].as_table();
@@ -265,9 +267,11 @@ void EditorParser::parseCavern(World& world, const toml::table& route) const {
         levelObjects.push_back(readObjects(*level, zone, width, height));
         const std::vector<Object>& objects = levelObjects.back();
 
+        Position exitPos = uniqueObject(objects, "SalidaCaverna", zone);
+        levelExits.push_back(exitPos);
+
         std::set<Position> reserved;
-        if (i == 0)
-            reserved.insert(uniqueObject(objects, "SalidaCaverna", zone));
+        reserved.insert(exitPos);
         if (i + 1 < levels.size())
             reserved.insert(uniqueObject(objects, "Pozo", zone));
         if (i > 0)
@@ -292,6 +296,16 @@ void EditorParser::parseCavern(World& world, const toml::table& route) const {
     if (!world.addDoor(IdSector::VILLAGE, IdSector::CAVERN_LEVEL_1, mineEntry,
                        firstExit, DoorType::CavernEntry, DoorType::CavernExit))
         throw std::runtime_error("No se pudo crear la puerta pueblo <-> " + zones[0]);
+
+    // salida del nivel 10
+    Sector *villageSector = world.getSector(IdSector::VILLAGE);
+    Sector *level10Sector = world.getSector(IdSector::CAVERN_LEVEL_10);
+    if (villageSector && level10Sector) {
+        level10Sector->addDoor(
+            std::make_unique<Door>(DoorType::CavernExit, levelExits.back(),
+                                   IdSector::VILLAGE, *villageSector, mineEntry),
+            levelExits.back());
+    }
 
     // puerta nivel al siguiente
     for (size_t i = 0; i + 1 < levelObjects.size(); ++i) {
