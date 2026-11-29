@@ -26,6 +26,7 @@
 #include "actions/place_action.h"
 #include "actions/chest_move_action.h"
 #include "actions/redeem_set_action.h"
+#include "actions/confirm_day_action.h"
 
 Client::Client(const char *hostname, const char *servname)
     : protocol(hostname, servname), my_id(protocol.receive_player_id()),
@@ -108,6 +109,10 @@ void Client::send_end_day_cheat() {
 
 void Client::send_enemies_damage_cheat() {
   to_send_queue.try_push(std::make_unique<CheatEnemiesDamageAction>());
+}
+
+void Client::send_confirm_day() {
+  to_send_queue.try_push(std::make_unique<ConfirmDayAction>());
 }
 
 bool Client::try_get_latest_state(SectorStateDto &state) {

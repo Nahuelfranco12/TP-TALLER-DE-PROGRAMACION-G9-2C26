@@ -50,6 +50,7 @@ target_sources(taller_client
     actions/cheat_end_day_action.cpp
     actions/interact_action.cpp
     actions/cheat_enemies_damage_action.cpp
+    actions/confirm_day_action.cpp
     Pantallas/implementaciones/vista_responsive.cpp
     Pantallas/implementaciones/controlador_pagina.cpp
     pueblo.cpp
@@ -115,6 +116,7 @@ target_sources(taller_client
     actions/interact_action.h
     actions/chest_move_action.h
     actions/redeem_set_action.h
+    actions/confirm_day_action.h
     pueblo.h
     mapa_mundo.h
     centro_comunitario.h
