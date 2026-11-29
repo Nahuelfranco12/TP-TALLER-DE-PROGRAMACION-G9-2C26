@@ -1,9 +1,7 @@
-#ifndef VISTA_RESPONSIVE_H
-#define VISTA_RESPONSIVE_H
+#ifndef VISTA_RESPONSIVE_H_
+#define VISTA_RESPONSIVE_H_
 
 #include <QGraphicsView>
-
-class QGraphicsProxyWidget;
 
 class VistaEscalada : public QGraphicsView {
 public:
@@ -14,7 +12,6 @@ protected:
   void resizeEvent(QResizeEvent *evento) override;
 
 private:
-  QGraphicsProxyWidget *proxy;
 };
 
-#endif // VISTA_RESPONSIVE_H
+#endif // VISTA_RESPONSIVE_H_

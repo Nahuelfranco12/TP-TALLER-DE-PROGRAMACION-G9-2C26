@@ -15,6 +15,16 @@ private:
   SDL2pp::Texture cultivos;
   SDL2pp::Texture huevo;
   SDL2pp::Texture leche;
+  SDL2pp::Texture cofre;
+  SDL2pp::Texture interior;
+  SDL2pp::Texture vaca;
+  SDL2pp::Texture gallina;
+  SDL2pp::Texture objetos;
+  SDL2pp::Texture caja;
+  SDL2pp::Texture barril;
+  SDL2pp::Texture maceta;
+  SDL2pp::Texture girasol;
+  SDL2pp::Texture aljibe;
   std::vector<SDL2pp::Texture> iconos_herramienta;
   SDL2pp::Font fuente;
   std::vector<SDL2pp::Texture> digitos;
@@ -30,7 +40,12 @@ private:
                             SDL2pp::Texture &textura,
                             const SDL2pp::Rect &origen,
                             const SDL2pp::Rect &casillero);
-  void dibujar_item(SDL2pp::Renderer &renderer, const InventorySlotDto &casillero,
+  void dibujar_icono_proporcional(SDL2pp::Renderer &renderer,
+                                SDL2pp::Texture &textura,
+                                const SDL_Rect &origen,
+                                const SDL2pp::Rect &lugar);
+  void dibujar_item(SDL2pp::Renderer &renderer,
+                    const InventorySlotDto &casillero,
                     const SDL2pp::Rect &lugar);
   void dibujar_herramienta(SDL2pp::Renderer &renderer, Herramienta herramienta,
                            const SDL2pp::Rect &lugar);
@@ -53,6 +68,12 @@ public:
   bool tengo_en_la_mano(Herramienta herramienta) const;
 
   void dibujar(SDL2pp::Renderer &renderer, int ancho_ventana, int alto_ventana);
+
+  void dibujar_regalo(SDL2pp::Renderer &renderer,
+                      const InventorySlotDto &regalo,
+                      const SDL2pp::Rect &lugar);
+
+  int contar(ItemTypeDto item, bool solo_calidad_alta) const;
 };
 
 #endif

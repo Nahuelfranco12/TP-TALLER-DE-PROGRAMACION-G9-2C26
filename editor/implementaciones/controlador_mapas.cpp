@@ -1,67 +1,104 @@
 #include "controlador_mapas.h"
 
+#include <QCursor>
+#include <QFileDialog>
 #include <QIcon>
 #include <QListWidgetItem>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
-#include <type_traits>
+#include <QStringList>
+#include <QToolTip>
+#include <exception>
+#include <stdexcept>
 #include <vector>
 
-#include "constantes.h"
+#include "archivo_mapa.h"
+#include "constantes_mapa.h"
+#include "constantes_qt.h"
 #include "sprites.h"
 #include "ui_ventanaeditor.h"
+#include "validacion_mapas.h"
 #include "vista_zona.h"
 
-ControladorMapas::ControladorMapas(Ui::VentanaEditor &ui, Navegador &navegador,
+ControladorMapas::ControladorMapas(QWidget &ventana, Ui::VentanaEditor &ui,
+                                   NavegadorPaginas &navegador,
                                    DatosEditor &datos, QObject *parent)
-    : ControladorPaginaEditor(ui, navegador, parent), datos(datos) {
+    : ControladorPaginaEditor(ventana, ui, navegador, parent), datos(datos) {
   ui.paletaAssets->setIconSize(QSize(TAMANIO_ICONO, TAMANIO_ICONO));
   ui.valorAnchoMapa->setRange(DIMENSION_MINIMA, DIMENSION_MAXIMA);
   ui.valorAltoMapa->setRange(DIMENSION_MINIMA, DIMENSION_MAXIMA);
   ui.valorNivelCaverna->setRange(PRIMER_NIVEL_CAVERNA,
                                  CANTIDAD_NIVELES_CAVERNA);
+  ui.campoNombreMundo->setMaxLength(MAX_LARGO_NOMBRE_MUNDO);
+  ui.campoNombreMundo->setPlaceholderText(TEXTO_AYUDA_NOMBRE_MUNDO);
 
-  connect(ui.botonVolverPM, &QPushButton::clicked, this, [this]() {
-    limpiarPagina();
-    this->navegador.volver();
-  });
-  connect(ui.botonAplicarPM, &QPushButton::clicked, this,
-          [this]() { aplicarDimensiones(); });
-  connect(ui.pestanaMapas, &QTabWidget::currentChanged, this, [this](int i) {
-    cambiarDeZona(zonaDe(this->ui.pestanaMapas->widget(i)));
-  });
+  connect(ui.botonVolverMapas, &QPushButton::clicked, this,
+          &ControladorMapas::volverAlInicio);
+  connect(ui.botonAplicarMapas, &QPushButton::clicked, this,
+          [this]() { redimensionarZonaActual(); });
+  connect(ui.pestaniaMapas, &QTabWidget::currentChanged, this,
+          &ControladorMapas::alCambiarPestania);
   connect(ui.valorNivelCaverna, &QSpinBox::valueChanged, this,
-          [this](int nivel) { cambiarDeNivel(nivel); });
-  connect(&navegador, &Navegador::paginaAbierta, this, [this](QWidget *pagina) {
-    if (pagina == this->ui.pageMapas) {
-      dibujarMapa();
-      cambiarDeZona(zonaDe(this->ui.pestanaMapas->currentWidget()));
-    }
-  });
+          [this](int nivel) { cambiarNivelCaverna(nivel); });
+  connect(&navegador, &NavegadorPaginas::seAbrioPagina, this,
+          &ControladorMapas::alAbrirPagina);
+  connect(ui.botonExportarMapas, &QPushButton::clicked, this,
+          [this]() { validarYExportarMapa(); });
 
-  ui.vistaGranja->setAlClickear([this](int x, int y, Qt::MouseButton boton) {
-    clickEn(this->datos.mapa.granja, this->ui.vistaGranja, x, y, boton);
-  });
-  ui.vistaCaverna->setAlClickear([this](int x, int y, Qt::MouseButton boton) {
-    clickEn(cavernaActual(), this->ui.vistaCaverna, x, y, boton);
-  });
-  ui.vistaPueblo->setAlClickear([this](int x, int y, Qt::MouseButton boton) {
-    clickEn(this->datos.mapa.pueblo, this->ui.vistaPueblo, x, y, boton);
-  });
+  ui.vistaGranja->setAccionAlClickearCelda(
+      [this](int x, int y, Qt::MouseButton boton) {
+        manejarClickEnCelda(this->datos.mapa.granja, this->ui.vistaGranja, x, y,
+                            boton);
+      });
+  ui.vistaCaverna->setAccionAlClickearCelda(
+      [this](int x, int y, Qt::MouseButton boton) {
+        manejarClickEnCelda(nivelCavernaActual(), this->ui.vistaCaverna, x, y,
+                            boton);
+      });
+  ui.vistaPueblo->setAccionAlClickearCelda(
+      [this](int x, int y, Qt::MouseButton boton) {
+        manejarClickEnCelda(this->datos.mapa.pueblo, this->ui.vistaPueblo, x, y,
+                            boton);
+      });
 
-  cambiarDeZona(zonaDe(ui.pestanaMapas->currentWidget()));
+  connect(ui.campoNombreMundo, &QLineEdit::textChanged, this,
+          &ControladorMapas::actualizarNombreMundo);
+
+  cambiarZonaActual(zonaDePestania(ui.pestaniaMapas->currentWidget()));
 }
 
-void ControladorMapas::limpiarPagina() {
-  datos = DatosEditor{};
+void ControladorMapas::volverAlInicio() {
+  reiniciarPaginaMapas();
+  navegador.volverPaginaAnterior();
+}
+
+void ControladorMapas::alCambiarPestania(int indice) {
+  cambiarZonaActual(zonaDePestania(ui.pestaniaMapas->widget(indice)));
+}
+
+void ControladorMapas::alAbrirPagina(QWidget *pagina) {
+  if (pagina != ui.pageMapas)
+    return;
+  ui.campoNombreMundo->setText(QString::fromStdString(datos.mapa.nombre));
+  dibujarTodasLasZonas();
+  cambiarZonaActual(zonaDePestania(ui.pestaniaMapas->currentWidget()));
+}
+
+void ControladorMapas::actualizarNombreMundo(const QString &texto) {
+  datos.mapa.nombre = texto.trimmed().toStdString();
+}
+
+void ControladorMapas::reiniciarPaginaMapas() {
+  ui.campoNombreMundo->clear();
   ui.valorNivelCaverna->setValue(PRIMER_NIVEL_CAVERNA);
-  ui.pestanaMapas->setCurrentWidget(ui.tabGranja);
-  ui.vistaGranja->limpiar();
-  ui.vistaCaverna->limpiar();
-  ui.vistaPueblo->limpiar();
+  ui.pestaniaMapas->setCurrentWidget(ui.tabGranja);
+  ui.vistaGranja->limpiarEscena();
+  ui.vistaCaverna->limpiarEscena();
+  ui.vistaPueblo->limpiarEscena();
 }
 
-Zona ControladorMapas::zonaDe(QWidget *pestania) const {
+Zona ControladorMapas::zonaDePestania(QWidget *pestania) const {
   if (pestania == ui.tabCaverna)
     return Zona::Caverna;
   if (pestania == ui.tabPueblo)
@@ -69,111 +106,123 @@ Zona ControladorMapas::zonaDe(QWidget *pestania) const {
   return Zona::Granja;
 }
 
-void ControladorMapas::cambiarDeZona(Zona zona) {
+void ControladorMapas::cambiarZonaActual(Zona zona) {
   zonaActual = zona;
-  cargarPaleta(zona);
-  mostrarDimensiones(dimensionesDe(zona));
+  cargarPaletaDeZona(zona);
+  mostrarDimensionesEnCampos(dimensionesDeZona(datos.mapa, zona));
 }
 
-void ControladorMapas::cargarPaleta(Zona zona) {
+void ControladorMapas::cargarPaletaDeZona(Zona zona) {
   ui.paletaAssets->clear();
-  agregarAPaleta(terrenosDe(zona));
   switch (zona) {
   case Zona::Granja:
-    agregarAPaleta(catalogoGranja());
+    agregarElementosAPaleta(elementosParaColocarEnGranja());
     break;
   case Zona::Caverna:
-    agregarAPaleta(catalogoCaverna());
+    agregarElementosAPaleta(elementosParaColocarEnCaverna());
     break;
   case Zona::Pueblo:
-    agregarAPaleta(catalogoPueblo());
+    agregarElementosAPaleta(elementosParaColocarEnPueblo());
     break;
   }
 }
 
 template <typename T>
-void ControladorMapas::agregarAPaleta(
+void ControladorMapas::agregarElementosAPaleta(
     const std::vector<InfoElemento<T>> &elementos) {
   for (const auto &info : elementos) {
     QString nombre = QString::fromUtf8(info.nombre);
-    QPixmap icono = imagenSpriteDe(info.rutaSprite, info.recorte, nombre,
-                                   TAMANIO_ICONO, TAMANIO_ICONO);
+    QPixmap icono = cargarSpriteTratado(info.rutaSprite, info.recorte, nombre,
+                                        TAMANIO_ICONO, TAMANIO_ICONO);
     auto *item = new QListWidgetItem(QIcon(icono), nombre);
     item->setData(ROL_VALOR, static_cast<int>(info.elemento));
-    item->setData(ROL_ES_TERRENO, std::is_same_v<T, Terreno>);
     ui.paletaAssets->addItem(item);
   }
 }
 
-MapaZona<ElementosCaverna> &ControladorMapas::cavernaActual() {
-  return datos.mapa.nivelesCaverna[nivelCaverna];
+MapaZona<ElementosCaverna> &ControladorMapas::nivelCavernaActual() {
+  return datos.mapa.nivelesCaverna[indiceNivelCaverna];
 }
 
-void ControladorMapas::cambiarDeNivel(int nivel) {
-  nivelCaverna = static_cast<std::size_t>(nivel - PRIMER_NIVEL_CAVERNA);
-  ui.vistaCaverna->mostrar(cavernaActual());
+void ControladorMapas::cambiarNivelCaverna(int nivel) {
+  indiceNivelCaverna = static_cast<std::size_t>(nivel - PRIMER_NIVEL_CAVERNA);
+  ui.vistaCaverna->dibujarZona(nivelCavernaActual());
 }
 
-Dimensiones ControladorMapas::dimensionesDe(Zona zona) const {
-  switch (zona) {
-  case Zona::Granja:
-    return datos.mapa.granja.tamanio();
-  case Zona::Caverna:
-    return datos.mapa.nivelesCaverna.front().tamanio();
-  case Zona::Pueblo:
-    return datos.mapa.pueblo.tamanio();
-  }
-  return Dimensiones{};
-}
-
-void ControladorMapas::mostrarDimensiones(Dimensiones dimensiones) {
+void ControladorMapas::mostrarDimensionesEnCampos(Dimensiones dimensiones) {
   ui.valorAnchoMapa->setValue(dimensiones.ancho);
   ui.valorAltoMapa->setValue(dimensiones.alto);
 }
 
-void ControladorMapas::aplicarDimensiones() {
+void ControladorMapas::redimensionarZonaActual() {
   Dimensiones nuevas{ui.valorAnchoMapa->value(), ui.valorAltoMapa->value()};
-  switch (zonaActual) {
-  case Zona::Granja:
-    datos.mapa.granja.redimensionar(nuevas);
-    break;
-  case Zona::Caverna:
-    for (auto &nivel : datos.mapa.nivelesCaverna)
-      nivel.redimensionar(nuevas);
-    break;
-  case Zona::Pueblo:
-    datos.mapa.pueblo.redimensionar(nuevas);
-    break;
+  try {
+    redimensionarZonaDelMapa(datos.mapa, zonaActual, nuevas);
+  } catch (const std::invalid_argument &error) {
+    QMessageBox::warning(&ventana, TITULO_ERROR_DIMENSIONES,
+                         QString::fromUtf8(error.what()));
+    mostrarDimensionesEnCampos(dimensionesDeZona(datos.mapa, zonaActual));
+    return;
   }
-  dibujarMapa();
+  dibujarTodasLasZonas();
 }
 
-void ControladorMapas::dibujarMapa() {
-  ui.vistaGranja->mostrar(datos.mapa.granja);
-  ui.vistaCaverna->mostrar(cavernaActual());
-  ui.vistaPueblo->mostrar(datos.mapa.pueblo);
+void ControladorMapas::dibujarTodasLasZonas() {
+  ui.vistaGranja->dibujarZona(datos.mapa.granja);
+  ui.vistaCaverna->dibujarZona(nivelCavernaActual());
+  ui.vistaPueblo->dibujarZona(datos.mapa.pueblo);
 }
 
 template <typename T>
-void ControladorMapas::clickEn(MapaZona<T> &zona, VistaZona *vista, int x,
-                               int y, Qt::MouseButton boton) {
+void ControladorMapas::manejarClickEnCelda(MapaZona<T> &zona, VistaZona *vista,
+                                           int x, int y,
+                                           Qt::MouseButton boton) {
   if (!zona.existeCelda(x, y))
     return;
   if (boton == Qt::RightButton)
-    zona.quitarEn(x, y);
+    zona.quitarObjetoEnCelda(x, y);
   else if (boton == Qt::LeftButton)
-    colocarSeleccionado(zona, x, y);
-  vista->mostrar(zona);
+    colocarElementoSeleccionadoEnCelda(zona, vista, x, y);
+  vista->dibujarZona(zona);
 }
 
 template <typename T>
-void ControladorMapas::colocarSeleccionado(MapaZona<T> &zona, int x, int y) {
+void ControladorMapas::colocarElementoSeleccionadoEnCelda(MapaZona<T> &zona,
+                                                         VistaZona *vista,
+                                                         int x, int y) {
   QListWidgetItem *item = ui.paletaAssets->currentItem();
-  if (item == nullptr)
+  if (item == nullptr) {
+    QToolTip::showText(QCursor::pos(), TEXTO_ELEGIR_ELEMENTO, vista);
     return;
+  }
   int valor = item->data(ROL_VALOR).toInt();
-  if (item->data(ROL_ES_TERRENO).toBool())
-    zona.pintarTerrenoConCelda(x, y, static_cast<Terreno>(valor));
-  else
-    zona.colocar(static_cast<T>(valor), x, y);
+  if (!zona.colocarObjetoEnCelda(static_cast<T>(valor), x, y))
+    QToolTip::showText(QCursor::pos(), TEXTO_NO_SE_PUEDE_COLOCAR, vista);
+}
+
+void ControladorMapas::validarYExportarMapa() {
+  std::vector<std::string> errores = erroresParaExportar(datos.mapa);
+  if (!errores.empty()) {
+    QStringList lineas;
+    for (const auto &error : errores)
+      lineas.append(QString::fromStdString(error));
+    QMessageBox::warning(&ventana, TITULO_MAPA_INVALIDO, lineas.join('\n'));
+    return;
+  }
+
+  QString ruta = QFileDialog::getSaveFileName(
+      &ventana, TITULO_GUARDAR, crearYObtenerCarpetaMapas(), FILTRO_MAPAS);
+  if (ruta.isEmpty())
+    return;
+  if (!ruta.endsWith(EXTENSION_MAPA))
+    ruta += EXTENSION_MAPA;
+
+  try {
+    escribirMapaEnArchivo(datos.mapa, ruta.toStdString());
+    QMessageBox::information(&ventana, TITULO_MAPA_GUARDADO,
+                             TEXTO_MAPA_GUARDADO + ruta);
+  } catch (const std::exception &error) {
+    QMessageBox::warning(&ventana, TITULO_ERROR_GUARDAR,
+                         QString::fromUtf8(error.what()));
+  }
 }

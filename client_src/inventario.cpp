@@ -1,6 +1,9 @@
 #include "inventario.h"
 
 #include <string>
+#include <algorithm>
+
+#include "constantes_sdl.h"
 
 using SDL2pp::NullOpt;
 using SDL2pp::Rect;
@@ -8,45 +11,63 @@ using SDL2pp::Renderer;
 using SDL2pp::Texture;
 
 namespace {
-const int MAX_HERRAMIENTAS = 4;
-const int MAX_ITEMS = 9;
-const int CASILLEROS = MAX_HERRAMIENTAS + MAX_ITEMS;
+const SDL_Color BLANCO = COLOR_TEXTO;
 
-const int LADO = 44;
-const int SEPARACION = 12;
-const int MARGEN_ABAJO = 10;
-const int ICONO = 32;
+Rect icono_mineral(int fila) {
+  return Rect(ICONO_MINERAL_X, fila * ICONO_MINERAL_CELDA + ICONO_MINERAL_Y,
+              ICONO_MINERAL_LADO, ICONO_MINERAL_LADO);
+}
 
-const SDL_Color BLANCO = {255, 255, 255, 255};
+Rect icono_cultivo(int columna, int fila) {
+  return Rect(columna * ICONO_CULTIVO_LADO, fila * ICONO_CULTIVO_LADO,
+              ICONO_CULTIVO_LADO, ICONO_CULTIVO_LADO);
+}
+
+int columna_de_cosecha(CropQualityDto calidad) {
+  switch (calidad) {
+    case CropQualityDto::EXCELENT:
+      return ICONO_COSECHA_PLATA_COLUMNA;
+    case CropQualityDto::INCREDIBLE:
+      return ICONO_COSECHA_ORO_COLUMNA;
+    case CropQualityDto::PERFECT:
+      return ICONO_COSECHA_IRIDIO_COLUMNA;
+    default:
+      return ICONO_COSECHA_COLUMNA;
+  }
+}
 } // namespace
 
 Inventario::Inventario(Renderer &renderer)
-    : minerales(renderer, "assets/inventario/ore.png"),
-      cultivos(renderer, "assets/inventario/Spring Crops.png"),
-      huevo(renderer, "assets/inventario/egg.png"),
-      leche(renderer, "assets/inventario/milk.png"),
-      fuente("assets/fuentes/DejaVuSans-Bold.ttf", 11), seleccionado(0) {
-  for (int i = 0; i <= 9; i++) {
+    : minerales(renderer, RUTA_ICONOS_MINERALES),
+      cultivos(renderer, RUTA_ICONOS_CULTIVOS), huevo(renderer, RUTA_HUEVO),
+      leche(renderer, RUTA_LECHE), cofre(renderer, RUTA_COFRE),
+      interior(renderer, RUTA_INTERIOR), vaca(renderer, RUTA_VACA),
+      gallina(renderer, RUTA_GALLINA),
+      objetos(renderer, RUTA_OBJETOS_MAPA), caja(renderer, RUTA_CAJA),
+      barril(renderer, RUTA_BARRIL), maceta(renderer, RUTA_MACETA),
+      girasol(renderer, RUTA_GIRASOL), aljibe(renderer, RUTA_ALJIBE),
+      fuente(RUTA_FUENTE_JUEGO, INVENTARIO_TAMANIO_LETRA), seleccionado(0) {
+  for (int i = 0; i < DIGITOS_DECIMALES; i++) {
     digitos.emplace_back(renderer,
                          fuente.RenderUTF8_Blended(std::to_string(i), BLANCO));
   }
 
-  iconos_herramienta.emplace_back(renderer, "assets/inventario/pickaxe.png");
-  iconos_herramienta.emplace_back(renderer, "assets/inventario/basket.png");
-  iconos_herramienta.emplace_back(renderer, "assets/inventario/shovel.png");
-  iconos_herramienta.emplace_back(renderer, "assets/inventario/sword.png");
+  iconos_herramienta.emplace_back(renderer, RUTA_PICO);
+  iconos_herramienta.emplace_back(renderer, RUTA_REGADERA);
+  iconos_herramienta.emplace_back(renderer, RUTA_PALA);
+  iconos_herramienta.emplace_back(renderer, RUTA_ESPADA);
 
   herramientas = {PICO, REGADERA, PALA, ESPADA};
 }
 
 void Inventario::seleccionar(int numero) {
-  if (numero >= 0 && numero < CASILLEROS) {
+  if (numero >= 0 && numero < INVENTARIO_CASILLEROS) {
     seleccionado = numero;
   }
 }
 
 bool Inventario::click(int x, int y, int ancho_ventana, int alto_ventana) {
-  for (int i = 0; i < CASILLEROS; i++) {
+  for (int i = 0; i < INVENTARIO_CASILLEROS; i++) {
     if (rect_casillero(i, ancho_ventana, alto_ventana).Contains(x, y)) {
       seleccionado = i;
       return true;
@@ -83,90 +104,171 @@ bool Inventario::herramienta_seleccionada(ToolTypeDto &herramienta) const {
 }
 
 bool Inventario::item_seleccionado(InventorySlotDto &casillero) const {
-  int item = seleccionado - MAX_HERRAMIENTAS;
-  if (item < 0 || item >= static_cast<int>(casilleros.size())) return false;
+  int item = seleccionado - INVENTARIO_HERRAMIENTAS;
+  if (item < 0 || item >= static_cast<int>(casilleros.size()))
+    return false;
   casillero = casilleros[item];
   return true;
 }
 
-Rect Inventario::rect_casillero(int i, int ancho_ventana,
-                                int alto_ventana) {
-  int ancho_barra = CASILLEROS * LADO + SEPARACION;
-  int x = (ancho_ventana - ancho_barra) / 2 + i * LADO;
-  if (i >= MAX_HERRAMIENTAS) {
-    x += SEPARACION;
+Rect Inventario::rect_casillero(int i, int ancho_ventana, int alto_ventana) {
+  int ancho_barra =
+      INVENTARIO_CASILLEROS * INVENTARIO_LADO_CASILLERO + INVENTARIO_SEPARACION;
+  int x = (ancho_ventana - ancho_barra) / 2 + i * INVENTARIO_LADO_CASILLERO;
+  if (i >= INVENTARIO_HERRAMIENTAS) {
+    x += INVENTARIO_SEPARACION;
   }
-  int y = alto_ventana - LADO - MARGEN_ABAJO;
-  return Rect(x, y, LADO, LADO);
+  int y = alto_ventana - INVENTARIO_LADO_CASILLERO - INVENTARIO_MARGEN_ABAJO;
+  return Rect(x, y, INVENTARIO_LADO_CASILLERO, INVENTARIO_LADO_CASILLERO);
 }
 
 void Inventario::dibujar_icono(Renderer &renderer, Texture &textura,
                                const Rect &origen, const Rect &casillero) {
-  Rect destino(casillero.x + (LADO - ICONO) / 2,
-               casillero.y + (LADO - ICONO) / 2, ICONO, ICONO);
-  renderer.Copy(textura, origen, destino);
+  int lado_mayor = std::max(origen.w, origen.h);
+  int ancho = origen.w * INVENTARIO_LADO_ICONO / lado_mayor;
+  int alto = origen.h * INVENTARIO_LADO_ICONO / lado_mayor;
+  Rect destino(casillero.x + (INVENTARIO_LADO_CASILLERO - ancho) / 2,
+               casillero.y + (INVENTARIO_LADO_CASILLERO - alto) / 2, ancho, alto);
+  renderer.Copy(textura, Rect(origen), destino);
 }
 
 void Inventario::dibujar_numero(Renderer &renderer, int numero,
                                 const Rect &lugar) {
   std::string texto = std::to_string(numero);
-  int x = lugar.x + LADO - 3;
+  int x = lugar.x + INVENTARIO_LADO_CASILLERO - INVENTARIO_NUMERO_MARGEN_X;
   for (int i = static_cast<int>(texto.size()) - 1; i >= 0; i--) {
     Texture &digito = digitos[texto[i] - '0'];
     x -= digito.GetWidth();
+    int y = lugar.y + INVENTARIO_LADO_CASILLERO - digito.GetHeight() -
+            INVENTARIO_NUMERO_MARGEN_Y;
     renderer.Copy(digito, NullOpt,
-                  Rect(x, lugar.y + LADO - digito.GetHeight() - 1,
-                       digito.GetWidth(), digito.GetHeight()));
+                  Rect(x, y, digito.GetWidth(), digito.GetHeight()));
   }
 }
 
-void Inventario::dibujar_item(Renderer &renderer, const InventorySlotDto &casillero,
+void Inventario::dibujar_item(Renderer &renderer,
+                              const InventorySlotDto &casillero,
                               const Rect &lugar) {
   switch (casillero.item) {
   case ItemTypeDto::MINERAL_GOLD:
-    dibujar_icono(renderer, minerales, Rect(100, 3 * 32 + 17, 10, 10), lugar);
+    dibujar_icono(renderer, minerales, icono_mineral(ICONO_MINERAL_FILA_ORO),
+                  lugar);
     break;
   case ItemTypeDto::MINERAL_IRON:
-    dibujar_icono(renderer, minerales, Rect(100, 0 * 32 + 17, 10, 10), lugar);
+    dibujar_icono(renderer, minerales, icono_mineral(ICONO_MINERAL_FILA_HIERRO),
+                  lugar);
     break;
   case ItemTypeDto::MINERAL_LAPIZLAZULI:
-    dibujar_icono(renderer, minerales, Rect(100, 2 * 32 + 17, 10, 10), lugar);
+    dibujar_icono(renderer, minerales,
+                  icono_mineral(ICONO_MINERAL_FILA_LAPISLAZULI), lugar);
     break;
   case ItemTypeDto::MINERAL_COAL:
-    dibujar_icono(renderer, minerales, Rect(100, 1 * 32 + 17, 10, 10), lugar);
+    dibujar_icono(renderer, minerales, icono_mineral(ICONO_MINERAL_FILA_CARBON),
+                  lugar);
     break;
   case ItemTypeDto::CHICKEN_EGG:
-    dibujar_icono(renderer, huevo, Rect(0, 0, huevo.GetWidth(), huevo.GetHeight()), lugar);
+    dibujar_icono(renderer, huevo,
+                  Rect(0, 0, huevo.GetWidth(), huevo.GetHeight()), lugar);
     break;
   case ItemTypeDto::COW_MILK:
-    dibujar_icono(renderer, leche, Rect(0, 0, leche.GetWidth(), leche.GetHeight()), lugar);
+    dibujar_icono(renderer, leche,
+                  Rect(0, 0, leche.GetWidth(), leche.GetHeight()), lugar);
     break;
 
-  // SEMILLAS (revisar)
-  case ItemTypeDto::SEED_STRAWBERRY:  
-    dibujar_icono(renderer, cultivos, Rect(7 * 16, 1 * 16, 16, 16), lugar); 
+  // Semillas
+  case ItemTypeDto::SEED_STRAWBERRY:
+    dibujar_icono(
+        renderer, cultivos,
+        icono_cultivo(ICONO_SEMILLA_COLUMNA, ICONO_CULTIVO_FILA_FRUTILLA),
+        lugar);
     break;
-  case ItemTypeDto::SEED_GREEN_ONION: 
-    dibujar_icono(renderer, cultivos, Rect(7 * 16, 3 * 16, 16, 16), lugar); 
+  case ItemTypeDto::SEED_GREEN_ONION:
+    dibujar_icono(
+        renderer, cultivos,
+        icono_cultivo(ICONO_SEMILLA_COLUMNA, ICONO_CULTIVO_FILA_CEBOLLA),
+        lugar);
     break;
-  case ItemTypeDto::SEED_POTATO:      
-    dibujar_icono(renderer, cultivos, Rect(7 * 16, 5 * 16, 16, 16), lugar); 
+  case ItemTypeDto::SEED_POTATO:
+    dibujar_icono(renderer, cultivos,
+                  icono_cultivo(ICONO_SEMILLA_COLUMNA, ICONO_CULTIVO_FILA_PAPA),
+                  lugar);
     break;
-  case ItemTypeDto::SEED_PUMPKIN:      
-    dibujar_icono(renderer, cultivos, Rect(7 * 16, 7 * 16, 16, 16), lugar); 
+  case ItemTypeDto::SEED_PUMPKIN:
+    dibujar_icono(
+        renderer, cultivos,
+        icono_cultivo(ICONO_SEMILLA_COLUMNA, ICONO_CULTIVO_FILA_CALABAZA),
+        lugar);
     break;
-  // PLANTAS COSECHADAS (tambien revisar)
-  case ItemTypeDto::CROP_STRAWBERRY:  
-    dibujar_icono(renderer, cultivos, Rect(8 * 16, 1 * 16, 16, 16), lugar); 
+
+  case ItemTypeDto::CROP_STRAWBERRY:
+    dibujar_icono(
+        renderer, cultivos,
+        icono_cultivo(columna_de_cosecha(casillero.quality), ICONO_CULTIVO_FILA_FRUTILLA),
+        lugar);
     break;
-  case ItemTypeDto::CROP_GREEN_ONION: 
-    dibujar_icono(renderer, cultivos, Rect(8 * 16, 3 * 16, 16, 16), lugar); 
+  case ItemTypeDto::CROP_GREEN_ONION:
+    dibujar_icono(
+        renderer, cultivos,
+        icono_cultivo(columna_de_cosecha(casillero.quality), ICONO_CULTIVO_FILA_CEBOLLA),
+        lugar);
     break;
-  case ItemTypeDto::CROP_POTATO:      
-    dibujar_icono(renderer, cultivos, Rect(8 * 16, 5 * 16, 16, 16), lugar); 
+  case ItemTypeDto::CROP_POTATO:
+    dibujar_icono(renderer, cultivos,
+                  icono_cultivo(columna_de_cosecha(casillero.quality), ICONO_CULTIVO_FILA_PAPA),
+                  lugar);
     break;
-  case ItemTypeDto::CROP_PUMPKIN:     
-    dibujar_icono(renderer, cultivos, Rect(8 * 16, 7 * 16, 16, 16), lugar); 
+  case ItemTypeDto::CROP_PUMPKIN:
+    dibujar_icono(
+        renderer, cultivos,
+        icono_cultivo(columna_de_cosecha(casillero.quality), ICONO_CULTIVO_FILA_CALABAZA),
+        lugar);
+    break;
+  case ItemTypeDto::CHEST:
+    dibujar_icono(renderer, cofre, Rect(SPRITE_COFRE_X, SPRITE_COFRE_CERRADO_Y, SPRITE_COFRE_LADO, SPRITE_COFRE_LADO), lugar);
+    break;
+  case ItemTypeDto::ANIMAL_COW:
+    dibujar_icono(renderer, vaca,
+                  Rect(0, 0, SPRITE_VACA_LADO, SPRITE_VACA_LADO), lugar);
+    break;
+  case ItemTypeDto::ANIMAL_CHICKEN:
+    dibujar_icono(renderer, gallina,
+                  Rect(0, 0, SPRITE_GALLINA_LADO, SPRITE_GALLINA_LADO), lugar);
+    break;
+  case ItemTypeDto::BED:
+    dibujar_icono(renderer, interior, SPRITE_CAMA, lugar);
+    break;
+  case ItemTypeDto::CHAIR:
+    dibujar_icono(renderer, interior, SPRITE_SILLA, lugar);
+    break;
+  case ItemTypeDto::TABLE:
+    dibujar_icono(renderer, interior, SPRITE_MESA, lugar);
+    break;
+  case ItemTypeDto::NIGHTSTAND:
+    dibujar_icono(renderer, interior, SPRITE_MESITA, lugar);
+    break;
+  case ItemTypeDto::FIREPLACE:
+    dibujar_icono(renderer, interior, SPRITE_CHIMENEA, lugar);
+    break;
+  case ItemTypeDto::VASE:
+    dibujar_icono(renderer, objetos, SPRITE_JARRON, lugar);
+    break;
+  case ItemTypeDto::SOFA:
+    dibujar_icono(renderer, objetos, SPRITE_DECO_BANCO, lugar);
+    break;
+  case ItemTypeDto::CRATE:
+    dibujar_icono(renderer, caja, SPRITE_CAJA, lugar);
+    break;
+  case ItemTypeDto::BARREL:
+    dibujar_icono(renderer, barril, SPRITE_BARRIL, lugar);
+    break;
+  case ItemTypeDto::FLOWER_POT:
+    dibujar_icono(renderer, maceta, SPRITE_MACETA, lugar);
+    break;
+  case ItemTypeDto::SUNFLOWER:
+    dibujar_icono(renderer, girasol, SPRITE_GIRASOL, lugar);
+    break;
+  case ItemTypeDto::WELL:
+    dibujar_icono(renderer, aljibe, SPRITE_ALJIBE, lugar);
     break;
   default:
     break;
@@ -184,37 +286,43 @@ void Inventario::dibujar_herramienta(Renderer &renderer,
 
 void Inventario::dibujar(Renderer &renderer, int ancho_ventana,
                          int alto_ventana) {
-  for (int i = 0; i < CASILLEROS; i++) {
+  const SDL2pp::Color fondo = COLOR_CASILLERO;
+  const SDL2pp::Color seleccion = COLOR_CASILLERO_SELECCIONADO;
+  const SDL2pp::Color borde = COLOR_CASILLERO_BORDE;
+  for (int i = 0; i < INVENTARIO_CASILLEROS; i++) {
     Rect lugar = rect_casillero(i, ancho_ventana, alto_ventana);
 
-    renderer.SetDrawColor(60, 40, 30, 230);
+    renderer.SetDrawColor(fondo);
     renderer.FillRect(lugar);
 
-    if (i < MAX_HERRAMIENTAS) {
+    if (i < INVENTARIO_HERRAMIENTAS) {
       if (i < static_cast<int>(herramientas.size())) {
         dibujar_herramienta(renderer, herramientas[i], lugar);
       }
     } else {
-      int item = i - MAX_HERRAMIENTAS;
+      int item = i - INVENTARIO_HERRAMIENTAS;
       if (item < static_cast<int>(casilleros.size())) {
         dibujar_item(renderer, casilleros[item], lugar);
       }
     }
 
     if (i == seleccionado) {
-      renderer.SetDrawColor(255, 200, 40, 255);
+      renderer.SetDrawColor(seleccion);
       renderer.DrawRect(lugar);
-      renderer.DrawRect(Rect(lugar.x + 1, lugar.y + 1, LADO - 2, LADO - 2));
+      renderer.DrawRect(Rect(lugar.x + 1, lugar.y + 1,
+                             INVENTARIO_LADO_CASILLERO - 2,
+                             INVENTARIO_LADO_CASILLERO - 2));
     } else {
-      renderer.SetDrawColor(140, 100, 60, 255);
+      renderer.SetDrawColor(borde);
       renderer.DrawRect(lugar);
     }
   }
 }
 
 bool Inventario::indice_item_seleccionado(int &indice) const {
-  int item = seleccionado - MAX_HERRAMIENTAS;
-  if (item < 0 || item >= static_cast<int>(casilleros.size())) return false;
+  int item = seleccionado - INVENTARIO_HERRAMIENTAS;
+  if (item < 0 || item >= static_cast<int>(casilleros.size()))
+    return false;
   indice = item;
   return true;
 }
@@ -222,8 +330,31 @@ bool Inventario::indice_item_seleccionado(int &indice) const {
 void Inventario::actualizar(const InventoryDto &inventario) {
   casilleros.clear();
   for (const InventorySlotDto &slot : inventario.slots) {
-    if (static_cast<int>(casilleros.size()) == MAX_ITEMS) 
+    if (static_cast<int>(casilleros.size()) == INVENTARIO_ITEMS)
       break;
     casilleros.push_back(slot);
   }
+}
+
+void Inventario::dibujar_regalo(Renderer &renderer,
+                                const InventorySlotDto &regalo,
+                                const Rect &lugar) {
+  dibujar_item(renderer, regalo, lugar);
+}
+
+int Inventario::contar(ItemTypeDto item, bool solo_calidad_alta) const {
+  int total = 0;
+  for (const InventorySlotDto &casillero : casilleros) {
+    if (casillero.item != item) {
+      continue;
+    }
+    if (solo_calidad_alta) {
+      bool es_alta = casillero.quality == CropQualityDto::INCREDIBLE || casillero.quality == CropQualityDto::PERFECT;
+      if (!es_alta) {
+        continue;
+      }
+    }
+    total += static_cast<int>(casillero.count);
+  }
+  return total;
 }

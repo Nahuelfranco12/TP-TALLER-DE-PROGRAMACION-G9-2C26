@@ -1,57 +1,66 @@
 #include "controlador_nueva_partida.h"
-#include "constantes.h"
+#include "constantes_pantallas.h"
 #include "ui_pantalla.h"
+#include <QLineEdit>
+#include <QPixmap>
 
-ControladorNuevaPartida::ControladorNuevaPartida(Ui::Pantalla &ui,
-                                                 Navegador &navegador,
-                                                 DatosPartida &datosPartida,
-                                                 ServicioLobby &servicio,
-                                                 QObject *parent)
-    : ControladorPagina(ui, navegador, parent), datosPartida(datosPartida),
-      servicio(servicio) {
+ControladorNuevaPartida::ControladorNuevaPartida(
+    QWidget &ventana, Ui::Pantalla &ui, NavegadorPaginas &navegador,
+    DatosPartida &datosPartida, ServicioLobby &servicio, QObject *parent)
+    : ControladorPagina(ventana, ui, navegador, parent),
+      datosPartida(datosPartida), servicio(servicio) {
 
-  mundos = new ListaSeleccionable(ui.scrollAreaWidgetContents_2, this);
+  listaMundos = new ListaSeleccionable(ui.contenedorMundos, this);
 
-  cargarMundos();
+  connect(&navegador, &NavegadorPaginas::seAbrioPagina, this,
+          &ControladorNuevaPartida::alAbrirPagina);
 
-  ui.botSiguiente->setEnabled(false);
+  ui.botonSiguienteNuevaPartida->setEnabled(false);
 
-  connect(ui.botVolver, &QPushButton::clicked, this, [this]() {
-    limpiarPagina();
-    this->navegador.volver();
-  });
+  conectarBotonVolver(ui.botonVolverNuevaPartida);
 
-  connect(ui.campoNOmbrePartida, &QLineEdit::textChanged, this,
-          [this]() { actualizarBotonAvanzar(); });
+  connect(ui.campoNombrePartida, &QLineEdit::textChanged, this,
+          [this]() { actualizarEstadoBotonAvanzar(); });
 
-  mundos->setAlSeleccionar([this]() { actualizarBotonAvanzar(); });
+  listaMundos->setAccionAlSeleccionarTarjeta(
+      [this]() { actualizarEstadoBotonAvanzar(); });
 
-  connect(ui.botSiguiente, &QPushButton::clicked, this, [this]() {
-    this->datosPartida.modo = ModoPartida::Nueva;
-    this->datosPartida.nombrePartida =
-        this->ui.campoNOmbrePartida->text().trimmed();
-    this->datosPartida.idMundo = mundos->seleccionado();
-    this->navegador.irA(this->ui.pageCustomizarPersonaje);
-  });
+  connect(ui.botonSiguienteNuevaPartida, &QPushButton::clicked, this,
+          &ControladorNuevaPartida::avanzarACustomizarPersonaje);
 }
 
-void ControladorNuevaPartida::actualizarBotonAvanzar() {
-  bool tieneNombre = !ui.campoNOmbrePartida->text().trimmed().isEmpty();
-  bool tieneMundo = mundos->haySeleccion();
-  ui.botSiguiente->setEnabled(tieneNombre && tieneMundo);
+void ControladorNuevaPartida::alAbrirPagina(QWidget *pagina) {
+  // TODO: revisar ya que saque la condicion && !mundosCargados
+  if (pagina == ui.pageNuevaPartida)
+    pedirYMostrarMundos();
 }
 
-void ControladorNuevaPartida::cargarMundos() {
+void ControladorNuevaPartida::avanzarACustomizarPersonaje() {
+  datosPartida.modo = ModoPartida::Nueva;
+  datosPartida.nombrePartida = ui.campoNombrePartida->text().trimmed();
+  datosPartida.rutaMapa = listaMundos->idTarjetaSeleccionada();
+  navegador.irAPagina(ui.pageCustomizarPersonaje);
+}
+
+void ControladorNuevaPartida::actualizarEstadoBotonAvanzar() {
+  bool tieneNombre = !ui.campoNombrePartida->text().trimmed().isEmpty();
+  bool tieneMundo = listaMundos->hayTarjetaSeleccionada();
+  ui.botonSiguienteNuevaPartida->setEnabled(tieneNombre && tieneMundo);
+}
+
+void ControladorNuevaPartida::pedirYMostrarMundos() {
   QList<DatosTarjeta> tarjetas;
-  for (const MundoMock &mundo : servicio.mundos())
-    tarjetas.append(DatosTarjeta{mundo.nombreMundo, QPixmap(mundo.rutaImagen),
-                                 mundo.nombreMundo, "", "", ELEGIR_MAPA});
-  mundos->cargar(tarjetas);
+  for (const MundoMock &mundo : servicio.pedirMundosDisponibles()) {
+    tarjetas.append(DatosTarjeta{mundo.rutaMapa, QPixmap(), mundo.nombreMundo,
+                                 QString(), QString(), TEXTO_ELEGIR_MUNDO});
+  }
+  listaMundos->cargarTarjetas(tarjetas);
+  mundosCargados = true;
 }
 
-void ControladorNuevaPartida::limpiarPagina() {
-  mundos->deseleccionar();
-  ui.campoNOmbrePartida->clear();
-  actualizarBotonAvanzar();
+void ControladorNuevaPartida::reiniciarPagina() {
+  listaMundos->deseleccionarTarjeta();
+  ui.campoNombrePartida->clear();
+  actualizarEstadoBotonAvanzar();
   datosPartida = DatosPartida{};
 }

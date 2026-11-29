@@ -1,6 +1,7 @@
 #ifndef COW_H_
 #define COW_H_
 
+#include "../cheatable/growth_cheat.h"
 #include "../game_constants.h"
 #include "../inventory/cow_milk.h"
 #include "animal.h"
@@ -10,12 +11,12 @@
 
 class Cow : public Animal, public ICollectable {
 private:
-  int progress = 0;
+  size_t progress;
   int ticksToBeReady;
 
 public:
-  Cow(size_t pos_x, size_t pos_y)
-      : Animal(pos_x, pos_y, AnimalType::COW), ticksToBeReady(TICKS_FOR_MILK) {}
+  Cow(Position position, size_t progress = 0)
+      : Animal(position, AnimalType::COW), ticksToBeReady(TICKS_FOR_MILK), progress(progress) {}
 
   void tick() override {
     if (progress < ticksToBeReady)
@@ -38,9 +39,15 @@ public:
 
   double energyCost() const override { return ENERGY_COST_COLLECT_ANIMAL; }
 
+  /*
+   * IGrowthCheat
+   */
+  void growthCheat() override { progress = ticksToBeReady; }
+
   EntityState entityState() const override {
     EntityState state = Animal::entityState();
     state.animal.is_ready = canCollect();
+    state.animal.progress = this->progress;
     return state;
   }
 

@@ -1,12 +1,12 @@
-#ifndef DTOS_PANTALLAS_H
-#define DTOS_PANTALLAS_H
+#ifndef DTOS_PANTALLAS_H_
+#define DTOS_PANTALLAS_H_
 
 #include <QPixmap>
 #include <QString>
 
 enum class ModoPartida { Ninguno, Nueva, Unirse, Retomar };
 
-struct Apariencia {
+struct AparienciaPersonaje {
   int gorro = 0;
   int pelo = 0;
   int pantalon = 0;
@@ -15,13 +15,13 @@ struct Apariencia {
 
 struct DatosPersonaje {
   QString nombre;
-  Apariencia ropa;
+  AparienciaPersonaje ropa;
 };
 
 struct DatosPartida {
   ModoPartida modo = ModoPartida::Ninguno;
   QString nombrePartida;
-  QString idMundo;
+  QString rutaMapa;
   QString codigoUnirsePartida;
   QString idRetomarPartida;
   DatosPersonaje personaje;
@@ -38,13 +38,12 @@ struct DatosTarjeta {
 
 struct ResultadoLobby {
   bool ok = false;
-  QString codigoPartida;
   QString mensajeError;
 };
 
 struct MundoMock {
   QString nombreMundo;
-  QString rutaImagen;
+  QString rutaMapa;
 };
 
 struct PartidaGuardada {
@@ -54,4 +53,4 @@ struct PartidaGuardada {
   bool esMultiplayer = false;
 };
 
-#endif // DTOS_PANTALLAS_H
+#endif // DTOS_PANTALLAS_H_

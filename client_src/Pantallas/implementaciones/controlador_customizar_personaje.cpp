@@ -1,97 +1,119 @@
 #include "controlador_customizar_personaje.h"
-#include "constantes.h"
+#include "constantes_pantallas.h"
 #include "ui_pantalla.h"
-//#include <QDebug>
+#include <QLabel>
+#include <QLineEdit>
 
 ControladorCustomizarPersonaje::ControladorCustomizarPersonaje(
-    Ui::Pantalla &ui, Navegador &navegador, DatosPartida &datosPartida,
-    const DibujarPersonaje &dibujar, ServicioLobby &servicio, QObject *parent)
-    : ControladorPagina(ui, navegador, parent), dibujar(dibujar),
+    QWidget &ventana, Ui::Pantalla &ui, NavegadorPaginas &navegador,
+    DatosPartida &datosPartida, const DibujarPersonaje &dibujar,
+    ServicioLobby &servicio, QObject *parent)
+    : ControladorPagina(ventana, ui, navegador, parent), dibujar(dibujar),
       datosPartida(datosPartida), servicio(servicio) {
-  ui.botJugar->setEnabled(false);
-  connect(ui.botVolverPersonaje, &QPushButton::clicked, this, [this]() {
-    limpiarPagina();
-    this->navegador.volver();
-  });
+  ui.botonJugarCustomizarPersonaje->setEnabled(false);
+  conectarBotonVolver(ui.botonVolverCustomizarPersonaje);
   connect(ui.campoNombrePersonaje, &QLineEdit::textChanged, this,
-          [this]() { actualizarBotonAvanzar(); });
-  conectarBotonesFlechas();
-  actualizarPrevisualizacion();
+          [this]() { actualizarEstadoBotonAvanzar(); });
+  connect(ui.botonJugarCustomizarPersonaje, &QPushButton::clicked, this,
+          &ControladorCustomizarPersonaje::jugarConPersonajeElegido);
+  conectarFlechasDeTodasLasPrendas();
+  redibujarPrevisualizacionPersonaje();
 }
 
-void ControladorCustomizarPersonaje::actualizarBotonAvanzar() {
+void ControladorCustomizarPersonaje::actualizarEstadoBotonAvanzar() {
   bool tieneNombre = !ui.campoNombrePersonaje->text().trimmed().isEmpty();
-  ui.botJugar->setEnabled(tieneNombre);
+  ui.botonJugarCustomizarPersonaje->setEnabled(tieneNombre);
 }
 
-void ControladorCustomizarPersonaje::limpiarPagina() {
+void ControladorCustomizarPersonaje::reiniciarPagina() {
   ui.campoNombrePersonaje->clear();
-  indicePelo = 0;
-  indiceGorro = 0;
-  indicePantalon = 0;
-  indiceRemera = 0;
-  actualizarPrevisualizacion();
-  actualizarBotonAvanzar();
+  indicePelo = OPCION_POR_DEFECTO;
+  indiceGorro = OPCION_POR_DEFECTO;
+  indicePantalon = OPCION_POR_DEFECTO;
+  indiceRemera = OPCION_POR_DEFECTO;
+  redibujarPrevisualizacionPersonaje();
+  actualizarEstadoBotonAvanzar();
   datosPartida.personaje = DatosPersonaje{};
 }
 
-void ControladorCustomizarPersonaje::cambiarOpcion(int &indiceActual,
-                                                   int cantidadOpciones,
-                                                   int direccion) {
+void ControladorCustomizarPersonaje::cambiarOpcionPrenda(
+    int &indiceActual, const QList<CoordenadaSprite> &opciones, int direccion) {
+  int cantidadOpciones = static_cast<int>(opciones.size());
+  if (cantidadOpciones <= 0)
+    return;
   indiceActual =
       (indiceActual + direccion + cantidadOpciones) % cantidadOpciones;
-  actualizarPrevisualizacion();
+  redibujarPrevisualizacionPersonaje();
 }
 
-DatosPersonaje ControladorCustomizarPersonaje::personajeElegido() const {
+DatosPersonaje ControladorCustomizarPersonaje::armarPersonajeElegido() const {
   return DatosPersonaje{ui.campoNombrePersonaje->text().trimmed(), indiceGorro,
                         indicePelo, indicePantalon, indiceRemera};
 }
 
-void ControladorCustomizarPersonaje::conectarBotonesFlechas() {
-  connect(ui.botAntGorro, &QPushButton::clicked, this, [this]() {
-    cambiarOpcion(indiceGorro, dibujar.opcionesGorro().size(),
-                  DIRECCION_ANTERIOR);
-  });
-  connect(ui.botSigGorro, &QPushButton::clicked, this, [this]() {
-    cambiarOpcion(indiceGorro, dibujar.opcionesGorro().size(),
-                  DIRECCION_SIGUIENTE);
-  });
-
-  connect(ui.botAntPelo, &QPushButton::clicked, this, [this]() {
-    cambiarOpcion(indicePelo, dibujar.opcionesPelo().size(),
-                  DIRECCION_ANTERIOR);
-  });
-  connect(ui.botSigPelo, &QPushButton::clicked, this, [this]() {
-    cambiarOpcion(indicePelo, dibujar.opcionesPelo().size(),
-                  DIRECCION_SIGUIENTE);
-  });
-
-  connect(ui.botAntRemera, &QPushButton::clicked, this, [this]() {
-    cambiarOpcion(indiceRemera, dibujar.opcionesRemera().size(),
-                  DIRECCION_ANTERIOR);
-  });
-  connect(ui.botSigRemera, &QPushButton::clicked, this, [this]() {
-    cambiarOpcion(indiceRemera, dibujar.opcionesRemera().size(),
-                  DIRECCION_SIGUIENTE);
-  });
-
-  connect(ui.botAntPantalon, &QPushButton::clicked, this, [this]() {
-    cambiarOpcion(indicePantalon, dibujar.opcionesPantalon().size(),
-                  DIRECCION_ANTERIOR);
-  });
-  connect(ui.botSigPantalon, &QPushButton::clicked, this, [this]() {
-    cambiarOpcion(indicePantalon, dibujar.opcionesPantalon().size(),
-                  DIRECCION_SIGUIENTE);
-  });
-  connect(ui.botJugar, &QPushButton::clicked, this, [this]() {
-    this->datosPartida.personaje = personajeElegido();
-    // const DatosPersonaje &p = this->datosPartida.personaje;
-    intentarJugar(servicio, this->datosPartida, this->ui.botJugar);
-  });
+void ControladorCustomizarPersonaje::conectarFlechasDeTodasLasPrendas() {
+  connect(ui.botonAnteriorGorroCustomizarPersonaje, &QPushButton::clicked, this,
+          &ControladorCustomizarPersonaje::gorroAnterior);
+  connect(ui.botonSiguienteGorroCustomizarPersonaje, &QPushButton::clicked,
+          this, &ControladorCustomizarPersonaje::gorroSiguiente);
+  connect(ui.botonAnteriorPeloCustomizarPersonaje, &QPushButton::clicked, this,
+          &ControladorCustomizarPersonaje::peloAnterior);
+  connect(ui.botonSiguientePeloCustomizarPersonaje, &QPushButton::clicked, this,
+          &ControladorCustomizarPersonaje::peloSiguiente);
+  connect(ui.botonAnteriorRemeraCustomizarPersonaje, &QPushButton::clicked,
+          this, &ControladorCustomizarPersonaje::remeraAnterior);
+  connect(ui.botonSiguienteRemeraCustomizarPersonaje, &QPushButton::clicked,
+          this, &ControladorCustomizarPersonaje::remeraSiguiente);
+  connect(ui.botonAnteriorPantalonCustomizarPersonaje, &QPushButton::clicked,
+          this, &ControladorCustomizarPersonaje::pantalonAnterior);
+  connect(ui.botonSiguientePantalonCustomizarPersonaje, &QPushButton::clicked,
+          this, &ControladorCustomizarPersonaje::pantalonSiguiente);
 }
 
-void ControladorCustomizarPersonaje::actualizarPrevisualizacion() {
-  ui.mostrarPersonaje->setPixmap(
-      dibujar.dibujar(personajeElegido(), ESCALA_PREVISUALIZACION));
+void ControladorCustomizarPersonaje::gorroAnterior() {
+  cambiarOpcionPrenda(indiceGorro, dibujar.opcionesGorro(), DIRECCION_ANTERIOR);
+}
+
+void ControladorCustomizarPersonaje::gorroSiguiente() {
+  cambiarOpcionPrenda(indiceGorro, dibujar.opcionesGorro(),
+                      DIRECCION_SIGUIENTE);
+}
+
+void ControladorCustomizarPersonaje::peloAnterior() {
+  cambiarOpcionPrenda(indicePelo, dibujar.opcionesPelo(), DIRECCION_ANTERIOR);
+}
+
+void ControladorCustomizarPersonaje::peloSiguiente() {
+  cambiarOpcionPrenda(indicePelo, dibujar.opcionesPelo(), DIRECCION_SIGUIENTE);
+}
+
+void ControladorCustomizarPersonaje::remeraAnterior() {
+  cambiarOpcionPrenda(indiceRemera, dibujar.opcionesRemera(),
+                      DIRECCION_ANTERIOR);
+}
+
+void ControladorCustomizarPersonaje::remeraSiguiente() {
+  cambiarOpcionPrenda(indiceRemera, dibujar.opcionesRemera(),
+                      DIRECCION_SIGUIENTE);
+}
+
+void ControladorCustomizarPersonaje::pantalonAnterior() {
+  cambiarOpcionPrenda(indicePantalon, dibujar.opcionesPantalon(),
+                      DIRECCION_ANTERIOR);
+}
+
+void ControladorCustomizarPersonaje::pantalonSiguiente() {
+  cambiarOpcionPrenda(indicePantalon, dibujar.opcionesPantalon(),
+                      DIRECCION_SIGUIENTE);
+}
+
+void ControladorCustomizarPersonaje::jugarConPersonajeElegido() {
+  datosPartida.personaje = armarPersonajeElegido();
+  intentarEntrarAJugar(servicio, datosPartida,
+                       ui.botonJugarCustomizarPersonaje);
+}
+
+void ControladorCustomizarPersonaje::redibujarPrevisualizacionPersonaje() {
+  ui.mostrarPersonaje->setPixmap(dibujar.dibujarPersonaje(
+      armarPersonajeElegido(), ESCALA_PREVISUALIZACION));
 }

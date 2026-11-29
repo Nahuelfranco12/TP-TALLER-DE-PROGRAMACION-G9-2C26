@@ -3,7 +3,7 @@
 #include <QColor>
 #include <QPainter>
 
-#include "constantes.h"
+#include "constantes_qt.h"
 
 namespace {
 QPixmap placeholder(const QString &nombre, int ancho, int alto) {
@@ -17,8 +17,8 @@ QPixmap placeholder(const QString &nombre, int ancho, int alto) {
 }
 } // namespace
 
-QPixmap imagenSpriteDe(const char *rutaSprite, const Recorte &recorte,
-                       const QString &nombre, int ancho, int alto) {
+QPixmap cargarSpriteTratado(const char *rutaSprite, const Recorte &recorte,
+                            const QString &nombre, int ancho, int alto) {
   QPixmap hoja(QString::fromUtf8(rutaSprite));
   if (hoja.isNull())
     return placeholder(nombre, ancho, alto);

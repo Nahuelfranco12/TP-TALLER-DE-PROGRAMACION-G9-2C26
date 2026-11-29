@@ -1,19 +1,22 @@
-#ifndef CONTROLADOR_UNIRSE_PARTIDA_H
-#define CONTROLADOR_UNIRSE_PARTIDA_H
+#ifndef CONTROLADOR_UNIRSE_PARTIDA_H_
+#define CONTROLADOR_UNIRSE_PARTIDA_H_
 
 #include "controlador_pagina.h"
 #include "dtos_pantallas.h"
 
 class ControladorUnirsePartida : public ControladorPagina {
 public:
-  ControladorUnirsePartida(Ui::Pantalla &ui, Navegador &navegador,
-                           DatosPartida &datosPartida,
+  ControladorUnirsePartida(QWidget &ventana, Ui::Pantalla &ui,
+                           NavegadorPaginas &navegador,
+                           DatosPartida &datosPartida, ServicioLobby &servicio,
                            QObject *parent = nullptr);
-  void limpiarPagina() override;
-  void actualizarBotonAvanzar() override;
+  void reiniciarPagina() override;
+  void actualizarEstadoBotonAvanzar() override;
 
 private:
   DatosPartida &datosPartida;
+  ServicioLobby &servicio;
+  void avanzarACustomizarPersonaje();
 };
 
-#endif // CONTROLADOR_UNIRSE_PARTIDA_H
+#endif // CONTROLADOR_UNIRSE_PARTIDA_H_

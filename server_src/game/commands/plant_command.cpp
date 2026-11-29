@@ -6,24 +6,33 @@
 #include "../world.h"
 
 void PlantCommand::execute(World &world) {
-    Player *player = world.getPlayer(this->playerId);
-    if(!player) 
-        return;
-    
-    if (!player->position.isAdjacentTo(this->target)) return;
+  Player *player = world.getPlayer(this->playerId);
+  if (!player)
+    return;
 
-    Sector *sector = player->getActualSector();
-    if (!sector) return;
-    
-    if (!sector->isTilled(this->target)) return;
+  Seed seed(PRICE_SEED, this->crop);
+  if(player->getInventory().countOf(seed) == 0)
+    return;
 
-    if (sector->getEntity(this->target)) return;
+  if (!player->position.isAdjacentTo(this->target))
+    return;
 
-    // todo: chequear q la casilla sea arable y tenga la semilla (y gastarla)
+  Sector *sector = player->getActualSector();
+  if (!sector)
+    return;
 
-    if (!player->spendEnergy(ENERGY_COST_PLANT))
-        return;
+  if (!sector->isTilled(this->target))
+    return;
 
+  if (sector->getEntity(this->target))
+    return;
 
-    sector->addEntity(std::make_unique<Crop>(this->target, this->crop), this->target);
+  if (!player->spendEnergy(ENERGY_COST_PLANT))
+    return;
+
+  std::unique_ptr<Entity> crop =
+      std::make_unique<Crop>(this->target, this->crop);
+
+  if (sector->tryAddEntity(crop, this->target))
+    player->getInventory().remove(seed, 1);
 }

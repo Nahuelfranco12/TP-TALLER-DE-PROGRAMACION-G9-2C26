@@ -1,38 +1,44 @@
-#include <QDir>
 #include <QFileDialog>
+#include <QMessageBox>
 #include <QPushButton>
+#include <exception>
+#include <utility>
 
-#include "constantes.h"
+#include "archivo_mapa.h"
+#include "constantes_qt.h"
 #include "controlador_inicio_editor.h"
 #include "ui_ventanaeditor.h"
 
-ControladorInicioEditor::ControladorInicioEditor(Ui::VentanaEditor &ui,
-                                                 Navegador &navegador,
+ControladorInicioEditor::ControladorInicioEditor(QWidget &ventana,
+                                                 Ui::VentanaEditor &ui,
+                                                 NavegadorPaginas &navegador,
                                                  DatosEditor &datos,
                                                  QObject *parent)
-    : ControladorPaginaEditor(ui, navegador, parent), datos(datos) {
-  connect(ui.botonEditorCrearMapa, &QPushButton::clicked, this,
+    : ControladorPaginaEditor(ventana, ui, navegador, parent), datos(datos) {
+  connect(ui.botonCrearMapaInicioEditor, &QPushButton::clicked, this,
           [this]() { crearMapa(); });
-  connect(ui.botonEditorMapa, &QPushButton::clicked, this,
-          [this]() { editarMapa(); });
-  connect(ui.botonEditorSalir, &QPushButton::clicked, this,
-          [this]() { this->ui.botonEditorSalir->window()->close(); });
+  connect(ui.botonEditarMapaInicioEditor, &QPushButton::clicked, this,
+          [this]() { cargarMapaExistente(); });
+  connect(ui.botonSalirInicioEditor, &QPushButton::clicked, this,
+          [this]() { this->ventana.close(); });
 }
 
 void ControladorInicioEditor::crearMapa() {
   datos = DatosEditor{};
-  navegador.irA(ui.pageMapas);
+  navegador.irAPagina(ui.pageMapas);
 }
 
-void ControladorInicioEditor::editarMapa() {
-  QString ruta =
-      QFileDialog::getOpenFileName(ui.pageInicioEditor->window(), TITULO_ABRIR,
-                                   QDir::homePath(), FILTRO_MAPAS);
+void ControladorInicioEditor::cargarMapaExistente() {
+  QString ruta = QFileDialog::getOpenFileName(
+      &ventana, TITULO_ABRIR, crearYObtenerCarpetaMapas(), FILTRO_MAPAS);
   if (ruta.isEmpty())
     return;
-  datos = DatosEditor{};
-  datos.rutaArchivo = ruta;
-  navegador.irA(ui.pageMapas);
+  try {
+    MapaEditor mapa = cargarMapaDeArchivo(ruta.toStdString());
+    datos = DatosEditor{ruta, std::move(mapa)};
+    navegador.irAPagina(ui.pageMapas);
+  } catch (const std::exception &error) {
+    QMessageBox::warning(&ventana, TITULO_ERROR_CARGAR,
+                         QString::fromUtf8(error.what()));
+  }
 }
-
-void ControladorInicioEditor::limpiarPagina() {}

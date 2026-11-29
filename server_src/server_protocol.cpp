@@ -19,6 +19,10 @@ void ServerProtocol::send_sector_state(const SectorStateDto &state) {
 
   send_tiles(state.sector);
 
+  protocol.send_u16(static_cast<uint16_t>(state.buildings.size()));
+  for (const BuildingDto &building : state.buildings)
+    send_building(building);
+
   protocol.send_u16(static_cast<uint16_t>(state.players.size()));
   for (const auto &[position, player] : state.players) {
     send_position(position);
@@ -30,13 +34,52 @@ void ServerProtocol::send_sector_state(const SectorStateDto &state) {
     send_position(position);
     protocol.send_u8(static_cast<uint8_t>(entity.type));
     protocol.send_u8(entity.ready ? 1 : 0);
+
     protocol.send_u8(static_cast<uint8_t>(entity.crop.type));
     protocol.send_u8(static_cast<uint8_t>(entity.crop.growth));
+    protocol.send_u8(static_cast<uint8_t>(entity.crop.needsWater));
+    protocol.send_u8(static_cast<uint8_t>(entity.mineral.remainingHits));
+    protocol.send_u8(entity.enemy.alive ? 1 : 0);
+    protocol.send_u8(entity.bed.sleeping ? 1 : 0);
+    protocol.send_u8(static_cast<uint8_t>(entity.door.type));
+    protocol.send_u8(entity.chest.openedByMe ? 1 : 0);
+    if (entity.chest.openedByMe) {
+      protocol.send_u8(static_cast<uint8_t>(entity.chest.slots.size()));
+      for (const InventorySlotDto &slot : entity.chest.slots)
+        send_slot(slot);
+    }
   }
 
   protocol.send_u8(static_cast<uint8_t>(state.time.hours));
   protocol.send_u8(static_cast<uint8_t>(state.time.minutes));
   protocol.send_u8(static_cast<uint8_t>(state.dayNumber));
+  protocol.send_u8(static_cast<uint8_t>(state.chat.size()));
+  for (const ChatMessageDto &message : state.chat) {
+    protocol.send_string(message.fromName);
+    protocol.send_string(message.text);
+    protocol.send_u8(message.isPrivate ? 1 : 0);
+  }
+  protocol.send_u8(state.waitingNewDayConfirmation ? 1 : 0);
+
+  protocol.send_u8(static_cast<uint8_t>(state.playerLocations.size()));
+  for (const PlayerLocationDto &location : state.playerLocations) {
+    protocol.send_u16(static_cast<uint16_t>(location.id));
+    protocol.send_u8(static_cast<uint8_t>(location.sector));
+    send_position(location.position);
+    send_outfit(location.outfit);
+  }
+
+  protocol.send_u8(static_cast<uint8_t>(state.sets.size()));
+  for (const SetStateDto &set : state.sets) {
+    protocol.send_u8(static_cast<uint8_t>(set.type));
+    protocol.send_u8(set.completed ? 1 : 0);
+    protocol.send_u8(static_cast<uint8_t>(set.goals.size()));
+    for (const SetGoalDto &goal : set.goals) {
+      protocol.send_u8(static_cast<uint8_t>(goal.goalId));
+      protocol.send_u16(static_cast<uint16_t>(goal.current));
+      protocol.send_u16(static_cast<uint16_t>(goal.target));
+    }
+  }
 }
 
 void ServerProtocol::send_world_map(const WorldMapDto &map) {
@@ -47,6 +90,9 @@ void ServerProtocol::send_world_map(const WorldMapDto &map) {
     protocol.send_u16(static_cast<uint16_t>(sector.width));
     protocol.send_u16(static_cast<uint16_t>(sector.height));
     send_tiles(sector.sector);
+    protocol.send_u16(static_cast<uint16_t>(sector.buildings.size()));
+    for (const BuildingDto &building : sector.buildings)
+      send_building(building);
   }
 }
 
@@ -62,9 +108,11 @@ void ServerProtocol::send_tiles(
     for (int y = 0; y < rows; y++) {
       const TileDto &tile = tiles[x][y];
       protocol.send_u8(static_cast<uint8_t>(tile.type));
+      protocol.send_u8(static_cast<uint8_t>(tile.decoration));
       protocol.send_u8(tile.transitable ? 1 : 0);
       protocol.send_u8(tile.arable ? 1 : 0);
       protocol.send_u8(tile.isDoor ? 1 : 0);
+      protocol.send_u8(static_cast<uint8_t>(tile.doorType));
       protocol.send_u8(tile.tilled ? 1 : 0);
     }
   }
@@ -74,10 +122,11 @@ void ServerProtocol::send_player(const PlayerDto &player) {
   protocol.send_u16(static_cast<uint16_t>(player.id));
 
   send_outfit(player.outfit);
+  protocol.send_u8(static_cast<uint8_t>(player.facing));
 
-  protocol.send_u16(static_cast<uint16_t>(player.life));
-  protocol.send_u16(static_cast<uint16_t>(player.energy));
-  protocol.send_u16(static_cast<uint16_t>(player.coins));
+  protocol.send_u32(static_cast<uint32_t>(player.life));
+  protocol.send_u32(static_cast<uint32_t>(player.energy));
+  protocol.send_u32(static_cast<uint32_t>(player.coins));
   protocol.send_u8(static_cast<uint8_t>(player.actualTool));
   protocol.send_u8(static_cast<uint8_t>(player.inventory.size()));
   for (const InventoryDto &inventory : player.inventory) {
@@ -104,6 +153,16 @@ void ServerProtocol::send_inventory(const InventoryDto &inventory) {
 void ServerProtocol::send_position(const GamePositionDto &position) {
   protocol.send_u16(static_cast<uint16_t>(position.x));
   protocol.send_u16(static_cast<uint16_t>(position.y));
+}
+
+void ServerProtocol::send_building(const BuildingDto &building) {
+  protocol.send_u8(static_cast<uint8_t>(building.type));
+  send_position(building.topLeft);
+  protocol.send_u16(static_cast<uint16_t>(building.width));
+  protocol.send_u16(static_cast<uint16_t>(building.height));
+  send_position(building.door);
+  protocol.send_u8(static_cast<uint8_t>(building.interior));
+  protocol.send_u16(static_cast<uint16_t>(building.ownerId));
 }
 
 void ServerProtocol::send_slot(const InventorySlotDto &slot) {
@@ -180,6 +239,49 @@ WaterDto ServerProtocol::receive_water() {
   return WaterDto{byte_to_direction(protocol.receive_u8())};
 }
 
+AttackDto ServerProtocol::receive_attack() {
+  return AttackDto{byte_to_direction(protocol.receive_u8())};
+}
+
+InteractDto ServerProtocol::receive_interact() {
+  InteractDto dto;
+  dto.target.x = protocol.receive_u16();
+  dto.target.y = protocol.receive_u16();
+  return dto;
+}
+
+PlaceDto ServerProtocol::receive_place() {
+  PlaceDto dto;
+  dto.slotIndex = protocol.receive_u8();
+  dto.direction = byte_to_direction(protocol.receive_u8());
+  return dto;
+}
+
+ChestMoveDto ServerProtocol::receive_chest_move() {
+  ChestMoveDto dto;
+  dto.slotIndex = protocol.receive_u8();
+  dto.toChest = protocol.receive_u8() == 1;
+  return dto;
+}
+
+RedeemSetDto ServerProtocol::receive_redeem_set() {
+  RedeemSetDto dto;
+  dto.setIndex = protocol.receive_u8();
+  dto.slotIndex = protocol.receive_u8();
+  dto.amount = protocol.receive_u16();
+  return dto;
+}
+
+WaterDto ServerProtocol::receive_cheat_water() {
+  return WaterDto{byte_to_direction(protocol.receive_u8())};
+}
+
+ChatDto ServerProtocol::receive_chat() {
+  ChatDto dto;
+  dto.text = protocol.receive_string();
+  return dto;
+}
+
 DirectionDto ServerProtocol::byte_to_direction(uint8_t direction_byte) {
   switch (direction_byte) {
   case DIR_UP:
@@ -204,15 +306,27 @@ LobbyRequestDto ServerProtocol::receive_lobby_request() {
   case OP_CREATE_MATCH:
     request.action = LobbyActionDto::Create;
     request.match_name = protocol.receive_string();
+    request.map_path = protocol.receive_string();
     break;
   case OP_LIST_MATCHES:
     request.action = LobbyActionDto::List;
+    break;
+  case OP_LIST_MAPS:
+    request.action = LobbyActionDto::ListMaps;
     break;
   case OP_JOIN_MATCH:
     request.action = LobbyActionDto::Join;
     request.code = protocol.receive_string();
     request.player_name = protocol.receive_string();
     request.player_outfit = receive_outfit();
+    break;
+  case OP_LIST_SAVED_MATCHES:
+    request.action = LobbyActionDto::ListSaved;
+    request.player_name = protocol.receive_string();
+    break;
+  case OP_RESUME_MATCH:
+    request.action = LobbyActionDto::Resume;
+    request.code = protocol.receive_string();
     break;
   default:
     throw std::runtime_error("Mensaje inesperado");
@@ -235,8 +349,43 @@ void ServerProtocol::send_match_list(const std::vector<MatchInfoDto> &matches) {
   }
 }
 
+void ServerProtocol::send_map_list(const std::vector<MapInfoDto> &maps) {
+  protocol.send_u8(OP_LIST_MAPS);
+  protocol.send_u16(static_cast<uint16_t>(maps.size()));
+  for (const MapInfoDto &map : maps) {
+    protocol.send_string(map.name);
+    protocol.send_string(map.path);
+  }
+}
+
 void ServerProtocol::send_join_result(bool result) {
   protocol.send_u8(OP_JOIN_MATCH);
+  if (result) {
+    protocol.send_u8(JOIN_SUCCESS);
+  } else {
+    protocol.send_u8(JOIN_FAILURE);
+  }
+}
+
+void ServerProtocol::send_saved_match_list(
+    const std::vector<SavedMatchInfoDto> &matches) {
+  protocol.send_u8(OP_LIST_SAVED_MATCHES);
+  protocol.send_u16(static_cast<uint16_t>(matches.size()));
+  for (const SavedMatchInfoDto &match : matches) {
+    protocol.send_string(match.code);
+    protocol.send_string(match.name);
+    protocol.send_u16(static_cast<uint16_t>(match.day));
+    protocol.send_u8(static_cast<uint8_t>(match.multiplayer));
+    protocol.send_u8(static_cast<uint8_t>(match.characters.size()));
+    for (const SavedCharacterDto &character : match.characters) {
+      protocol.send_string(character.name);
+      send_outfit(character.outfit);
+    }
+  }
+}
+
+void ServerProtocol::send_resume_result(bool result) {
+  protocol.send_u8(OP_RESUME_MATCH);
   if (result) {
     protocol.send_u8(JOIN_SUCCESS);
   } else {

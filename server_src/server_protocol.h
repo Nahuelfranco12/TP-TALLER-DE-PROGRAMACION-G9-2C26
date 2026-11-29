@@ -20,6 +20,7 @@ private:
   void send_inventory(const InventoryDto &inventory);
   void send_slot(const InventorySlotDto &slot);
   void send_position(const GamePositionDto &position);
+  void send_building(const BuildingDto &building);
 
   PlayerOutfitDto receive_outfit();
   InventorySlotDto receive_slot(); // se usa para recibir regalos
@@ -42,12 +43,22 @@ public:
   GiftResponseDto receive_gift_response();
   TillDto receive_till();
   WaterDto receive_water();
+  AttackDto receive_attack();
+  InteractDto receive_interact();
+  ChatDto receive_chat();
+  WaterDto receive_cheat_water();
+  PlaceDto receive_place();
+  ChestMoveDto receive_chest_move();
+  RedeemSetDto receive_redeem_set();
 
   // Protocolo de menú
   LobbyRequestDto receive_lobby_request();
   void send_match_created(const std::string &code);
   void send_match_list(const std::vector<MatchInfoDto> &matches);
+  void send_map_list(const std::vector<MapInfoDto> &maps);
   void send_join_result(bool result);
+  void send_saved_match_list(const std::vector<SavedMatchInfoDto> &matches);
+  void send_resume_result(bool result);
 
   void send_sector_state(const SectorStateDto &state);
 

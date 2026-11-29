@@ -12,6 +12,12 @@ void ServerSender::run() {
     bool map_sent = false;
     while (should_keep_running()) {
       WorldState state = to_send_queue.pop();
+      WorldState newer_state;
+      while (to_send_queue.try_pop(newer_state)) {
+        newer_state.chat.insert(newer_state.chat.begin(), state.chat.begin(),
+                                state.chat.end());
+        state = std::move(newer_state);
+      }
       std::optional<SectorStateDto> dto = builder.build(state, client_id);
       if (!dto) {
         continue;
@@ -20,7 +26,7 @@ void ServerSender::run() {
       if (!map_sent) {
         WorldMapDto map;
         for (SectorTypeDto type : {SectorTypeDto::FARM, SectorTypeDto::VILLAGE,
-                                   SectorTypeDto::CAVERN}) {
+                                   SectorTypeDto::CAVERN, SectorTypeDto::COMMUNITY_CENTER}) {
           std::optional<SectorStateDto> sector =
               builder.buildSectorMap(state, type);
           if (sector) {

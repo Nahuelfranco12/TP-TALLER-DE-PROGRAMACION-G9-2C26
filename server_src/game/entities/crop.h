@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <memory>
 
+#include "../cheatable/growth_cheat.h"
 #include "../game_constants.h"
 #include "../inventory/crop_item.h"
 #include "collectable.h"
@@ -11,15 +12,18 @@
 #include "entity.h"
 #include "waterable.h"
 
-class Crop : public Entity, public ICollectable, public IWaterable {
+class Crop : public Entity,
+             public ICollectable,
+             public IWaterable,
+             public IGrowthCheat {
 private:
   CropTypes type;
   const CropConfig &config;
 
-  size_t growthTicks = 0;   // ticks que la planta creció
-  size_t sinceWatered;      // ticks desde el último riego
-  size_t thirstyTicks = 0;  // ticks que estuvo esperando agua
-  size_t readyTicks = 0;    // ticks que estuvo lista sin ser recogida
+  size_t growthTicks = 0;  // ticks que la planta creció
+  size_t sinceWatered;     // ticks desde el último riego
+  size_t thirstyTicks = 0; // ticks que estuvo esperando agua
+  size_t readyTicks = 0;   // ticks que estuvo lista sin ser recogida
   size_t extraHarvestsLeft;
   double luck;
 
@@ -30,31 +34,41 @@ private:
   bool fullyGrown() const { return growthTicks >= totalGrowthTicks(); }
 
 public:
-  Crop(Position position, CropTypes type);
+  Crop(Position position, CropTypes type, size_t growthTicks = 0, size_t sinceWatered = 0, size_t thirstyTicks = 0, size_t readyTicks = 0, size_t extraHarvestLeft = 0, double luck = 0);
+  CropTypes getCropType() const { return type; }
 
   CropGrowth growth() const;
   CropQuality quality() const;
   double price() const;
 
   /*
-  * IWaterable
-  */
+   * IWaterable
+   */
   bool needsWater() const override;
   bool water() override;
   double waterEnergyCost() const override { return ENERGY_COST_WATER; }
 
   /*
-  * ICollectable
-  */
+   * ICollectable
+   */
   bool canCollect() const override { return fullyGrown(); }
   std::unique_ptr<Item> collect() override;
-  // CollectCommand la llama ANTES de collect().
   bool removeOnCollect() const override { return extraHarvestsLeft == 0; }
   double energyCost() const override { return ENERGY_COST_HARVEST_CROP; }
 
   /*
-  * Entity
-  */
+   * Cheat
+   */
+  void forceWater() { sinceWatered = 0; }
+
+  /*
+   * IGrowthCheat
+   */
+  void growthCheat() override { growthTicks = totalGrowthTicks(); }
+
+  /*
+   * Entity
+   */
   void tick() override;
   EntityState entityState() const override;
 };

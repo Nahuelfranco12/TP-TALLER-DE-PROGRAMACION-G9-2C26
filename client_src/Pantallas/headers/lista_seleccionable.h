@@ -1,11 +1,14 @@
-#ifndef LISTA_SELECCIONABLE_H
-#define LISTA_SELECCIONABLE_H
+#ifndef LISTA_SELECCIONABLE_H_
+#define LISTA_SELECCIONABLE_H_
 
-#include "tarjeta_item.h"
+#include "dtos_pantallas.h"
 #include <QList>
 #include <QObject>
-#include <QWidget>
+#include <QString>
 #include <functional>
+
+class QWidget;
+class TarjetaSeleccionable;
 
 class ListaSeleccionable : public QObject {
   Q_OBJECT
@@ -13,21 +16,21 @@ class ListaSeleccionable : public QObject {
 public:
   explicit ListaSeleccionable(QWidget *contenedor, QObject *parent = nullptr);
 
-  void cargar(const QList<DatosTarjeta> &items);
-  void deseleccionar();
+  void cargarTarjetas(const QList<DatosTarjeta> &datosTarjetas);
+  void deseleccionarTarjeta();
 
-  bool haySeleccion() const;
-  QString seleccionado() const;
+  bool hayTarjetaSeleccionada() const;
+  QString idTarjetaSeleccionada() const;
 
-  void setAlSeleccionar(std::function<void()> accion);
+  void setAccionAlSeleccionarTarjeta(std::function<void()> accion);
 
 private:
   QWidget *contenedor;
-  TarjetaItem *tarjetaSeleccionada = nullptr;
+  TarjetaSeleccionable *tarjetaSeleccionada = nullptr;
   std::function<void()> accionAlSeleccionar = nullptr;
 
-  void limpiar();
-  void seleccionar(TarjetaItem *tarjeta);
+  void borrarTodasLasTarjetas();
+  void seleccionarTarjeta(TarjetaSeleccionable *tarjeta);
 };
 
-#endif // LISTA_SELECCIONABLE_H
+#endif // LISTA_SELECCIONABLE_H_

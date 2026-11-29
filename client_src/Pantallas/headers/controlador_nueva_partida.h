@@ -1,5 +1,7 @@
-#ifndef CONTROLADOR_NUEVA_PARTIDA_H
-#define CONTROLADOR_NUEVA_PARTIDA_H
+#ifndef CONTROLADOR_NUEVA_PARTIDA_H_
+#define CONTROLADOR_NUEVA_PARTIDA_H_
+
+#include <QList>
 
 #include "controlador_pagina.h"
 #include "dtos_pantallas.h"
@@ -7,17 +9,21 @@
 
 class ControladorNuevaPartida : public ControladorPagina {
 public:
-  ControladorNuevaPartida(Ui::Pantalla &ui, Navegador &navegador,
+  ControladorNuevaPartida(QWidget &ventana, Ui::Pantalla &ui,
+                          NavegadorPaginas &navegador,
                           DatosPartida &datosPartida, ServicioLobby &servicio,
                           QObject *parent = nullptr);
-  void limpiarPagina() override;
-  void actualizarBotonAvanzar() override;
+  void reiniciarPagina() override;
+  void actualizarEstadoBotonAvanzar() override;
 
 private:
-  ListaSeleccionable *mundos;
+  ListaSeleccionable *listaMundos;
   DatosPartida &datosPartida;
   ServicioLobby &servicio;
-  void cargarMundos();
+  void pedirYMostrarMundos();
+  void alAbrirPagina(QWidget *pagina);
+  void avanzarACustomizarPersonaje();
+  bool mundosCargados = false;
 };
 
-#endif // CONTROLADOR_NUEVA_PARTIDA_H
+#endif // CONTROLADOR_NUEVA_PARTIDA_H_

@@ -26,11 +26,11 @@ double delayPenalty(size_t ticks) {
 }
 } // namespace
 
-Crop::Crop(Position position, CropTypes type)
-    : Entity(position.x, position.y, EntityTypes::CROP), type(type),
-      config(cropConfig(type)), extraHarvestsLeft(config.extraHarvests),
-      luck(rollLuck()) {
-  // Recien plantada: necesita agua desde el primer momento.
+Crop::Crop(Position position, CropTypes type, size_t growthTicks, size_t sinceWatered, size_t thirstyTicks, size_t readyTicks, size_t extraHarvestLeft, double luck)
+    : Entity(position, EntityTypes::CROP), type(type),
+      config(cropConfig(type)), growthTicks(growthTicks), sinceWatered(sinceWatered), thirstyTicks(thirstyTicks), readyTicks(readyTicks), extraHarvestsLeft(extraHarvestLeft > 0 ? extraHarvestLeft : config.extraHarvests),
+      luck(luck != 0 ? luck : rollLuck()) {
+  // Recien plantada
   sinceWatered = waterIntervalTicks();
 }
 
@@ -119,6 +119,15 @@ double Crop::price() const {
 EntityState Crop::entityState() const {
   EntityState state = Entity::entityState();
   state.crop.type = type;
+
+  state.crop.growthTicks = this->growthTicks;
+  state.crop.sinceWatered = this->sinceWatered;
+  state.crop.thirstyTicks = this->thirstyTicks;
+  state.crop.readyTicks = this->readyTicks;
+  state.crop.extraHarvestsLeft = this->extraHarvestsLeft;
+  state.crop.luck = this->luck;
+
   state.crop.growth = growth();
+  state.crop.needsWater = needsWater();
   return state;
 }

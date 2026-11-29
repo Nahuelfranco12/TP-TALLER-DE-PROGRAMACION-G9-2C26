@@ -6,16 +6,21 @@
 #include "../common_src/constants.h"
 #include "game/game_constants.h"
 
-Match::Match(const std::string &name)
-    : name(name), received_queue(QUEUE_MAX_SIZE),
-      gameloop(received_queue, clients, DaySpeed::MEDIUM) {
+Match::Match(const std::string &map_path, PartidaGuardada initial_save,
+             bool resumed)
+    : name(initial_save.nombre), code(initial_save.codigo),
+      received_queue(QUEUE_MAX_SIZE),
+      gameloop(received_queue, clients, map_path, std::move(initial_save),
+               resumed),
+      max_players(gameloop.cabin_count()) {
   gameloop.start();
 }
 
-void Match::join(int client_id, Queue<WorldState> &to_send_queue,
-                 std::unique_ptr<Command> join_cmd) {
+bool Match::join(int client_id, Queue<WorldState> &to_send_queue) {
+  if(static_cast<size_t>(clients.size()) >= max_players)
+    return false;
   clients.add_client(client_id, to_send_queue);
-  received_queue.push(std::move(join_cmd));
+  return true;
 }
 
 void Match::leave(int client_id) {

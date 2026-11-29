@@ -13,15 +13,15 @@ target_sources(taller_client
     client_receiver.cpp
     client_sender.cpp
     caverna.cpp
+    chat.cpp
     inventario.cpp
     alrededores.cpp
     servicio_lobby_red.cpp
     Pantallas/pantalla.ui
     Pantallas/Images.qrc
     Pantallas/implementaciones/pantalla.cpp
-    Pantallas/implementaciones/partidas_estaticas.cpp
-    Pantallas/implementaciones/tarjeta_item.cpp
-    Pantallas/implementaciones/navegador.cpp
+    Pantallas/implementaciones/tarjeta_seleccionable.cpp
+    Pantallas/implementaciones/navegador_paginas.cpp
     Pantallas/implementaciones/lista_seleccionable.cpp
     Pantallas/implementaciones/controlador_menu_principal.cpp
     Pantallas/implementaciones/controlador_nueva_partida.cpp
@@ -29,6 +29,8 @@ target_sources(taller_client
     Pantallas/implementaciones/controlador_retomar_partida.cpp
     Pantallas/implementaciones/controlador_customizar_personaje.cpp
     Pantallas/implementaciones/dibujar_personaje.cpp
+    Pantallas/PantallaFinDeJuego/pantallafinjuego.cpp
+    Pantallas/PantallaFinDeJuego/pantallafinjuego.ui
     actions/move_action.cpp
     actions/select_tool_action.cpp
     actions/mine_action.cpp
@@ -36,14 +38,33 @@ target_sources(taller_client
     actions/plant_action.cpp
     actions/till_action.cpp
     actions/water_action.cpp
+    actions/attack_action.cpp
+    actions/chat_action.cpp
+    actions/place_action.cpp
+    actions/chest_move_action.cpp
+    actions/redeem_set_action.cpp
     actions/gift_offer_action.cpp
     actions/gift_response_action.cpp
+    actions/cheat_growth_action.cpp
+    actions/cheat_end_day_action.cpp
+    actions/interact_action.cpp
+    actions/cheat_enemies_damage_action.cpp
+    actions/confirm_day_action.cpp
     Pantallas/implementaciones/vista_responsive.cpp
+    Pantallas/implementaciones/controlador_pagina.cpp
     pueblo.cpp
     mapa_mundo.cpp
+    centro_comunitario.cpp
+    ventana_cofre.cpp
+    animacion.cpp
+    animacion_enemigos.cpp
+    decoraciones.cpp
     PUBLIC
     # .h files
+    animacion.h
+    animacion_enemigos.h
     client.h
+    ventana_cofre.h
     audio.h
     personaje.h
     direccion.h
@@ -51,6 +72,7 @@ target_sources(taller_client
     interfaz.h
     mapa.h
     granja.h
+    chat.h
     client_protocol.h
     client_receiver.h
     client_sender.h
@@ -59,9 +81,8 @@ target_sources(taller_client
     alrededores.h
     servicio_lobby_red.h
     Pantallas/headers/pantalla.h
-    Pantallas/headers/partidas_estaticas.h
-    Pantallas/headers/tarjeta_item.h
-    Pantallas/headers/navegador.h
+    Pantallas/headers/tarjeta_seleccionable.h
+    Pantallas/headers/navegador_paginas.h
     Pantallas/headers/lista_seleccionable.h
     Pantallas/headers/controlador_pagina.h
     Pantallas/headers/controlador_menu_principal.h
@@ -69,11 +90,12 @@ target_sources(taller_client
     Pantallas/headers/controlador_unirse_partida.h
     Pantallas/headers/controlador_retomar_partida.h
     Pantallas/headers/controlador_customizar_personaje.h
-    Pantallas/headers/constantes.h
+    Pantallas/headers/constantes_pantallas.h
     Pantallas/headers/dtos_pantallas.h
     Pantallas/headers/dibujar_personaje.h
     Pantallas/headers/servicio_lobby.h
     Pantallas/headers/vista_responsive.h
+    Pantallas/PantallaFinDeJuego/pantallafinjuego.h
     actions/client_action.h
     actions/move_action.h
     actions/select_tool_action.h
@@ -84,6 +106,17 @@ target_sources(taller_client
     actions/water_action.h
     actions/gift_offer_action.h
     actions/gift_response_action.h
+    actions/attack_action.h
+    actions/chat_action.h
+    actions/cheat_growth_action.h
+    actions/cheat_end_day_action.h
+    actions/cheat_enemies_damage_action.h
+    actions/interact_action.h
+    actions/chest_move_action.h
+    actions/redeem_set_action.h
+    actions/confirm_day_action.h
     pueblo.h
     mapa_mundo.h
+    centro_comunitario.h
+    decoraciones.h
     )
