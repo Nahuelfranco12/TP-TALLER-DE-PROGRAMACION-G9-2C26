@@ -70,6 +70,11 @@ CavernLevelConfig cavernConfig(size_t level) {
         }};
 }
 
+IdSector cavernLevelId(size_t level) {
+    return static_cast<IdSector>(static_cast<int>(IdSector::CAVERN_LEVEL_1) +
+                                 static_cast<int>(level));
+}
+
 } // namespace
 
 std::vector<EditorParser::Object> EditorParser::readObjects(
@@ -235,7 +240,7 @@ void EditorParser::parseFarm(World& world, const toml::table& route) const {
     world.addSector(std::move(farm));
 }
 
-void EditorParser::parseCavern(World& world, const toml::table& route)  const{
+void EditorParser::parseCavern(World& world, const toml::table& route) const {
     const toml::table& table = requiredTable(route, CLAVE_CAVERNA);
     size_t width = requiredInteger(table, CLAVE_ANCHO, CLAVE_CAVERNA);
     size_t height = requiredInteger(table, CLAVE_ALTO, CLAVE_CAVERNA);
@@ -244,41 +249,59 @@ void EditorParser::parseCavern(World& world, const toml::table& route)  const{
         throw std::runtime_error(TEXTO_ERROR_NIVELES);
 
     std::vector<std::vector<Object>> levelObjects;
+    std::vector<std::string> zones;
+    levelObjects.reserve(levels.size());
+    zones.reserve(levels.size());
+
     for (size_t i = 0; i < levels.size(); ++i) {
         const toml::table* level = levels[i].as_table();
         if (level == nullptr)
             throw std::runtime_error(TEXTO_ERROR_CAMPO + std::string(CLAVE_CAVERNA));
-        std::string zone = std::string(CLAVE_CAVERNA) + TEXTO_NIVEL_ARCHIVO +
-                           std::to_string(i + PRIMER_NIVEL_CAVERNA);
+
+        zones.push_back(std::string(CLAVE_CAVERNA) + TEXTO_NIVEL_ARCHIVO +
+                        std::to_string(i + PRIMER_NIVEL_CAVERNA));
+        const std::string& zone = zones.back();
+
         levelObjects.push_back(readObjects(*level, zone, width, height));
-        world.addSector(std::make_unique<CavernSector>(
-            width, height,
-            static_cast<IdSector>(static_cast<int>(IdSector::CAVERN_LEVEL_1) +
-                                  static_cast<int>(i)),
-            cavernConfig(i), cavernDecorations(levelObjects.back())));
+        const std::vector<Object>& objects = levelObjects.back();
+
+        std::set<Position> reserved;
+        if (i == 0)
+            reserved.insert(uniqueObject(objects, "SalidaCaverna", zone));
+        if (i + 1 < levels.size())
+            reserved.insert(uniqueObject(objects, "Pozo", zone));
+        if (i > 0)
+            reserved.insert(uniqueObject(objects, "Escalera", zone));
+
+        bool added = world.addSector(std::make_unique<CavernSector>(
+            width, height, cavernLevelId(i), cavernConfig(i),
+            cavernDecorations(objects), std::vector<Building>{}, reserved));
+        if (!added)
+            throw std::runtime_error("No se pudo agregar el sector: " + zone);
     }
 
-    Position firstExit = uniqueObject(levelObjects[0], "SalidaCaverna",
-                                      "caverna nivel 1");
+    // puerta del Pueblo a caverna nivel 1
+    Position firstExit = uniqueObject(levelObjects[0], "SalidaCaverna", zones[0]);
     const toml::table& villageTable = requiredTable(route, CLAVE_PUEBLO);
     size_t villageWidth = requiredInteger(villageTable, CLAVE_ANCHO, CLAVE_PUEBLO);
     size_t villageHeight = requiredInteger(villageTable, CLAVE_ALTO, CLAVE_PUEBLO);
     Position mineEntry = uniqueObject(
         readObjects(villageTable, CLAVE_PUEBLO, villageWidth, villageHeight),
         "EntradaMina", CLAVE_PUEBLO);
-    world.addDoor(IdSector::VILLAGE, IdSector::CAVERN_LEVEL_1, mineEntry,
-                   firstExit, DoorType::CavernEntry, DoorType::CavernExit);
 
+    if (!world.addDoor(IdSector::VILLAGE, IdSector::CAVERN_LEVEL_1, mineEntry,
+                       firstExit, DoorType::CavernEntry, DoorType::CavernExit))
+        throw std::runtime_error("No se pudo crear la puerta pueblo <-> " + zones[0]);
+
+    // puerta nivel al siguiente
     for (size_t i = 0; i + 1 < levelObjects.size(); ++i) {
-        Position well = uniqueObject(levelObjects[i], "Pozo", "caverna nivel");
-        Position stairs = uniqueObject(levelObjects[i + 1], "Escalera",
-                                       "caverna nivel");
-        IdSector origin = static_cast<IdSector>(
-            static_cast<int>(IdSector::CAVERN_LEVEL_1) + static_cast<int>(i));
-        IdSector destination = static_cast<IdSector>(
-            static_cast<int>(IdSector::CAVERN_LEVEL_1) + static_cast<int>(i + 1));
-        world.addDoor(origin, destination, well, stairs, DoorType::CavernExit,
-                      DoorType::Stairs);
+        Position well = uniqueObject(levelObjects[i], "Pozo", zones[i]);
+        Position stairs = uniqueObject(levelObjects[i + 1], "Escalera", zones[i + 1]);
+
+        if (!world.addDoor(cavernLevelId(i), cavernLevelId(i + 1), well, stairs,
+                           DoorType::CavernExit, DoorType::Stairs))
+            throw std::runtime_error("No se pudo crear la puerta " + zones[i] +
+                                     " <-> " + zones[i + 1]);
     }
 }
 

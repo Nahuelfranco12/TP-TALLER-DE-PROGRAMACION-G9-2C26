@@ -55,6 +55,13 @@ void CavernSector::clearEntities() {
   traps.clear();
 }
 
+bool CavernSector::isSpawnable(Position pos) const {
+  return isEmpty(pos) &&
+         this->traps.find(pos) == this->traps.end() &&
+         this->doors.find(pos) == this->doors.end() &&
+         this->reservedPositions.find(pos) == this->reservedPositions.end();
+}
+
 void CavernSector::spawnMinerals() {
   std::uniform_int_distribution<int> countDist(config.minMinerals,
                                                config.maxMinerals);
@@ -162,7 +169,7 @@ void CavernSector::spawnTraps() {
     DirectionDto direction =
         leftWall ? DirectionDto::Right : DirectionDto::Left;
 
-    if (!isEmpty(pos) || this->doors.find(pos) != this->doors.end())
+    if (!isSpawnable(pos))
       continue;
 
     std::unique_ptr<Entity> trap =
@@ -216,8 +223,7 @@ Position CavernSector::randomNearPosition(Position center, int radius) {
                         static_cast<int>(height - 1));
 
     Position pos(static_cast<size_t>(nx), static_cast<size_t>(ny));
-    if (isEmpty(pos) && this->traps.find(pos) == this->traps.end() &&
-      this->doors.find(pos) == this->doors.end())
+    if (isSpawnable(pos))
       return pos;
   }
   return randomFreePosition();
@@ -229,10 +235,17 @@ Position CavernSector::randomFreePosition() {
 
   for (size_t attempts = 0; attempts < 100; attempts++) {
     Position pos(xDist(rng), yDist(rng));
-    if (isEmpty(pos) && this->traps.find(pos) == this->traps.end() &&
-      this->doors.find(pos) == this->doors.end())
+    if (isSpawnable(pos))
       return pos;
   }
+
+  for (size_t x = 0; x < width; x++)
+    for (size_t y = 0; y < height; y++) {
+      Position pos(x, y);
+      if (tiles[x][y].isTransitable() && isSpawnable(pos))
+        return pos;
+    }
+
   return findFreePosition();
 }
 
