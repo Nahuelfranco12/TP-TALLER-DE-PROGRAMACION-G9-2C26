@@ -105,8 +105,10 @@
   "background-color: #3b2010; border: 2px solid #6b4020; border-radius: 5px;"
 #define ESTILO_SIN_BORDE "border: none;"
 
-// Errores del lobby -> controlador_pagina.cpp, servicio_lobby_red.cpp
+// Errores del lobby -> controlador_pagina.cpp, servicio_lobby_red.cpp,
+// controlador_nueva_partida.cpp
 #define TITULO_ERROR_JUGAR "No se pudo entrar"
+#define TITULO_ERROR_MUNDOS "No se pudieron cargar los mundos"
 #define ERROR_LOBBY_CODIGO "Hubo un error al entrar a la partida."
 #define ERROR_LOBBY_NO_DISPONIBLE "Esta opción todavía no está disponible."
 #define ERROR_LOBBY_CONEXION "Se perdió la conexión con el servidor: "
@@ -114,5 +116,6 @@
 #define ERROR_LOBBY_ENTRAR_CREADA "Se creó la partida, pero no se pudo entrar."
 #define ERROR_LOBBY_SIN_MODO "No se eligió cómo jugar la partida."
 #define ERROR_LOBBY_RETOMAR "No se pudo retomar la partida."
+#define ERROR_LOBBY_MUNDOS "No hay mundos disponibles o se perdió la conexión con el servidor."
 
 #endif // CONSTANTES_PANTALLAS_H_

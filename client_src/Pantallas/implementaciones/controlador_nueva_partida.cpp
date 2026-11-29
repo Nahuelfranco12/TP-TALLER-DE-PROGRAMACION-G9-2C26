@@ -3,6 +3,7 @@
 #include "ui_pantalla.h"
 #include <QLineEdit>
 #include <QPixmap>
+#include <QMessageBox>
 
 ControladorNuevaPartida::ControladorNuevaPartida(
     QWidget &ventana, Ui::Pantalla &ui, NavegadorPaginas &navegador,
@@ -55,6 +56,10 @@ void ControladorNuevaPartida::pedirYMostrarMundos() {
                                  QString(), QString(), TEXTO_ELEGIR_MUNDO});
   }
   listaMundos->cargarTarjetas(tarjetas);
+  if (tarjetas.isEmpty()) {
+    QMessageBox::warning(&ventana, TITULO_ERROR_MUNDOS, ERROR_LOBBY_MUNDOS);
+    return;
+  }
   mundosCargados = true;
 }
 

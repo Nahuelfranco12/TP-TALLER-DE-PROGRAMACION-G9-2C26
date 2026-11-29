@@ -9,9 +9,13 @@ ServicioLobbyRed::ServicioLobbyRed(Client &client) : client(client) {}
 
 QList<MundoMock> ServicioLobbyRed::pedirMundosDisponibles() {
   QList<MundoMock> mundos;
-  for (const MapInfoDto &mapa : client.list_maps()) {
-    mundos.append({QString::fromStdString(mapa.name),
-                   QString::fromStdString(mapa.path)});
+  try {
+    for (const MapInfoDto &mapa : client.list_maps()) {
+      mundos.append({QString::fromStdString(mapa.name),
+                     QString::fromStdString(mapa.path)});
+    }
+  } catch (const std::exception &) {
+    mundos.clear();
   }
   return mundos;
 }
