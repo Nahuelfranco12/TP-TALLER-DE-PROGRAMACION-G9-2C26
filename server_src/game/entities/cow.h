@@ -12,11 +12,11 @@
 class Cow : public Animal, public ICollectable {
 private:
   size_t progress;
-  int ticksToBeReady;
+  size_t ticksToBeReady;
 
 public:
   Cow(Position position, size_t progress = 0)
-      : Animal(position, AnimalType::COW), ticksToBeReady(TICKS_FOR_MILK), progress(progress) {}
+      : Animal(position, AnimalType::COW), progress(progress), ticksToBeReady(TICKS_FOR_MILK) {}
 
   void tick() override {
     if (progress < ticksToBeReady)

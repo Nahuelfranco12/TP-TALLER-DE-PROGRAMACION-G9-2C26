@@ -11,7 +11,7 @@
 class Chicken : public Animal, public ICollectable {
 private:
   size_t progress;
-  int ticksToBeReady;
+  size_t ticksToBeReady;
 
 public:
   Chicken(Position position, size_t progress = 0)

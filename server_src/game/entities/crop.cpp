@@ -31,7 +31,7 @@ Crop::Crop(Position position, CropTypes type, size_t growthTicks, size_t sinceWa
       config(cropConfig(type)), growthTicks(growthTicks), sinceWatered(sinceWatered), thirstyTicks(thirstyTicks), readyTicks(readyTicks), extraHarvestsLeft(extraHarvestLeft > 0 ? extraHarvestLeft : config.extraHarvests),
       luck(luck != 0 ? luck : rollLuck()) {
   // Recien plantada
-  sinceWatered = waterIntervalTicks();
+  this->sinceWatered = waterIntervalTicks();
 }
 
 bool Crop::needsWater() const {
