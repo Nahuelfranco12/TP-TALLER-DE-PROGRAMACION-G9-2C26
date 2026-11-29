@@ -94,4 +94,29 @@ TEST(InventoryTest, StackTryFillMoreThanMaxCapacity)
     EXPECT_EQ(state.items[1].count, 1);
 }
 
+TEST(InventoryTest, CountAndRemoveItems)
+{
+    Inventory inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK);
+    ASSERT_TRUE(inventory.addItem(std::make_unique<MineralItem>(PRICE_COAL, MineralTypes::COAL)));
+    ASSERT_TRUE(inventory.addItem(std::make_unique<MineralItem>(PRICE_COAL, MineralTypes::COAL)));
+
+    MineralItem sample(PRICE_COAL, MineralTypes::COAL);
+    EXPECT_EQ(inventory.countOf(sample), 2);
+    EXPECT_TRUE(inventory.remove(sample, 1));
+    EXPECT_EQ(inventory.countOf(sample), 1);
+    EXPECT_FALSE(inventory.remove(sample, 5));
+}
+
+TEST(InventoryTest, ItemAtAndRemoveFromSlot)
+{
+    Inventory inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK);
+    ASSERT_TRUE(inventory.addItem(std::make_unique<MineralItem>(PRICE_COAL, MineralTypes::COAL)));
+
+    ASSERT_NE(inventory.itemAt(0), nullptr);
+    EXPECT_EQ(inventory.countAt(0), 1u);
+    EXPECT_TRUE(inventory.removeFromSlot(0));
+    EXPECT_EQ(inventory.itemAt(0), nullptr);
+    EXPECT_FALSE(inventory.removeFromSlot(0));
+}
+
 } // namespace

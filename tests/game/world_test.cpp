@@ -74,6 +74,19 @@ TEST(WorldTest, DoorCreation)
     EXPECT_FALSE(world.addDoor(IdSector::FARM, IdSector::CAVERN_LEVEL_1, Position(1, 1), Position(2, 2)));
 }
 
+TEST(WorldTest, TickStartsNewDayWhenAllPlayersDone)
+{
+    World world("mundo", "CODE");
+    world.addSector(std::make_unique<Sector>(4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT)));
+    world.addPlayer(1, "Alice", outfit(), IdSector::FARM);
+    world.getPlayer(1)->goToSleep();
+    ASSERT_TRUE(world.allPlayersDoneForTheDay());
+
+    world.addADayConfirmation();
+    EXPECT_TRUE(world.tick());
+    EXPECT_EQ(world.state().dayNumber, 2u);
+}
+
 TEST(WorldTest, DayStateHelpers)
 {
     World world("mundo", "CODE");
