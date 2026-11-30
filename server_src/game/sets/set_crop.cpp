@@ -10,6 +10,13 @@ SetCrop::SetCrop()
              {CropTypes::POTATO, {SET_CROP_COUNT_POTATO, 0}},
              {CropTypes::PUMPKIN, {SET_CROP_COUNT_PUMPKIN, 0}}}) {}
 
+void SetCrop::cheatComplete() {
+  for (auto &[type, goal] : goals) {
+    goal.current = goal.target;
+  }
+  completed = true;
+}
+
 bool SetCrop::checkComplete() {
   for (const auto &[type, goal] : goals) {
     if (goal.current < goal.target)

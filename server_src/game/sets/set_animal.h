@@ -18,6 +18,7 @@ public:
   SetAnimal();
 
   bool complete(GoalTypes goal, size_t count) override;
+  void cheatComplete() override;
   bool isComplete() const override { return completed; }
   SetType type() const override { return SetType::ANIMAL; }
   SetState state() const override;

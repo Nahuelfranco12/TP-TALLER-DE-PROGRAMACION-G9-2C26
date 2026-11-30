@@ -23,6 +23,7 @@ public:
   virtual bool isComplete() const = 0;
   virtual SetType type() const = 0;
   virtual SetState state() const = 0;
+  virtual void cheatComplete() = 0;
 };
 
 #endif // SET_H_
