@@ -45,6 +45,7 @@ public:
   void send_cheat_growth();
   void send_end_day_cheat();
   void send_enemies_damage_cheat();
+  void send_cheat_complete_sets();
   void send_confirm_day();
 
   bool try_get_latest_state(SectorStateDto &state);

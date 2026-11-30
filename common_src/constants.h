@@ -38,6 +38,7 @@ constexpr unsigned int QUEUE_MAX_SIZE = 1000;
 #define OP_LIST_MAPS 20
 #define OP_CHEAT_END_DAY 21
 #define OP_CHEAT_ENEMIES_DAMAGE 22
+#define OP_CHEAT_COMPLETE_SETS 30
 #define OP_INTERACT 23
 #define OP_PLACE 24
 #define OP_CHEST_MOVE 25

@@ -133,6 +133,10 @@ void ClientProtocol::send_enemies_damage_cheat() {
   protocol.send_u8(OP_CHEAT_ENEMIES_DAMAGE);
 }
 
+void ClientProtocol::send_complete_sets_cheat() {
+  protocol.send_u8(OP_CHEAT_COMPLETE_SETS);
+}
+
 int ClientProtocol::receive_player_id() {
   if (protocol.receive_u8() != OP_PLAYER_ID)
     throw std::runtime_error("Mensaje inesperado");

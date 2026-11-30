@@ -12,6 +12,7 @@
 #include "actions/chat_action.h"
 #include "actions/cheat_end_day_action.h"
 #include "actions/cheat_enemies_damage_action.h"
+#include "actions/cheat_complete_sets_action.h"
 #include "actions/cheat_growth_action.h"
 #include "actions/collect_action.h"
 #include "actions/gift_offer_action.h"
@@ -109,6 +110,10 @@ void Client::send_end_day_cheat() {
 
 void Client::send_enemies_damage_cheat() {
   to_send_queue.try_push(std::make_unique<CheatEnemiesDamageAction>());
+}
+
+void Client::send_cheat_complete_sets() {
+  to_send_queue.try_push(std::make_unique<CheatCompleteSetsAction>());
 }
 
 void Client::send_confirm_day() {
