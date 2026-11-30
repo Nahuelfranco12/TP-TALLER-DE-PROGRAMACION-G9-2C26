@@ -357,6 +357,8 @@ SectorStateDto ClientProtocol::receive_sector_state() {
     state.sets.push_back(setDto);
   }
 
+  state.gameFinished = protocol.receive_u8() == 1;
+
   return state;
 }
 
