@@ -11,14 +11,14 @@ SetMetal::SetMetal()
              {MineralTypes::GOLD, {SET_METALS_COUNT_GOLD, 0}}}) {}
 
 void SetMetal::cheatComplete() {
-  for (auto &[type, goal] : goals) {
+  for (auto &[goalType, goal] : goals) {
     goal.current = goal.target;
   }
   completed = true;
 }
 
 bool SetMetal::checkComplete() {
-  for (const auto &[type, goal] : goals) {
+  for (const auto &[goalType, goal] : goals) {
     if (goal.current < goal.target)
       return false;
   }
@@ -56,8 +56,9 @@ SetState SetMetal::state() const {
   SetState result;
   result.type = static_cast<int>(SetType::METAL);
   result.completed = completed;
-  for (const auto &[type, goal] : goals) {
-    result.goals.push_back({static_cast<int>(type), goal.current, goal.target});
+  for (const auto &[goalType, goal] : goals) {
+    result.goals.push_back(
+        {static_cast<int>(goalType), goal.current, goal.target});
   }
   return result;
 }

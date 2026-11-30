@@ -73,6 +73,7 @@ bool Sector::assignBuildingOwner(BuildingType type, int ownerId) {
 
 std::optional<Building> Sector::findBuilding(BuildingType type) const {
   for (const Building &building : buildings) {
+    // cppcheck-suppress useStlAlgorithm
     if (building.type == type)
       return building;
   }
@@ -263,11 +264,12 @@ Bed *Sector::findBedOf(int ownerId) {
 }
 
 bool Sector::findFreeNextTo(Position center, Position &result) const {
-  Position candidates[] = {
+  const Position candidates[] = {
       Position(center.x + 1, center.y), Position(center.x, center.y + 1),
       Position(center.x - 1, center.y), Position(center.x, center.y - 1)};
 
   for (const Position &candidate : candidates)
+    // cppcheck-suppress useStlAlgorithm
     if (canMoveTo(candidate)) {
       result = candidate;
       return true;

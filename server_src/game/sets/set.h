@@ -9,7 +9,7 @@
 #include <vector>
 
 struct GoalProgress {
-  size_t target;
+  size_t target{0};
   size_t current = 0;
 };
 

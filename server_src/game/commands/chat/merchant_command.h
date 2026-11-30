@@ -22,8 +22,8 @@ protected:
    * Dado un string de argumentos, guarda el nombre del producto en
    * "productName" y la cantidad en "amount"
    */
-  bool readProductAndAmount(const std::string &args, std::string &productName,
-                            int &amount) const;
+  static bool readProductAndAmount(const std::string &args,
+                                   std::string &productName, int &amount);
 
 public:
   explicit MerchantCommand(int playerId) : playerId(playerId) {}

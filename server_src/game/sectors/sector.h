@@ -35,8 +35,8 @@ protected:
 
 public:
   Sector(size_t width, size_t height, IdSector id, const Terrain &baseTerrain,
-         std::map<Position, TerrainDecoration> decorations = {},
-         std::vector<Building> buildings = {})
+         const std::map<Position, TerrainDecoration> &decorations = {},
+         const std::vector<Building> &buildings = {})
       : width(width), height(height), id(id),
         tiles(width, std::vector<Terrain>(height, baseTerrain)) {
     for (const auto &[position, decoration] : decorations) {

@@ -64,7 +64,7 @@ public:
     sets.push_back(std::make_unique<SetGold>());
   }
 
-  void setDayNumber(size_t dayNumber) { this->dayNumber = dayNumber; }
+  void setDayNumber(size_t newDayNumber) { this->dayNumber = newDayNumber; }
 
   bool addSector(std::unique_ptr<Sector> sector);
   bool addDoor(IdSector idSectorOrigin, IdSector idSectorDestine,

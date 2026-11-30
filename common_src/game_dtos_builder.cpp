@@ -522,6 +522,7 @@ GameDtosBuilder::buildSectorMap(const WorldState &state,
   sectorDto.type = sectorType;
 
   for (const SectorState &sectorState : state.sectors) {
+    // cppcheck-suppress useStlAlgorithm
     if (toDto(sectorState.id) == sectorType) {
       sectorDto.width = sectorState.width;
       sectorDto.height = sectorState.height;

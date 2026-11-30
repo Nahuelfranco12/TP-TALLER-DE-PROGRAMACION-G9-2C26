@@ -54,8 +54,8 @@ private:
 
   void dibujar_herramienta(SDL2pp::Renderer &renderer, int x, int y, int lado);
 
-  void dibujar_barra(SDL2pp::Renderer &renderer, int x, int y, double valor,
-                     const SDL2pp::Color &color) const;
+  static void dibujar_barra(SDL2pp::Renderer &renderer, int x, int y,
+                            double valor, const SDL2pp::Color &color);
 
   void pintar(SDL2pp::Texture &textura, const Uint8 color[3]) const;
 

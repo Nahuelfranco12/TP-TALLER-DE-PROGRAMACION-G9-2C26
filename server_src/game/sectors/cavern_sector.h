@@ -12,18 +12,18 @@
 #include <vector>
 
 struct EnemySpawnConfig {
-  EnemyType type;
-  size_t minGroup;
-  size_t maxGroup;
-  size_t maxLevel;
+  EnemyType type{};
+  size_t minGroup{0};
+  size_t maxGroup{0};
+  size_t maxLevel{0};
   size_t currentCount = 0;
 };
 
 struct CavernLevelConfig {
-  size_t minMinerals;
-  size_t maxMinerals;
-  size_t minEnemyGroups;
-  size_t maxEnemyGroups;
+  size_t minMinerals{0};
+  size_t maxMinerals{0};
+  size_t minEnemyGroups{0};
+  size_t maxEnemyGroups{0};
   std::vector<MineralTypes> availableMinerals;
   std::vector<EnemySpawnConfig> availableEnemies;
 };
@@ -59,9 +59,11 @@ public:
                std::move(decorations), std::move(buildings)),
         config(config), reservedPositions(std::move(reservedPositions)),
         enemiesFactory() {
+    // cppcheck-suppress virtualCallInConstructor
     initEntities();
   }
 
+  // cppcheck-suppress virtualCallInConstructor
   bool tryAddEntity(std::unique_ptr<Entity> &entity, Position pos) override;
 
   void reset() override;

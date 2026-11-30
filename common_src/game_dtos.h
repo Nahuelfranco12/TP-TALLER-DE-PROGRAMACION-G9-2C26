@@ -265,13 +265,13 @@ struct PlantDto {
 };
 
 struct TileDto {
-  TerrainTypeDto type;
-  TerrainDecorationDto decoration;
-  bool transitable;
-  bool arable;
-  bool isDoor;
+  TerrainTypeDto type{};
+  TerrainDecorationDto decoration{};
+  bool transitable{false};
+  bool arable{false};
+  bool isDoor{false};
   DoorTypeDto doorType = VillageEntryDto;
-  bool tilled;
+  bool tilled{false};
 };
 
 struct InteractDto {
@@ -290,7 +290,7 @@ struct BuildingDto {
 
 struct InventorySlotDto {
   int count = 0;
-  ItemTypeDto item;
+  ItemTypeDto item{};
   CropQualityDto quality{};
 };
 
@@ -301,7 +301,7 @@ struct GiftOfferDto {
 
 struct PendingGiftDto {
   int giverId = 0;
-  InventorySlotDto gift;
+  InventorySlotDto gift{};
 };
 
 struct GiftResponseDto {
@@ -328,7 +328,7 @@ struct PlayerDto {
   ToolTypeDto actualTool{};
 
   std::list<InventoryDto> inventory;
-  PendingGiftDto pendingGift;
+  PendingGiftDto pendingGift{};
 };
 
 struct MineralDto {
@@ -338,7 +338,7 @@ struct MineralDto {
 struct CropDto {
   CropTypeDto type{};
   CropGrowthDto growth{};
-  bool needsWater;
+  bool needsWater{false};
 };
 
 struct EnemyDto {

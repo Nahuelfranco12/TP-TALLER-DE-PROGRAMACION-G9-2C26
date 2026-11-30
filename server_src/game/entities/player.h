@@ -72,9 +72,9 @@ public:
     this->actualTool = this->inventory.getTool(AvailableTools::PICKAXE);
   }
 
-  void setCoins(int coins) {
-    if (coins >= 0)
-      this->coins = coins;
+  void setCoins(int newCoins) {
+    if (newCoins >= 0)
+      this->coins = newCoins;
   }
 
   MoveResult move(DirectionDto direction);

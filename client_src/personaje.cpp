@@ -384,7 +384,7 @@ void Personaje::dibujar_herramienta(Renderer &renderer, int x, int y,
 }
 
 void Personaje::dibujar_barra(Renderer &renderer, int barra_x, int barra_y,
-                              double valor, const SDL2pp::Color &color) const {
+                              double valor, const SDL2pp::Color &color) {
   int lleno = static_cast<int>(BARRA_ANCHO * valor / BARRA_VALOR_MAXIMO);
   lleno = std::clamp(lleno, 0, BARRA_ANCHO);
 

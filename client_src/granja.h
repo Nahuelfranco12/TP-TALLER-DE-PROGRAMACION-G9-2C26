@@ -47,7 +47,7 @@ private:
   };
 
   struct Sprite {
-    SDL2pp::Texture *textura;
+    SDL2pp::Texture *textura{nullptr};
     SDL_Rect origen;
   };
 

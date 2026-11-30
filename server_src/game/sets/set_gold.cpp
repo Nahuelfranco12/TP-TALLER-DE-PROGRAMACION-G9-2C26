@@ -7,14 +7,14 @@
 SetGold::SetGold() : goals({{MoneyType::GOLD, {SET_MONEY_COUNT_GOLD, 0}}}) {}
 
 void SetGold::cheatComplete() {
-  for (auto &[type, goal] : goals) {
+  for (auto &[goalType, goal] : goals) {
     goal.current = goal.target;
   }
   completed = true;
 }
 
 bool SetGold::checkComplete() {
-  for (const auto &[type, goal] : goals) {
+  for (const auto &[goalType, goal] : goals) {
     if (goal.current < goal.target)
       return false;
   }
@@ -46,8 +46,9 @@ SetState SetGold::state() const {
   SetState result;
   result.type = static_cast<int>(SetType::MONEY);
   result.completed = completed;
-  for (const auto &[type, goal] : goals) {
-    result.goals.push_back({static_cast<int>(type), goal.current, goal.target});
+  for (const auto &[goalType, goal] : goals) {
+    result.goals.push_back(
+        {static_cast<int>(goalType), goal.current, goal.target});
   }
   return result;
 }

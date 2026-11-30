@@ -25,6 +25,7 @@ Chat::Chat(SDL2pp::Renderer &renderer)
 
 void Chat::agregar_linea(const std::string &texto, SDL_Color color) {
   for (const std::string &renglon : partir_en_renglones(texto))
+    // cppcheck-suppress useStlAlgorithm
     lineas.emplace_back(renderer, fuente.RenderUTF8_Blended(renglon, color));
   while (lineas.size() > MAX_LINEAS)
     lineas.erase(lineas.begin());

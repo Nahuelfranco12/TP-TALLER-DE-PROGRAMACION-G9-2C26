@@ -113,6 +113,7 @@ Position EditorParser::uniqueObject(const std::vector<Object> &objects,
                                     const std::string &zone) {
   const Object *found = nullptr;
   for (const auto &object : objects)
+    //--suppress=useStlAlgorithm
     if (object.type == type) {
       found = &object;
       break;
@@ -120,6 +121,7 @@ Position EditorParser::uniqueObject(const std::vector<Object> &objects,
   if (found == nullptr)
     throw std::runtime_error(TEXTO_ERROR_CAMPO + zone + "." + type);
   for (const auto &object : objects)
+    //--suppress=useStlAlgorithm
     if (object.type == type && !(object.position == found->position))
       throw std::runtime_error(TEXTO_ERROR_OBJETO + zone + "." + type);
   return found->position;

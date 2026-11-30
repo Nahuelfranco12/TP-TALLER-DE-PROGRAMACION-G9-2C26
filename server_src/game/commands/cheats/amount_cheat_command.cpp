@@ -23,6 +23,7 @@ bool AmountCheatCommand::readAmount(int &amount) const {
 
   if (digits.empty() || digits.size() > 6)
     return false;
+  //--suppress=useStlAlgorithm
   for (char c : digits)
     if (c < '0' || c > '9')
       return false;

@@ -37,6 +37,7 @@ TEST(CavernSectorTest, ResetsMineralsWhenTheLastPlayerLeaves) {
   SectorState state = cavern.state();
   size_t mineralCount = 0;
   for (const auto &entity : state.entities)
+    //--suppress=useStlAlgorithm
     if (entity.type == EntityTypes::MINERAL)
       mineralCount++;
   EXPECT_GE(mineralCount, config.minMinerals);

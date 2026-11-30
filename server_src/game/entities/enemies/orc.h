@@ -12,7 +12,7 @@ private:
   int groupId = -1;
 
 public:
-  Orc(Position position, EnemyStats orcStats)
+  Orc(Position position, const EnemyStats &orcStats)
       : Enemy(EnemyType::ORC, position, orcStats) {}
 
   std::unique_ptr<Item> dropItem() const override {

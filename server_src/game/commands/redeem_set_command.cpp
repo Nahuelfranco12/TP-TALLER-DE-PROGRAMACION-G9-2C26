@@ -19,8 +19,9 @@ void RedeemSetCommand::execute(World &world) {
   if (setType == SetType::FIGHT)
     return; // se completa a medida que matas enemigos
 
-  Set *targetSet = nullptr;
+  const Set *targetSet = nullptr;
   for (const auto &set : world.getSets()) {
+    // cppcheck-suppress useStlAlgorithm
     if (set->type() == setType) {
       targetSet = set.get();
       break;
@@ -32,15 +33,15 @@ void RedeemSetCommand::execute(World &world) {
   Inventory &inventory = player->getInventory();
 
   if (setType == SetType::MONEY) {
-    int amount = this->amount;
-    if (amount <= 0)
-      amount = static_cast<int>(player->getCoins());
-    if (amount > static_cast<int>(player->getCoins()))
-      amount = static_cast<int>(player->getCoins());
-    if (amount <= 0)
+    int redeemAmount = this->amount;
+    if (redeemAmount <= 0)
+      redeemAmount = static_cast<int>(player->getCoins());
+    if (redeemAmount > static_cast<int>(player->getCoins()))
+      redeemAmount = static_cast<int>(player->getCoins());
+    if (redeemAmount <= 0)
       return;
-    player->setCoins(static_cast<int>(player->getCoins()) - amount);
-    world.recordProgress(GoalTypes(MoneyType::GOLD), amount);
+    player->setCoins(static_cast<int>(player->getCoins()) - redeemAmount);
+    world.recordProgress(GoalTypes(MoneyType::GOLD), redeemAmount);
     return;
   }
 

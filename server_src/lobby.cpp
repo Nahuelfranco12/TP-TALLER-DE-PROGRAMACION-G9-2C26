@@ -38,6 +38,7 @@ Lobby::load_maps(const std::filesystem::path &maps_directory) {
           *name, (std::filesystem::path("maps") / entry.path().filename())
                      .generic_string()});
     } catch (const std::exception &exception) {
+      //--suppress=useStlAlgorithm
       std::cerr << "Se omite el mapa '" << entry.path().string()
                 << "': " << exception.what() << '\n';
     }
@@ -106,6 +107,7 @@ bool Lobby::resume_match(const std::string &code) {
 bool Lobby::is_valid_code(const std::string &code) {
   if (code.empty())
     return false;
+  // cppcheck-suppress useStlAlgorithm
   for (char character : code) {
     if (!std::isalnum(static_cast<unsigned char>(character)))
       return false;

@@ -9,7 +9,7 @@ void MerchantCommand::execute(World &world) {
   if (!player)
     return;
 
-  Merchant *merchant = player->getTalkingTo();
+  const Merchant *merchant = player->getTalkingTo();
   if (!merchant) {
     world.addChat(
         {SYSTEM_SENDER_ID, SYSTEM_SENDER_NAME, playerId,
@@ -35,7 +35,7 @@ void MerchantCommand::reply(World &world, const Merchant &merchant,
 
 bool MerchantCommand::readProductAndAmount(const std::string &args,
                                            std::string &productName,
-                                           int &amount) const {
+                                           int &amount) {
   size_t space = args.find(' ');
   bool hasAmount = space != std::string::npos;
   productName = hasAmount ? args.substr(0, space) : args;
@@ -44,7 +44,9 @@ bool MerchantCommand::readProductAndAmount(const std::string &args,
   if (productName.empty() || amountText.empty() || amountText.size() > 3)
     return false;
 
+  // cppcheck-suppress useStlAlgorithm
   for (char c : amountText)
+    //--suppress=useStlAlgorithm
     if (c < '0' || c > '9')
       return false;
 
