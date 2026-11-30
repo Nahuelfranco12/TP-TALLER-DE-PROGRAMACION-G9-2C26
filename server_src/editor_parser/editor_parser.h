@@ -43,7 +43,7 @@ private:
   void parseVillage(World &world, const toml::table &route) const;
 
 public:
-  explicit EditorParser(const std::string &fileRoute, std::string code)
+  explicit EditorParser(const std::string &fileRoute, const std::string &code)
       : fileRoute(fileRoute), code(code) {}
 
   World operator()() const;

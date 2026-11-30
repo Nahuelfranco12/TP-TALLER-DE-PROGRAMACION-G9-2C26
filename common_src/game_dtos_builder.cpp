@@ -1,4 +1,5 @@
 #include "game_dtos_builder.h"
+#include "server_src/world_state.h"
 
 #include <map>
 #include <stdexcept>
@@ -362,6 +363,40 @@ TerrainDecorationDto GameDtosBuilder::toDto(TerrainDecoration decoration) {
   throw std::logic_error("TerrainDecoration sin DTO");
 }
 
+PlayerDto GameDtosBuilder::toDto(const PlayerState &playerState, int clientId) {
+  PlayerDto dto;
+  dto.id = playerState.id;
+
+  dto.outfit.hat = static_cast<PlayerHatsDto>(playerState.outfit.hat);
+  dto.outfit.hair = static_cast<PlayerHairsDto>(playerState.outfit.hairs);
+  dto.outfit.tshirt = static_cast<PlayerTShirtsDto>(playerState.outfit.tshirt);
+  dto.outfit.pants = static_cast<PlayerPantsDto>(playerState.outfit.pants);
+
+  dto.life = playerState.life;
+  dto.energy = playerState.energy;
+  dto.facing = playerState.facing;
+  if (playerState.id == clientId) {
+    dto.coins = static_cast<uint32_t>(playerState.coins);
+
+    InventoryDto inv;
+    inv.ownerId = playerState.id;
+    for (const ItemState &i : playerState.inventory.items)
+      inv.slots.push_back(
+          {i.count, toDto(i), static_cast<CropQualityDto>(i.quality)});
+    for (const ToolState &t : playerState.inventory.tools)
+      inv.tools.push_back(toDto(t.type));
+    dto.inventory = std::move(inv);
+    dto.actualTool = static_cast<ToolTypeDto>(playerState.actualTool);
+    if (playerState.pendingGift.count > 0) {
+      dto.pendingGift.giverId = playerState.pendingGiftGiverId;
+      dto.pendingGift.gift = {
+          playerState.pendingGift.count, toDto(playerState.pendingGift),
+          static_cast<CropQualityDto>(playerState.pendingGift.quality)};
+    }
+  }
+  return dto;
+}
+
 std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
                                                      int clientId) {
   std::map<int, const PlayerState *> byId;
@@ -411,44 +446,7 @@ std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
           auto it = byId.find(e.playerId);
           if (it != byId.end()) {
             const PlayerState &playerState = *it->second;
-
-            PlayerDto playerDto{};
-            playerDto.id = playerState.id;
-
-            playerDto.outfit.hat =
-                static_cast<PlayerHatsDto>(playerState.outfit.hat);
-            playerDto.outfit.hair =
-                static_cast<PlayerHairsDto>(playerState.outfit.hairs);
-            playerDto.outfit.tshirt =
-                static_cast<PlayerTShirtsDto>(playerState.outfit.tshirt);
-            playerDto.outfit.pants =
-                static_cast<PlayerPantsDto>(playerState.outfit.pants);
-
-            playerDto.life = playerState.life;
-            playerDto.energy = playerState.energy;
-            playerDto.facing = playerState.facing;
-            if (playerState.id == clientId) {
-              playerDto.coins = static_cast<uint32_t>(playerState.coins);
-
-              InventoryDto inv;
-              inv.ownerId = playerState.id;
-              for (const ItemState &i : playerState.inventory.items)
-                inv.slots.push_back({i.count, toDto(i),
-                                     static_cast<CropQualityDto>(i.quality)});
-              for (const ToolState &t : playerState.inventory.tools)
-                inv.tools.push_back(toDto(t.type));
-              playerDto.inventory.push_back(std::move(inv));
-              playerDto.actualTool =
-                  static_cast<ToolTypeDto>(playerState.actualTool);
-              if (playerState.pendingGift.count > 0) {
-                playerDto.pendingGift.giverId = playerState.pendingGiftGiverId;
-                playerDto.pendingGift.gift = {
-                    playerState.pendingGift.count,
-                    toDto(playerState.pendingGift),
-                    static_cast<CropQualityDto>(
-                        playerState.pendingGift.quality)};
-              }
-            }
+            PlayerDto playerDto = toDto(playerState, clientId);
             sectorDto.players[pos] = std::move(playerDto);
           }
         } else if (auto type = toDto(e)) {
@@ -476,7 +474,6 @@ std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
       }
     }
   }
-
   sectorDto.time = {state.time.hours, state.time.minutes};
   sectorDto.dayNumber = state.dayNumber;
 
@@ -501,6 +498,7 @@ std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
                        static_cast<PlayerPantsDto>(player.outfit.pants)};
     sectorDto.playerLocations.push_back(location);
   }
+
   for (const SetState &setState : state.sets) {
     SetStateDto setDto;
     setDto.type = setState.type;

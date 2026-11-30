@@ -172,13 +172,13 @@ void ServerProtocol::send_slot(const InventorySlotDto &slot) {
   protocol.send_u16(static_cast<uint16_t>(slot.count));
 }
 
-InventorySlotDto ServerProtocol::receive_slot() {
-  InventorySlotDto slot;
-  slot.item = static_cast<ItemTypeDto>(protocol.receive_u8());
-  slot.quality = static_cast<CropQualityDto>(protocol.receive_u8());
-  slot.count = protocol.receive_u16();
-  return slot;
-}
+// InventorySlotDto ServerProtocol::receive_slot() {
+//   InventorySlotDto slot;
+//   slot.item = static_cast<ItemTypeDto>(protocol.receive_u8());
+//   slot.quality = static_cast<CropQualityDto>(protocol.receive_u8());
+//   slot.count = protocol.receive_u16();
+//   return slot;
+// }
 
 void ServerProtocol::shutdown() {
   try {

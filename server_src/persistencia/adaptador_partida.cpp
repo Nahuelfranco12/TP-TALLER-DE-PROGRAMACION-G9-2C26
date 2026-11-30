@@ -295,7 +295,7 @@ void restaurarCultivo(Sector &granja, const CultivoGuardado &guardado) {
     throw std::runtime_error(ERROR_ADAPTADOR_CULTIVO_OCUPADO);
 }
 
-void restaurarAnimal(World &mundo, Sector &granja,
+void restaurarAnimal(World &mundo, const Sector &granja,
                      const AnimalGuardado &guardado) {
   Position posicion(guardado.x, guardado.y);
   if (!mundo.spawnAnimal(IdSector::FARM, posicion, guardado.tipo,

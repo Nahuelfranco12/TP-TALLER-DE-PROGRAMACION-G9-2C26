@@ -31,9 +31,6 @@ private:
 
   WorldState make_world_state() const;
   void process_commands();
-  void setupVillage();
-  void setupFarm();
-  void addWorldSectors();
   void save_match();
   void restore_new_players();
 

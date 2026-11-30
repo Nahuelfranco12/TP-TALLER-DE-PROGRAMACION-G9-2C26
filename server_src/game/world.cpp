@@ -41,7 +41,8 @@ bool World::addDoor(IdSector idSectorOrigin, IdSector idSectorDestine,
 }
 
 void World::createCabins() {
-  auto *farm = dynamic_cast<FarmSector *>(this->getSector(IdSector::FARM));
+  const auto *farm =
+      dynamic_cast<FarmSector *>(this->getSector(IdSector::FARM));
   if (!farm)
     return;
 
@@ -378,20 +379,13 @@ bool World::tick() {
   return false;
 }
 
-Sector *World::findSectorOf(const Player *player) {
-  for (auto &[id, sector] : this->sectors)
-    if (sector->getEntity(player->position) == player)
-      return sector.get();
-  return nullptr;
-}
-
 void World::endDay() {
   Sector *farm = getSector(IdSector::FARM);
   for (auto &[playerId, player] : players) {
     bool slept = player->isSleeping();
 
     Sector *bedSector = nullptr;
-    Bed *ownBed = findBedOf(playerId, bedSector);
+    const Bed *ownBed = findBedOf(playerId, bedSector);
     if (ownBed) {
       respawnNextTo(*player, *bedSector, ownBed->position);
     } else if (farm) {
@@ -421,12 +415,13 @@ void World::respawnNextTo(Player &player, Sector &sector, Position spot) {
   Position spawn(0, 0);
   if (!sector.findFreeNextTo(spot, spawn))
     return;
-
   Sector *origin = player.getActualSector();
+  if (!origin)
+    return;
 
   // Registrar supervivencia de la calavera si se sale de un nivel de caverna
   // sin haber recibido dano.
-  if (origin && origin->getId() >= IdSector::CAVERN_LEVEL_1 &&
+  if (origin->getId() >= IdSector::CAVERN_LEVEL_1 &&
       origin->getId() <= IdSector::CAVERN_LEVEL_10 &&
       !player.tookDamageInCavern()) {
     SetFight *fightSet = nullptr;

@@ -84,7 +84,7 @@ Pueblo::Pueblo(Renderer &renderer)
     : edificios(renderer, RUTA_EDIFICIOS_PUEBLO),
       edificio_centro(renderer, RUTA_EDIFICIO_CENTRO_COMUNITARIO),
       fuente(RUTA_FUENTE_JUEGO, TIENDA_TAMANIO_LETRA), vueltas(0),
-      tienda_abierta(TIENDA_CERRADA) {
+      tienda_abierta(TIENDA_CERRADA), vueltas_en_tienda(0) {
 
   for (const ModeloNpc &modelo : MODELOS_NPCS) {
     // cppcheck-suppress useStlAlgorithm

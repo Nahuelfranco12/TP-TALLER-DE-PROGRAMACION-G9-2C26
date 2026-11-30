@@ -4,7 +4,7 @@
 #include "../world.h"
 
 void ChatCommand::execute(World &world) {
-  Player *sender = world.getPlayer(playerId);
+  const Player *sender = world.getPlayer(playerId);
   if (!sender || text.empty())
     return;
 
@@ -17,7 +17,7 @@ void ChatCommand::execute(World &world) {
     if (message.empty())
       return;
 
-    Player *receiver = world.getPlayerByName(receiverName);
+    const Player *receiver = world.getPlayerByName(receiverName);
     if (!receiver) {
       world.addChat({SYSTEM_SENDER_ID, SYSTEM_SENDER_NAME, playerId,
                      receiverName + " no está conectado"});

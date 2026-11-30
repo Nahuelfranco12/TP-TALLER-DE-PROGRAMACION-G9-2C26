@@ -6,7 +6,7 @@
 class Skull : public Enemy {
 private:
 public:
-  Skull(Position position, EnemyStats skullStats, EnemyType skullType)
+  Skull(Position position, const EnemyStats &skullStats, EnemyType skullType)
       : Enemy(skullType, position, skullStats) {}
 
   bool removeOnDeath() const override { return false; }

@@ -419,7 +419,7 @@ PlayerDto ClientProtocol::receive_player() {
 
   int inventory_count = protocol.receive_u8();
   for (int i = 0; i < inventory_count; i++) {
-    player.inventory.push_back(receive_inventory());
+    player.inventory = receive_inventory();
   }
   player.pendingGift.giverId = protocol.receive_u16();
   player.pendingGift.gift = receive_slot();

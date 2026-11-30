@@ -11,14 +11,14 @@ SetCrop::SetCrop()
              {CropTypes::PUMPKIN, {SET_CROP_COUNT_PUMPKIN, 0}}}) {}
 
 void SetCrop::cheatComplete() {
-  for (auto &[type, goal] : goals) {
+  for (auto &[cropType, goal] : goals) {
     goal.current = goal.target;
   }
   completed = true;
 }
 
 bool SetCrop::checkComplete() {
-  for (const auto &[type, goal] : goals) {
+  for (const auto &[cropType, goal] : goals) {
     if (goal.current < goal.target)
       return false;
   }
@@ -56,7 +56,7 @@ SetState SetCrop::state() const {
   SetState result;
   result.type = static_cast<int>(SetType::CROP);
   result.completed = completed;
-  for (const auto &[type, goal] : goals) {
+  for (const auto &[cropType, goal] : goals) {
     result.goals.push_back({static_cast<int>(type), goal.current, goal.target});
   }
   return result;

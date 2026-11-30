@@ -327,7 +327,7 @@ struct PlayerDto {
 
   ToolTypeDto actualTool{};
 
-  std::list<InventoryDto> inventory;
+  InventoryDto inventory;
   PendingGiftDto pendingGift{};
 };
 

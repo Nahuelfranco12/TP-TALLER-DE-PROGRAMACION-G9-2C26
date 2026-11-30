@@ -3,7 +3,7 @@
 #include "../../sectors/sector.h"
 #include "../player.h"
 
-void Trap::activate(Sector &sector) const {
+void Trap::activate(const Sector &sector) const {
   Position target = position;
 
   if (trapType == EnemyType::TRAP_FLAME) {

@@ -2,7 +2,8 @@
 
 #include "../../sectors/sector.h"
 
-Vampire::Vampire(Position position, EnemyType kind, EnemyStats vampireStats)
+Vampire::Vampire(Position position, EnemyType kind,
+                 const EnemyStats &vampireStats)
     : Enemy(kind, position, vampireStats), partner(nullptr),
       reviveCountdown(-1) {}
 

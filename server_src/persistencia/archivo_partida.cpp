@@ -321,9 +321,9 @@ std::vector<PartidaGuardada> listarPartidas() {
       continue;
     try {
       partidas.push_back(cargarPartida(carpeta.path().string()));
-    } catch (const std::runtime_error &error) {
+    } catch (const std::runtime_error &e) {
       std::cerr << ERROR_PARTIDA_IGNORADA << carpeta.path().string()
-                << SEPARADOR_DETALLE_PARTIDA << error.what() << std::endl;
+                << SEPARADOR_DETALLE_PARTIDA << e.what() << std::endl;
     }
   }
   std::sort(partidas.begin(), partidas.end(), comparadorPartidas);

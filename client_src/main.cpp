@@ -506,10 +506,7 @@ int main(int argc, char *argv[]) try {
             caverna.golpearon_a(x, y);
           }
           personaje.agarrar(jugador.actualTool);
-          if (!jugador.inventory.empty()) { // TODO : revisar esto, vamos a
-                                            // cambiar el inventory.front seguro
-            inventario.actualizar(jugador.inventory.front());
-          }
+          inventario.actualizar(jugador.inventory);
           personaje.poner_vida(jugador.life);
           personaje.poner_energia(jugador.energy);
           interfaz.actualizar_monedas(renderer, jugador.coins);

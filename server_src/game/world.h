@@ -42,7 +42,6 @@ private:
 
   bool gameFinished = false;
 
-  Sector *findSectorOf(const Player *player);
   void respawnNextTo(Player &player, Sector &sector, Position spot);
   bool dayIsOver() const;
   void checkGameFinished();
