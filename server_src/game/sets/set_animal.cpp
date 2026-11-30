@@ -55,7 +55,7 @@ SetState SetAnimal::state() const {
   result.type = static_cast<int>(SetType::ANIMAL);
   result.completed = completed;
   for (const auto &[animalType, goal] : goals) {
-    result.goals.push_back({static_cast<int>(type), goal.current, goal.target});
+    result.goals.push_back({static_cast<int>(animalType)  , goal.current, goal.target});
   }
   return result;
 }

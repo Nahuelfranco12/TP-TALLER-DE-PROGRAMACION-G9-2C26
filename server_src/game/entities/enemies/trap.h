@@ -42,7 +42,7 @@ public:
 
   bool isActive() const { return active; }
   bool wasTriggered() const { return triggered; }
-  void activate(Sector &sector) const;
+  void activate(const Sector &sector) const;
   EnemyType getTrapType() const { return trapType; }
   DirectionDto getDirection() const { return direction; }
   int getDamage() const { return damage; }

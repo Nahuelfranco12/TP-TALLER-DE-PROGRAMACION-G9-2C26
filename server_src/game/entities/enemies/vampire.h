@@ -12,7 +12,7 @@ private:
   bool inFrenzy() const;
 
 public:
-  Vampire(Position position, EnemyType kind, EnemyStats vampireStats);
+  Vampire(Position position, EnemyType kind, const EnemyStats& vampireStats);
 
   void setPartner(Vampire *otherVampire);
   Vampire *getPartner() const { return partner; }
