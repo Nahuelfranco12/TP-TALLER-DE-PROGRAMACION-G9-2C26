@@ -39,9 +39,12 @@ private:
   bool moneySetRewardPending = false;
   bool moneySetRewardActive = false;
 
+  bool gameFinished = false;
+
   Sector *findSectorOf(const Player *player);
   void respawnNextTo(Player &player, Sector &sector, Position spot);
   bool dayIsOver() const;
+  void checkGameFinished();
 
   void applySetFightReward();
   void applySetMetalReward();

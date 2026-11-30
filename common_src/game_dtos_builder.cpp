@@ -434,7 +434,7 @@ std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
     }
   }
   sectorDto.waitingNewDayConfirmation = state.waitingNewDayConfirmation;
-
+  sectorDto.gameFinished = state.gameFinished;
   for (const PlayerState &player : state.players) {
     PlayerLocationDto location;
     location.id = player.id;

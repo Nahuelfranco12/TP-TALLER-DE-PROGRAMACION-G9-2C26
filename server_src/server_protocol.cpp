@@ -80,6 +80,7 @@ void ServerProtocol::send_sector_state(const SectorStateDto &state) {
       protocol.send_u16(static_cast<uint16_t>(goal.target));
     }
   }
+  protocol.send_u8(state.gameFinished ? 1 : 0);
 }
 
 void ServerProtocol::send_world_map(const WorldMapDto &map) {

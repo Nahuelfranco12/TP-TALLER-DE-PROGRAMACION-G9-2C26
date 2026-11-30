@@ -237,6 +237,8 @@ WorldState World::state() const {
   for (const auto &set : sets)
     state.sets.push_back(set->state());
 
+  state.gameFinished = gameFinished;
+
   return state;
 }
 
@@ -246,9 +248,23 @@ void World::recordProgress(GoalTypes goal, size_t count) {
     bool nowComplete = set->complete(goal, count);
     if (!wasComplete && nowComplete && rewardedSets.count(set->type()) == 0) {
       applySetReward(set->type());
-      rewardedSets.insert(set->type());
     }
   }
+}
+
+void World::checkGameFinished() {
+  if (gameFinished)
+    return;
+
+  for (const auto &set : sets) {
+    if (!set->isComplete())
+      return;
+  }
+
+  if (rewardedSets.size() < sets.size())
+    return;
+
+  gameFinished = true;
 }
 
 void World::applySetMetalReward() {
@@ -313,6 +329,8 @@ void World::applySetReward(SetType type) {
   default:
     break;
   }
+  rewardedSets.insert(type);
+  checkGameFinished();
 }
 
 bool World::tick() {
