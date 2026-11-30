@@ -82,7 +82,7 @@ TEST(WorldTest, TickStartsNewDayWhenAllPlayersDone)
     world.getPlayer(1)->goToSleep();
     ASSERT_TRUE(world.allPlayersDoneForTheDay());
 
-    world.addADayConfirmation();
+    world.addADayConfirmation(1);
     EXPECT_TRUE(world.tick());
     EXPECT_EQ(world.state().dayNumber, 2u);
 }

@@ -64,7 +64,7 @@ public:
   std::unique_ptr<Command> create_cheat_end_day(int player_id);
   std::unique_ptr<Command> create_cheat_enemies_damage(int player_id);
   std::unique_ptr<Command> create_cheat_complete_sets(int player_id);
-  std::unique_ptr<Command> create_confirm_day();
+  std::unique_ptr<Command> create_confirm_day(int player_id);
 };
 
 #endif // COMMAND_FACTORY_H_

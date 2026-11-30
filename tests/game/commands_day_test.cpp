@@ -19,12 +19,12 @@ TEST(CommandsDayTest, ConfirmDayOnlyWhenDayOver)
     world.addSector(std::make_unique<Sector>(4, 4, IdSector::FARM, Terrain(true, true, TerrainType::DIRT)));
     world.addPlayer(1, "P1", outfit(), IdSector::FARM);
 
-    ConfirmDayCommand confirm;
+    ConfirmDayCommand confirm(1);
     confirm.execute(world);
     EXPECT_FALSE(world.tick());
 
     world.getPlayer(1)->goToSleep();
-    world.addADayConfirmation();
+    world.addADayConfirmation(1);
     EXPECT_TRUE(world.tick());
 }
 
