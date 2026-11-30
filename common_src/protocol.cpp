@@ -24,6 +24,14 @@ void Protocol::send_u16(uint16_t value) {
     throw std::runtime_error(SOCKET_CLOSE_SEND_ERROR);
 }
 
+void Protocol::send_u32(uint32_t value) {
+  std::uint32_t net = htonl(value);
+  int sent = skt.sendall(&net, sizeof(net));
+
+  if (sent == 0)
+    throw std::runtime_error(SOCKET_CLOSE_SEND_ERROR);
+}
+
 uint8_t Protocol::receive_u8() {
   std::uint8_t value = 0;
   int recvd = skt.recvall(&value, 1);
@@ -42,6 +50,15 @@ uint16_t Protocol::receive_u16() {
   return ntohs(net);
 }
 
+uint32_t Protocol::receive_u32() {
+  std::uint32_t net = 0;
+  int recvd = skt.recvall(&net, sizeof(net));
+
+  if (recvd == 0)
+    throw std::runtime_error(SOCKET_CLOSE_RECEIVE_ERROR);
+  return ntohl(net);
+}
+
 std::string Protocol::receive_string() {
   uint16_t len = receive_u16();
 
@@ -56,8 +73,11 @@ std::string Protocol::receive_string() {
 
 void Protocol::send_string(const std::string &str) {
   send_u16(static_cast<uint16_t>(str.size()));
-  int recvd = skt.sendall(str.data(), str.size());
+  if (str.empty())
+    return;
 
-  if (recvd == 0)
+  int sent = skt.sendall(str.data(), str.size());
+
+  if (sent == 0)
     throw std::runtime_error(SOCKET_CLOSE_SEND_ERROR);
 }

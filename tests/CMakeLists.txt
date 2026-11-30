@@ -1,3 +1,22 @@
 target_sources(taller_tests
     PRIVATE
+    foo.cpp
+    game/position_test.cpp
+    game/sector_test.cpp
+    game/inventory_test.cpp
+    game/mineral_test.cpp
+    game/crop_test.cpp
+    game/player_test.cpp
+    game/animals_test.cpp
+    game/commands_test.cpp
+    game/commands_move_test.cpp
+    game/commands_combat_test.cpp
+    game/commands_cheats_test.cpp
+    game/commands_chest_test.cpp
+    game/commands_redeem_test.cpp
+    game/commands_day_test.cpp
+    game/world_test.cpp
+    game/cavern_sector_test.cpp
+    game/sets_test.cpp
+    game/sectors_test.cpp
 )

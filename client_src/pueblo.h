@@ -49,7 +49,7 @@ private:
   std::vector<SDL2pp::Rect> botones;
 
   void dibujar_edificio(SDL2pp::Renderer &renderer, const Edificio &edificio,
-                      int camara_x, int camara_y, int lado);
+                        int camara_x, int camara_y, int lado);
 
   void dibujar_npc(SDL2pp::Renderer &renderer, const Npc &npc, int camara_x,
                    int camara_y, int lado);
@@ -69,7 +69,8 @@ public:
 
   void actualizar_edificios(const std::vector<BuildingDto> &del_servidor);
 
-  bool click_npc(int x, int y, int camara_x, int camara_y, GamePositionDto &posicion);
+  bool click_npc(int x, int y, int camara_x, int camara_y,
+                 GamePositionDto &posicion);
 
   AccionTienda click_tienda(int x, int y);
 

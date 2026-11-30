@@ -18,8 +18,8 @@ private:
   Position destinePosition;
 
 public:
-  Door(DoorType type, Position position, IdSector idDestineSector, Sector &destineSector,
-       Position destinePosition)
+  Door(DoorType type, Position position, IdSector idDestineSector,
+       Sector &destineSector, Position destinePosition)
       : type(type), position(position), idDestineSector(idDestineSector),
         destineSector(destineSector), destinePosition(destinePosition) {}
 
@@ -32,9 +32,9 @@ public:
    * Move the entity standing on the door to the target sector.
    * Returns:
    *  - Door destine position when the destine position is empty.
-   *  - Any free position finded where the entity now is placed.
+   *  - Any free position next to destine finded if destine is blocked.
    */
-  bool moveEntity(std::unique_ptr<Entity>& entity, Position& destinePosition);
+  bool moveEntity(std::unique_ptr<Entity> &entity, Position &destinePosition);
 };
 
 #endif // DOOR_H_

@@ -3,17 +3,25 @@
 #include <iostream>
 #include <utility>
 
+#include "../inventory/item_factory.h"
 #include "../sectors/sector.h"
 #include "enemies/enemy.h"
 #include "mineral.h"
-#include "../inventory/item_factory.h"
 #include "server_src/game/game_constants.h"
 
-MoveResult Player::move(Position destination) {
+MoveResult Player::move(DirectionDto direction) {
   if (isUnconscious() || sleeping)
     return MoveResult(false, this->position, this->actualSector->getId());
+  facing = direction;
+
+  if (moveCooldown > 0)
+    return MoveResult(false, this->position, this->actualSector->getId());
+
+  moveCooldown =
+      isExhausted() ? ticksPerMove * PLAYER_SLOW_FACTOR : ticksPerMove;
   this->actualSector->closeChestsOf(this->id);
-  return this->actualSector->move(this->position, destination);
+  return this->actualSector->move(this->position,
+                                  this->position.next(direction));
 }
 
 void Player::selectTool(AvailableTools tool) {
@@ -26,39 +34,41 @@ void Player::selectTool(AvailableTools tool) {
 Tool *Player::getSelectedTool() { return this->actualTool; }
 
 // cppcheck-suppress constParameterReference
-void Player::mine(Mineral &mineral) {
+bool Player::mine(Mineral &mineral) {
   if (isUnconscious())
-    return;
+    return false;
   if (!this->position.isAdjacentTo(mineral.position))
-    return;
+    return false;
   // cppcheck-suppress constVariablePointer
   if (this->actualTool == nullptr ||
       this->actualTool->toolType != AvailableTools::PICKAXE)
-    return;
-
-  // TODO: Falta el chequeo de efecto secundario de algunos minerales
+    return false;
 
   if (mineral.hit()) {
     this->spendEnergy(ENERGY_COST_MINE);
-    auto item = mineral.toItem();
     auto removed = this->actualSector->removeEntity(mineral.position);
     if (!removed)
-      return;
+      return false;
 
-    this->inventory.addItem(std::move(item));
+    mineral.pickaxeEffect(*actualSector, position);
+    if (!mineral.breaks())
+      inventory.addItem(mineral.toItem());
+    // this->inventory.addItem(std::move(item));
+    return true;
   }
+  return false;
 }
 
-void Player::attack(Enemy &enemy) {
+bool Player::attack(Enemy &enemy) {
   if (isUnconscious())
-    return;
+    return false;
   if (!this->position.isAdjacentTo(enemy.position))
-    return;
+    return false;
   if (this->actualTool == nullptr ||
       this->actualTool->toolType != AvailableTools::SWORD)
-    return;
+    return false;
   if (enemy.isDead())
-    return;
+    return false;
 
   size_t damage = SWORD_DAMAGE;
   if (isBadlyHurt())
@@ -67,10 +77,13 @@ void Player::attack(Enemy &enemy) {
   if (enemy.hit(damage)) {
     this->spendEnergy(ENERGY_COST_ATTACK);
     this->coins += enemy.getGoldDrop();
-    if (enemy.removeOnDeath()) {
+    inventory.addItem(enemy.dropItem());
+    bool killed = enemy.isDead();
+    if (killed && enemy.removeOnDeath())
       this->actualSector->removeEntity(enemy.position);
-    }
+    return killed;
   }
+  return false;
 }
 
 bool Player::hasEnergy(size_t cost) {
@@ -81,6 +94,10 @@ bool Player::hasEnergy(size_t cost) {
 
 bool Player::isBadlyHurt() const {
   return life <= PLAYER_MAX_LIFE * PLAYER_LOW_LIFE_PERCENT / 100;
+}
+
+bool Player::isExhausted() const {
+  return energy <= PLAYER_MAX_ENERGY * PLAYER_ENERGY_UMBRAL / 100;
 }
 
 bool Player::spendEnergy(size_t cost) {
@@ -95,19 +112,21 @@ void Player::setLife(double value) {
 }
 
 void Player::setEnergy(double value) {
-  energy = value < 0
-               ? 0
-               : (value > PLAYER_MAX_ENERGY ? PLAYER_MAX_ENERGY : value);
+  energy =
+      value < 0 ? 0 : (value > PLAYER_MAX_ENERGY ? PLAYER_MAX_ENERGY : value);
 }
 
-void Player::restoreEnergy(size_t amount) {
-  setEnergy(energy + amount);
-}
+void Player::restoreEnergy(size_t amount) { setEnergy(energy + amount); }
 
 void Player::takeDamage(double amount) {
   life -= amount;
   if (life < 0)
     life = 0;
+
+  if (actualSector && actualSector->getId() >= IdSector::CAVERN_LEVEL_1 &&
+      actualSector->getId() <= IdSector::CAVERN_LEVEL_10) {
+    tookDamageInCavernFlag = true;
+  }
 }
 
 void Player::startNewDay(bool sleptInBed) {
@@ -120,8 +139,9 @@ void Player::startNewDay(bool sleptInBed) {
 int Player::buy(const Item &sample, int price, int amount) {
   ItemFactory factory;
   int bought = 0;
-  while (bought < amount && coins >= price && inventory.addItem(factory.create(sample.getType(),
-                                          sample.subtypeToInt(), price))) {
+  while (bought < amount && coins >= price &&
+         inventory.addItem(
+             factory.create(sample.getType(), sample.subtypeToInt(), price))) {
     coins -= price;
     bought++;
   }
@@ -137,6 +157,19 @@ bool Player::sell(const Item &sample, int price, int amount, int &earned) {
   return true;
 }
 
+void Player::tick() {
+  if (moveCooldown > 0)
+    moveCooldown--;
+}
+
+void Player::toggleRunCheat() {
+  if (ticksPerMove == PLAYER_TICKS_PER_STEP) {
+    ticksPerMove = PLAYER_TICKS_PER_STEP_RUNNING;
+  } else {
+    ticksPerMove = PLAYER_TICKS_PER_STEP;
+  }
+}
+
 PlayerState Player::state() const {
   return PlayerState{this->id,
                      this->position,
@@ -150,5 +183,6 @@ PlayerState Player::state() const {
                                                  : AvailableTools{},
                      this->inventory.state(),
                      this->pendingGift.giverId,
-                     this->pendingGift.item};
+                     this->pendingGift.item,
+                     this->facing};
 }

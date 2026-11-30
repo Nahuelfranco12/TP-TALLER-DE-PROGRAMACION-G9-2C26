@@ -1,9 +1,9 @@
 #ifndef CONSTANTES_SDL_H_
 #define CONSTANTES_SDL_H_
 
-// ACLARACION: las constantes estan centralizadas en este archivo, y agrupadas por tema
-// indico con un comentario que hace ese grupo y donde estan de la forma:
-// tema -> archivo1.cpp, archivoN.cpp
+// ACLARACION: las constantes estan centralizadas en este archivo, y agrupadas
+// por tema indico con un comentario que hace ese grupo y donde estan de la
+// forma: tema -> archivo1.cpp, archivoN.cpp
 
 // Ventana, argumentos y loop -> main.cpp
 #define CANTIDAD_ARGUMENTOS 3
@@ -14,12 +14,16 @@
 #define RENDERER_DRIVER_POR_DEFECTO (-1)
 #define LOOP_PERIODO_MS 16
 
+// Fin de juego: es algo de prueba, despues lo borro -> main.cpp
+#define MONEDAS_FIN_DE_JUEGO_PRUEBA 100000
+
 // Escalas y tamaños -> alrededores.cpp, animacion.cpp, caverna.h, caverna.cpp,
 // granja.h, granja.cpp, main.cpp, mapa.cpp, mapa_mundo.cpp, personaje.cpp,
 // pueblo.h, pueblo.cpp
 #define PIXELES_POR_TILE 16
 #define ESCALA_SPRITES 4
 #define TAMANIO_TILE (PIXELES_POR_TILE * ESCALA_SPRITES)
+#define LADO_PERSONAJE (TAMANIO_TILE * 3 / 4)
 
 #define CABANA_ANCHO 30
 #define CABANA_ALTO 15
@@ -49,7 +53,8 @@
 #define LETRA_FLORES 'f'
 #define LETRA_VACIO ' '
 #define LETRA_PISO_MADERA 'm'
-
+#define LETRA_PUERTA_CARTEL 'g'
+#define LETRA_PUERTA_ESCALERA 'h'
 
 // Bosque alrededor de la granja (en tiles) -> alrededores.cpp
 #define BOSQUE_ZONA 30
@@ -107,7 +112,7 @@
 
 #define PUEBLO_NPCS                                                            \
   {                                                                            \
-    {7, 28, TIENDA_PIERRE}, {22, 27, TIENDA_CLINT}, {10, 11, TIENDA_ROBIN}, { \
+    {7, 28, TIENDA_PIERRE}, {22, 27, TIENDA_CLINT}, {10, 11, TIENDA_ROBIN}, {  \
       21, 12, TIENDA_MARNIE                                                    \
     }                                                                          \
   }
@@ -134,11 +139,13 @@
 #define SET_CERRADO (-1)
 
 // Figurines dentro del centro
-#define CENTRO_SETS                                                           \
-{                                                                             \
-  {4, 3, SET_CULTIVOS}, {7, 3, SET_METALES}, {10, 3, SET_ANIMALES},           \
-  {13, 3, SET_PELEA}, {16, 3, SET_DINERO}                                     \
-}
+#define CENTRO_SETS                                                            \
+  {                                                                            \
+    {4, 3, SET_CULTIVOS}, {7, 3, SET_METALES}, {10, 3, SET_ANIMALES},          \
+        {13, 3, SET_PELEA}, {                                                  \
+      16, 3, SET_DINERO                                                        \
+    }                                                                          \
+  }
 
 // Titulo de un set
 #define CENTRO_TITULO_DIVISOR 16
@@ -169,6 +176,12 @@
 #define PERSONAJE_VUELTAS_POR_CUADRO_PICAR 5
 #define PERSONAJE_DURACION_PICAR                                               \
   (PERSONAJE_CUADROS_PICAR * PERSONAJE_VUELTAS_POR_CUADRO_PICAR)
+#define PERSONAJE_FACTOR_LENTO 2
+#define PERSONAJE_VIDA_LENTO (BARRA_VALOR_MAXIMO * 20 / 100)
+#define PERSONAJE_DURACION_MORIR 40
+#define PERSONAJE_ANGULO_CAIDA 90.0
+#define PERSONAJE_DURACION_ROJO 20
+#define PERSONAJE_ROJO_VERDE_AZUL 70
 
 // Ropa elegida en el lobby -> índice en las hojas de SDL -> main.cpp
 #define ROPA_SOMBREROS_SDL                                                     \
@@ -210,6 +223,10 @@
 #define HUD_RAYITA_Y 22
 #define HUD_RAYITA_ANCHO 8
 #define HUD_RAYITA_ALTO 20
+#define HUD_FILA_PASOS_Y (HUD_MARGEN + HUD_ALTO_BOTON + HUD_SEPARACION_CAJAS)
+#define HUD_RAYITA_PASOS_Y                                                     \
+  (HUD_RAYITA_Y + HUD_ALTO_BOTON + HUD_SEPARACION_CAJAS)
+#define TEXTO_JUEGO_PASOS "Pasos"
 
 // Teclas -> main.cpp
 #define TECLA_SALIR SDLK_ESCAPE
@@ -219,8 +236,10 @@
 #define TECLA_ACEPTAR_REGALO SDLK_y
 #define TECLA_RECHAZAR_REGALO SDLK_n
 #define TECLA_CHEAT_RIEGO SDLK_c
+#define TECLA_CHEAT_ENEMIGOS SDLK_k
 #define TECLA_CHEAT_CRECIMIENTO SDLK_COMMA
 #define TECLA_CHEAT_DIA SDLK_0
+#define TECLA_CHEAT_FIN_JUEGO SDLK_MINUS
 #define TECLA_ACCION SDLK_SPACE
 #define TECLA_ARRIBA SDLK_UP
 #define TECLA_ABAJO SDLK_DOWN
@@ -263,10 +282,31 @@
 #define COFRE_FILAS 3
 #define COFRE_CASILLEROS (COFRE_COLUMNAS * COFRE_FILAS)
 
-#define SPRITE_CAMA_X 87
-#define SPRITE_CAMA_Y 8
-#define SPRITE_CAMA_ANCHO 18
-#define SPRITE_CAMA_ALTO 34
+#define SPRITE_CAMA                                                            \
+  { 87, 8, 18, 34 }
+
+// Decoraciones {x, y, ancho, alto}
+
+#define SPRITE_SILLA                                                           \
+  { 2, 125, 11, 18 }
+#define SPRITE_MESA                                                            \
+  { 68, 120, 24, 23 }
+#define SPRITE_MESITA                                                          \
+  { 96, 120, 16, 18 }
+#define SPRITE_CHIMENEA                                                        \
+  { 115, 8, 26, 40 }
+#define SPRITE_JARRON                                                          \
+  { 17, 17, 15, 15 }
+#define SPRITE_CAJA                                                            \
+  { 0, 0, 16, 21 }
+#define SPRITE_BARRIL                                                          \
+  { 0, 0, 13, 16 }
+#define SPRITE_MACETA                                                          \
+  { 0, 0, 8, 18 }
+#define SPRITE_GIRASOL                                                         \
+  { 0, 0, 12, 19 }
+#define SPRITE_ALJIBE                                                          \
+  { 0, 0, 20, 25 }
 
 // Rutas de assets -> alrededores.cpp, audio.cpp, caverna.cpp, granja.cpp,
 // interfaz.cpp, inventario.cpp, mapa.cpp, mapa_mundo.cpp, personaje.cpp,
@@ -279,10 +319,16 @@
 #define RUTA_TILESET_PUEBLO "assets/mapas/PelicanTown_Buildings.png"
 #define RUTA_TILESET_CABANA "assets/mapas/Tilesets_Farmhouse.png"
 #define RUTA_MUEBLES "assets/mapas/Tilesets_Furniture.png"
-#define RUTA_OFRENDAS_CENTRO_COMUNITARIO "assets/mapas/ComunityCenter_Offerings.png"
+#define RUTA_OFRENDAS_CENTRO_COMUNITARIO                                       \
+  "assets/mapas/ComunityCenter_Offerings.png"
 #define RUTA_EDIFICIO_CENTRO_COMUNITARIO "assets/mapas/centro_com.png"
 #define RUTA_COFRE "assets/muebles/chest.png"
 #define RUTA_INTERIOR "assets/muebles/Interior.png"
+#define RUTA_CAJA "assets/muebles/spr_deco_crate_01.png"
+#define RUTA_BARRIL "assets/muebles/spr_deco_barrel_closed.png"
+#define RUTA_MACETA "assets/muebles/spr_deco_flowers_house_01.png"
+#define RUTA_GIRASOL "assets/muebles/spr_deco_flowers_house_02.png"
+#define RUTA_ALJIBE "assets/muebles/spr_deco_well.png"
 #define RUTA_OFRENDAS_CENTRO_COMUNITARIO                                       \
   "assets/mapas/ComunityCenter_Offerings.png"
 #define RUTA_MINERALES "assets/caverna/ore.png"
@@ -291,6 +337,7 @@
 #define RUTA_VACA "assets/animales/Female Cow Brown.png"
 #define RUTA_GALLINA "assets/animales/Chicken Blonde  Green.png"
 #define RUTA_CULTIVOS "assets/cultivos/Spring Crops.png"
+#define RUTA_EXCLAMACION "assets/simbolos/expression_alerted.png"
 #define RUTA_ICONOS_MINERALES "assets/inventario/ore.png"
 #define RUTA_ICONOS_CULTIVOS "assets/inventario/Spring Crops.png"
 #define RUTA_HUEVO "assets/inventario/egg.png"
@@ -410,12 +457,21 @@
 #define SPRITE_TRAMPA_LADO 16
 #define SPRITE_TRAMPA_PIE 16
 #define RUTA_TILESET_CABANAS "assets/mapas/Tilesets_Cabins.png"
-#define SPRITE_CABANA_1 {160, 0, 80, 112}
-#define SPRITE_CABANA_2 {160, 112, 80, 112}
-#define SPRITE_CABANA_3 {160, 224, 80, 112}
-#define SPRITE_CABANA_4 {160, 336, 80, 112}
-#define SPRITE_CABANA_5 {160, 448, 80, 112}
-#define SPRITE_MODELOS_CASAS {SPRITE_CABANA_1, SPRITE_CABANA_2, SPRITE_CABANA_3, SPRITE_CABANA_4, SPRITE_CABANA_5}
+#define SPRITE_CABANA_1                                                        \
+  { 160, 0, 80, 112 }
+#define SPRITE_CABANA_2                                                        \
+  { 160, 112, 80, 112 }
+#define SPRITE_CABANA_3                                                        \
+  { 160, 224, 80, 112 }
+#define SPRITE_CABANA_4                                                        \
+  { 160, 336, 80, 112 }
+#define SPRITE_CABANA_5                                                        \
+  { 160, 448, 80, 112 }
+#define SPRITE_MODELOS_CASAS                                                   \
+  {                                                                            \
+    SPRITE_CABANA_1, SPRITE_CABANA_2, SPRITE_CABANA_3, SPRITE_CABANA_4,        \
+        SPRITE_CABANA_5                                                        \
+  }
 #define SPRITE_VACA_LADO 32
 #define SPRITE_GALLINA_LADO 16
 #define SPRITE_CULTIVO_LADO 16
@@ -444,19 +500,31 @@
   { RUTA_NPC_MARNIE, 64, 48 }
 #define SPRITE_MODELOS_NPCS                                                    \
   { SPRITE_NPC_PIERRE, SPRITE_NPC_CLINT, SPRITE_NPC_ROBIN, SPRITE_NPC_MARNIE }
+#define SPRITE_PUERTA_CARTEL                                                   \
+  { 0, 128, 16, 16 }
+#define SPRITE_PUERTA_ESCALERA                                                 \
+  { 144, 48, 16, 16 }
 
 // Sprites: centro comunitario (px)
-#define SPRITE_EDIFICIO_CENTRO {17, 181, 190, 123}
-#define SPRITE_FONDO_CENTRO {0, 0, 320, 176}
+#define SPRITE_EDIFICIO_CENTRO                                                 \
+  { 17, 181, 190, 123 }
+#define SPRITE_FONDO_CENTRO                                                    \
+  { 0, 0, 320, 176 }
 #define SPRITE_FIGURIN_LADO 32
-#define SPRITE_SET_CULTIVOS {64, 180, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO}
-#define SPRITE_SET_METALES {0, 212, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO}
-#define SPRITE_SET_ANIMALES {160, 180, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO}
-#define SPRITE_SET_PELEA {64, 212, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO}
-#define SPRITE_SET_DINERO {128, 212, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO}
+#define SPRITE_SET_CULTIVOS                                                    \
+  { 64, 180, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO }
+#define SPRITE_SET_METALES                                                     \
+  { 0, 212, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO }
+#define SPRITE_SET_ANIMALES                                                    \
+  { 160, 180, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO }
+#define SPRITE_SET_PELEA                                                       \
+  { 64, 212, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO }
+#define SPRITE_SET_DINERO                                                      \
+  { 128, 212, SPRITE_FIGURIN_LADO, SPRITE_FIGURIN_LADO }
 #define SPRITE_MODELOS_SETS                                                    \
-  {SPRITE_SET_CULTIVOS, SPRITE_SET_METALES, SPRITE_SET_ANIMALES,               \
-    SPRITE_SET_PELEA, SPRITE_SET_DINERO                                        \
+  {                                                                            \
+    SPRITE_SET_CULTIVOS, SPRITE_SET_METALES, SPRITE_SET_ANIMALES,              \
+        SPRITE_SET_PELEA, SPRITE_SET_DINERO                                    \
   }
 
 // Sprites: personaje (px)
@@ -583,9 +651,9 @@
 #define COLOR_FONDO_JUEGO                                                      \
   { 0, 0, 0, COLOR_ALFA_OPACO }
 #define COLOR_TEXTO_CENTRO                                                     \
- { 70, 40, 20, COLOR_ALFA_OPACO }
- #define COLOR_CABANA_OSCURECER                                                     \
- { 0, 0, 0, 170 }
+  { 70, 40, 20, COLOR_ALFA_OPACO }
+#define COLOR_CABANA_OSCURECER                                                 \
+  { 0, 0, 0, 170 }
 
 // Textos visibles -> interfaz.cpp, main.cpp, pueblo.cpp
 #define TEXTO_JUEGO_MUSICA "Música"
@@ -617,7 +685,8 @@
 #define TEXTO_JUEGO_VENDER "Vender"
 #define TEXTO_JUEGO_HABLAR "Hablar"
 #define TEXTO_JUEGO_SALIR "Salir"
-#define TEXTOS_BOTONES_TIENDA {TEXTO_JUEGO_SALIR}
+#define TEXTOS_BOTONES_TIENDA                                                  \
+  { TEXTO_JUEGO_SALIR }
 #define TEXTO_JUEGO_USO "Uso: "
 #define TEXTO_JUEGO_ARGUMENTOS " <host> <puerto>"
 #define TEXTO_JUEGO_TITULO_VENTANA "Stardew Valley - Partida "
@@ -628,7 +697,12 @@
 #define TEXTO_JUEGO_SET_ANIMALES "Set de productos animales"
 #define TEXTO_JUEGO_SET_PELEA "Set de pelea"
 #define TEXTO_JUEGO_SET_DINERO "Set de dinero"
-#define TITULOS_SETS { TEXTO_JUEGO_SET_CULTIVOS, TEXTO_JUEGO_SET_METALES, TEXTO_JUEGO_SET_ANIMALES, TEXTO_JUEGO_SET_PELEA, TEXTO_JUEGO_SET_DINERO}
+#define TITULOS_SETS                                                           \
+  {                                                                            \
+    TEXTO_JUEGO_SET_CULTIVOS, TEXTO_JUEGO_SET_METALES,                         \
+        TEXTO_JUEGO_SET_ANIMALES, TEXTO_JUEGO_SET_PELEA,                       \
+        TEXTO_JUEGO_SET_DINERO                                                 \
+  }
 #define TEXTO_JUEGO_CANJEAR "Canjear"
 
 // Audio -> audio.cpp, interfaz.cpp
@@ -643,7 +717,8 @@
 #define AUDIO_MUSICA_PUEBLO 2
 #define AUDIO_CANTIDAD_MUSICAS 3
 
-// Decoraciones del editor (mismos archivos, recortes y tamaños que el editor de Qt)
+// Decoraciones del editor (mismos archivos, recortes y tamaños que el editor de
+// Qt)
 #define RUTA_NATURALEZA "assets/mapas/water asset.png"
 #define RUTA_PIEDRAS_CAMINO "assets/mapas/Road copiar.png"
 #define RUTA_OBJETOS_MAPA "assets/mapas/objects_01_16x16.png"
@@ -657,7 +732,11 @@
 #define DECO_ARCHIVO_OBJETOS 4
 #define DECO_ARCHIVO_CAVERNA 5
 #define DECO_ARCHIVO_POZO 6
-#define RUTAS_DECORACIONES { RUTA_ARBOL, RUTA_PINO, RUTA_NATURALEZA, RUTA_PIEDRAS_CAMINO, RUTA_OBJETOS_MAPA, RUTA_TILESET_CAVERNA, RUTA_POZO }
+#define RUTAS_DECORACIONES                                                     \
+  {                                                                            \
+    RUTA_ARBOL, RUTA_PINO, RUTA_NATURALEZA, RUTA_PIEDRAS_CAMINO,               \
+        RUTA_OBJETOS_MAPA, RUTA_TILESET_CAVERNA, RUTA_POZO                     \
+  }
 
 // Cuántos tiles ocupa cada una
 #define DECO_TILES_NORMAL 1
@@ -668,29 +747,63 @@
 #define DECO_TILES_POZO 2
 
 // Recortes (px)
-#define SPRITE_DECO_ENTERA { 0, 0, 0, 0 }
-#define SPRITE_DECO_ARBUSTO_REDONDO { 112, 160, 16, 16 }
-#define SPRITE_DECO_ARBUSTO_GRANDE { 128, 176, 16, 16 }
-#define SPRITE_DECO_TRONCO_CAIDO { 144, 96, 16, 16 }
-#define SPRITE_DECO_TOCON { 128, 112, 16, 16 }
-#define SPRITE_DECO_PIEDRA { 32, 0, 16, 16 }
-#define SPRITE_DECO_PIEDRA_GRIS { 160, 144, 16, 16 }
-#define SPRITE_DECO_PIEDRA_GRIS_GRANDE { 128, 144, 16, 16 }
-#define SPRITE_DECO_AGUA { 0, 80, 64, 64 }
-#define SPRITE_DECO_BUZON_ROJO { 19, 91, 11, 20 }
-#define SPRITE_DECO_BUZON_AZUL { 35, 91, 11, 20 }
-#define SPRITE_DECO_BUZON_GRIS { 3, 91, 11, 20 }
-#define SPRITE_DECO_CARTEL_VACIO { 0, 112, 16, 16 }
-#define SPRITE_DECO_BARRIL { 128, 48, 16, 16 }
-#define SPRITE_DECO_CALAVERA { 112, 112, 16, 16 }
-#define SPRITE_DECO_HUESO { 128, 96, 16, 16 }
-#define SPRITE_DECO_ESCOMBROS { 144, 64, 16, 16 }
-#define SPRITE_DECO_ANTORCHA { 0, 144, 16, 16 }
-#define SPRITE_DECO_CANDELABRO { 48, 144, 16, 16 }
-#define SPRITE_DECO_ESCUDO { 64, 112, 16, 16 }
-#define SPRITE_DECO_POZO { 0, 0, 32, 32 }
-#define SPRITE_DECO_FAROL_NARANJA { 51, 82, 11, 28 }
-#define SPRITE_DECO_FAROL_AZUL { 64, 82, 16, 28 }
-#define SPRITE_DECO_BANCO { 36, 59, 25, 19 }
+#define SPRITE_DECO_ENTERA                                                     \
+  { 0, 0, 0, 0 }
+#define SPRITE_DECO_ARBUSTO_REDONDO                                            \
+  { 112, 160, 16, 16 }
+#define SPRITE_DECO_ARBUSTO_GRANDE                                             \
+  { 128, 176, 16, 16 }
+#define SPRITE_DECO_TRONCO_CAIDO                                               \
+  { 144, 96, 16, 16 }
+#define SPRITE_DECO_TOCON                                                      \
+  { 128, 112, 16, 16 }
+#define SPRITE_DECO_PIEDRA                                                     \
+  { 32, 0, 16, 16 }
+#define SPRITE_DECO_PIEDRA_GRIS                                                \
+  { 160, 144, 16, 16 }
+#define SPRITE_DECO_PIEDRA_GRIS_GRANDE                                         \
+  { 128, 144, 16, 16 }
+#define SPRITE_DECO_AGUA                                                       \
+  { 0, 80, 64, 64 }
+#define SPRITE_DECO_BUZON_ROJO                                                 \
+  { 19, 91, 11, 20 }
+#define SPRITE_DECO_BUZON_AZUL                                                 \
+  { 35, 91, 11, 20 }
+#define SPRITE_DECO_BUZON_GRIS                                                 \
+  { 3, 91, 11, 20 }
+#define SPRITE_DECO_CARTEL_VACIO                                               \
+  { 0, 112, 16, 16 }
+#define SPRITE_DECO_BARRIL                                                     \
+  { 128, 48, 16, 16 }
+#define SPRITE_DECO_CALAVERA                                                   \
+  { 112, 112, 16, 16 }
+#define SPRITE_DECO_HUESO                                                      \
+  { 128, 96, 16, 16 }
+#define SPRITE_DECO_ESCOMBROS                                                  \
+  { 144, 64, 16, 16 }
+#define SPRITE_DECO_ANTORCHA                                                   \
+  { 0, 144, 16, 16 }
+#define SPRITE_DECO_CANDELABRO                                                 \
+  { 48, 144, 16, 16 }
+#define SPRITE_DECO_ESCUDO                                                     \
+  { 64, 112, 16, 16 }
+#define SPRITE_DECO_POZO                                                       \
+  { 0, 0, 32, 32 }
+#define SPRITE_DECO_FAROL_NARANJA                                              \
+  { 51, 82, 11, 28 }
+#define SPRITE_DECO_FAROL_AZUL                                                 \
+  { 64, 82, 16, 28 }
+#define SPRITE_DECO_BANCO                                                      \
+  { 36, 59, 25, 19 }
+
+// Cartel de fin del día (px)
+#define FIN_DIA_ANCHO 380
+#define FIN_DIA_ALTO 140
+#define FIN_DIA_MARGEN_TITULO 20
+#define FIN_DIA_BOTON_DESDE_ABAJO 50
+#define FIN_DIA_ANCHO_BOTON 140
+#define TEXTO_JUEGO_FIN_DIA "¡Terminó el día!"
+#define TEXTO_JUEGO_CONTINUAR "Continuar"
+#define TEXTO_JUEGO_ESPERANDO "Esperando a los demás jugadores..."
 
 #endif // CONSTANTES_SDL_H_

@@ -1,6 +1,8 @@
 #ifndef MAPA_MUNDO_H
 #define MAPA_MUNDO_H
 
+#include <map>
+#include <memory>
 #include <vector>
 
 #include <SDL2pp/SDL2pp.hh>
@@ -53,6 +55,12 @@ private:
   bool es_bosque(int x, int y) const;
   const Region *buscar_region(SectorTypeDto tipo) const;
 
+  std::map<int, std::unique_ptr<Personaje>> figuras;
+
+  const Region *region_de(SectorIdDto sector) const;
+  Personaje &figura_de(SDL2pp::Renderer &renderer,
+                       const PlayerLocationDto &ubicacion);
+
   void dibujar_bosque(SDL2pp::Renderer &renderer);
   void dibujar_arboles(SDL2pp::Renderer &renderer);
   void difuminar_bordes(SDL2pp::Renderer &renderer, int x, int y, int ancho_px,
@@ -64,7 +72,8 @@ public:
             Granja &granja, Pueblo &pueblo, Caverna &caverna);
 
   void dibujar(SDL2pp::Renderer &renderer, int ancho_ventana, int alto_ventana,
-               SectorTypeDto zona, Personaje &yo);
+               const std::vector<PlayerLocationDto> &ubicacion, int mi_id,
+               Personaje &yo);
 };
 
 #endif

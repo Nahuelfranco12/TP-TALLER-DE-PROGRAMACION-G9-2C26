@@ -4,6 +4,7 @@
 #define MAX_PLAYERS 5
 
 #define PLAYER_MAX_ENERGY 100
+#define PLAYER_ENERGY_UMBRAL 10
 #define ENERGY_COST_PLANT 2
 #define ENERGY_COST_WATER 2
 #define ENERGY_COST_HARVEST_CROP 4
@@ -55,6 +56,11 @@
 #define PICKAXE_COUNT_IRON 6
 #define PICKAXE_COUNT_GOLD 8
 
+#define IRON_HORDE_CHANCE 10
+#define LAPIZLAZULI_BREAK_CHANCE 15
+#define ORC_HORDE_RADIUS 5
+#define ORC_SILVER_DROP_PERCENT 20
+
 #define PRICE_SEED 10
 #define PRICE_GOLD 80
 #define PRICE_IRON 50
@@ -66,9 +72,21 @@
 #define PRICE_GREEN_ONION 20
 #define PRICE_POTATO 30
 #define PRICE_PUMPKIN 40
-#define PRICE_COW 150
-#define PRICE_CHICKEN 50
+#define PRICE_COW 80
+#define PRICE_CHICKEN 20
 #define PRICE_CHEST 100
+
+#define PRICE_CHAIR 40
+#define PRICE_TABLE 60
+#define PRICE_NIGHTSTAND 50
+#define PRICE_FIREPLACE 200
+#define PRICE_VASE 30
+#define PRICE_SOFA 150
+#define PRICE_CRATE 20
+#define PRICE_BARREL 25
+#define PRICE_FLOWER_POT 35
+#define PRICE_SUNFLOWER 35
+#define PRICE_WELL 250
 
 #define TICKS_FOR_MILK 1000
 #define TICKS_FOR_EGG 1000
@@ -84,6 +102,9 @@
 #define PLAYER_MAX_LIFE 100
 #define PLAYER_LOW_LIFE_PERCENT 20
 #define SWORD_DAMAGE 10
+#define PLAYER_TICKS_PER_STEP (TICKS_PER_SECOND / 4)
+#define PLAYER_TICKS_PER_STEP_RUNNING (TICKS_PER_SECOND / 8)
+#define PLAYER_SLOW_FACTOR 2
 
 #define SKELETON_LIFE 30
 #define SKELETON_DAMAGE 10
@@ -144,6 +165,39 @@
 
 #define INTERACT_DISTANCE 2
 
+#define ROBIN_DAILY_PRODUCTS 7
+#define SET_CROP_COUNT_STRAWBERRY 3
+#define SET_CROP_COUNT_GREEN_ONION 3
+#define SET_CROP_COUNT_POTATO 3
+#define SET_CROP_COUNT_PUMPKIN 3
+#define SET_CROP_RECOMPENSE_SEEDS 5
+
+#define SET_METALS_COUNT_COAL 10
+#define SET_METALS_COUNT_LAPIZLAZULI 7
+#define SET_METALS_COUNT_IRON 5
+#define SET_METALS_COUNT_GOLD 3
+#define SET_METALS_RECOMPENSE_GOLD 500
+
+#define SET_ANIMALS_COUNT_MILK 5
+#define SET_ANIMALS_COUNT_EGG 10
+#define SET_ANIMALS_RECOMPENSE_COW 1
+#define SET_ANIMALS_RECOMPENSE_CHICKEN 2
+
+#define SET_FIGHT_COUNT_SKELETON 3
+#define SET_FIGHT_COUNT_VAMPIRE 2
+#define SET_FIGHT_COUNT_ORC 4
+#define SET_FIGHT_COUNT_SKULL                                                  \
+  1 // sin haber recibido daño de ningun enemigo de la sala
+#define SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT 25
+
+#define SET_MONEY_COUNT_GOLD 10000
+#define SET_MONEY_RECOMPENSE_DISCOUNT 50
+#define SET_MONEY_RECOMPENSE_PRICE_INCREASE 2
+
+enum class SetType { CROP, METAL, ANIMAL, FIGHT, MONEY };
+
+enum class MoneyType { GOLD };
+
 enum IdSector {
   FARM,
   VILLAGE,
@@ -167,9 +221,37 @@ enum IdSector {
 };
 
 enum TerrainType { DIRT, GRASS, GROUND, WOOD, HOUSE };
-enum TerrainDecoration { NONE, Tree1, Tree2, Tree3, TreeRounded, TreeBig, Log, Stump, Stone, StoneGray, StoneGrayBig, WaterDeco, MailboxRed, MailboxBlue, MailBoxGray, BlankSign, Barrel, SkullDeco, Bone, Ruins, Torch, Candle, Shield, Pit, LanternOrange, LanternBlue,Bench };
+enum TerrainDecoration {
+  NONE,
+  Tree1,
+  Tree2,
+  Tree3,
+  TreeRounded,
+  TreeBig,
+  Log,
+  Stump,
+  Stone,
+  StoneGray,
+  StoneGrayBig,
+  WaterDeco,
+  MailboxRed,
+  MailboxBlue,
+  MailBoxGray,
+  BlankSign,
+  Barrel,
+  SkullDeco,
+  Bone,
+  Ruins,
+  Torch,
+  Candle,
+  Shield,
+  Pit,
+  LanternOrange,
+  LanternBlue,
+  Bench
+};
 
-enum DoorType { VillageEntry, CavernEntry, CavernExit, FarmExit, Stairs  };
+enum DoorType { VillageEntry, CavernEntry, CavernExit, FarmExit, Stairs };
 
 enum class BuildingType {
   CABIN_PLAYER_1,
@@ -188,15 +270,46 @@ enum class AnimalType { COW, CHICKEN };
 
 enum class DaySpeed { SLOW, MEDIUM, FAST };
 
-enum class ItemType { MINERAL, SEED, DECORATION_PRODUCT, CROP, ANIMAL_PRODUCT, ANIMAL, FURNITURE };
+enum class ItemType {
+  MINERAL,
+  SEED,
+  DECORATION_PRODUCT,
+  CROP,
+  ANIMAL_PRODUCT,
+  ANIMAL,
+  FURNITURE
+};
 
-enum class FurnitureType { BED, CHEST };
+enum class FurnitureType {
+  BED,
+  CHEST,
+  CHAIR,
+  TABLE,
+  NIGHTSTAND,
+  FIREPLACE,
+  VASE,
+  SOFA,
+  CRATE,
+  BARREL,
+  FLOWER_POT,
+  SUNFLOWER,
+  WELL
+};
 
 enum class AvailableTools { SWORD, PICKAXE, SHOVEL, WATERING_CAN };
 
-enum class MineralTypes { GOLD, IRON, LAPIZLAZULI, COAL };
+enum class MineralTypes { COAL, LAPIZLAZULI, IRON, GOLD };
 
-enum class EntityTypes { PLAYER, ANIMAL, MINERAL, ENEMY, NPC, CROP, BED, FURNITURE };
+enum class EntityTypes {
+  PLAYER,
+  ANIMAL,
+  MINERAL,
+  ENEMY,
+  NPC,
+  CROP,
+  BED,
+  FURNITURE
+};
 
 enum class MerchantType { PIERRE, CLINT, ROBIN, MARNIE };
 

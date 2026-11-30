@@ -23,7 +23,6 @@ private:
   void send_building(const BuildingDto &building);
 
   PlayerOutfitDto receive_outfit();
-  InventorySlotDto receive_slot(); // se usa para recibir regalos
   void send_outfit(const PlayerOutfitDto &outfit);
 
 public:
@@ -49,6 +48,7 @@ public:
   WaterDto receive_cheat_water();
   PlaceDto receive_place();
   ChestMoveDto receive_chest_move();
+  RedeemSetDto receive_redeem_set();
 
   // Protocolo de menú
   LobbyRequestDto receive_lobby_request();
@@ -56,6 +56,8 @@ public:
   void send_match_list(const std::vector<MatchInfoDto> &matches);
   void send_map_list(const std::vector<MapInfoDto> &maps);
   void send_join_result(bool result);
+  void send_saved_match_list(const std::vector<SavedMatchInfoDto> &matches);
+  void send_resume_result(bool result);
 
   void send_sector_state(const SectorStateDto &state);
 

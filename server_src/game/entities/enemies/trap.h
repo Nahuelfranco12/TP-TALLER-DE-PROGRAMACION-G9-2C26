@@ -20,10 +20,9 @@ private:
   bool triggered;
 
 public:
-  Trap(size_t pos_x, size_t pos_y, EnemyType trapType,
-       DirectionDto direction, int damage, size_t activeTicks,
-       size_t inactiveTicks)
-      : Entity(pos_x, pos_y, EntityTypes::ENEMY), trapType(trapType),
+  Trap(Position position, EnemyType trapType, DirectionDto direction,
+       int damage, size_t activeTicks, size_t inactiveTicks)
+      : Entity(position, EntityTypes::ENEMY), trapType(trapType),
         direction(direction), damage(damage), activeTicks(activeTicks),
         inactiveTicks(inactiveTicks), remainingTicks(inactiveTicks),
         active(false), triggered(false) {}
@@ -43,7 +42,7 @@ public:
 
   bool isActive() const { return active; }
   bool wasTriggered() const { return triggered; }
-  void activate(Sector &sector) const;
+  void activate(const Sector &sector) const;
   EnemyType getTrapType() const { return trapType; }
   DirectionDto getDirection() const { return direction; }
   int getDamage() const { return damage; }

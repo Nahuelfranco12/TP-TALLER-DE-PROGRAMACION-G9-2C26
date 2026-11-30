@@ -34,7 +34,10 @@ private:
   bool fullyGrown() const { return growthTicks >= totalGrowthTicks(); }
 
 public:
-  Crop(Position position, CropTypes type);
+  Crop(Position position, CropTypes type, size_t growthTicks = 0,
+       size_t sinceWatered = 0, size_t thirstyTicks = 0, size_t readyTicks = 0,
+       size_t extraHarvestLeft = 0, double luck = 0);
+  CropTypes getCropType() const { return type; }
 
   CropGrowth growth() const;
   CropQuality quality() const;

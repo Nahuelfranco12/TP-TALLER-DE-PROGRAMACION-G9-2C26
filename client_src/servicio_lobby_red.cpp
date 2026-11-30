@@ -1,6 +1,6 @@
 #include "servicio_lobby_red.h"
 #include "constantes_pantallas.h"
-#include "partidas_estaticas.h"
+//#include "partidas_estaticas.h"
 
 #include <QString>
 #include <exception>
@@ -9,20 +9,52 @@ ServicioLobbyRed::ServicioLobbyRed(Client &client) : client(client) {}
 
 QList<MundoMock> ServicioLobbyRed::pedirMundosDisponibles() {
   QList<MundoMock> mundos;
-  for (const MapInfoDto &mapa : client.list_maps()) {
-    mundos.append({QString::fromStdString(mapa.name), QString(),
-                   QString::fromStdString(mapa.path)});
+  try {
+    for (const MapInfoDto &mapa : client.list_maps()) {
+      mundos.append({QString::fromStdString(mapa.name),
+                     QString::fromStdString(mapa.path)});
+    }
+  } catch (const std::exception &) {
+    mundos.clear();
   }
   return mundos;
 }
 
-QList<PartidaGuardada> ServicioLobbyRed::pedirPartidasGuardadas() {
-  return obtenerPartidasDePrueba();
+QList<PartidaGuardada>
+ServicioLobbyRed::pedirPartidasGuardadas(const QString &nombreJugador) {
+  partidasGuardadas.clear();
+  codigosGuardados.clear();
+  try {
+    std::vector<SavedMatchInfoDto> partidas =
+        client.list_saved_matches(nombreJugador.toStdString());
+    for (const SavedMatchInfoDto &partida : partidas) {
+      for (const SavedCharacterDto &guardado : partida.characters) {
+        PartidaGuardada tarjeta;
+        tarjeta.id = QString::number(partidasGuardadas.size());
+        tarjeta.nombrePartida = QString::fromStdString(partida.name);
+        tarjeta.personaje.nombre = QString::fromStdString(guardado.name);
+        tarjeta.personaje.ropa.gorro = static_cast<int>(guardado.outfit.hat);
+        tarjeta.personaje.ropa.pelo = static_cast<int>(guardado.outfit.hair);
+        tarjeta.personaje.ropa.remera =
+            static_cast<int>(guardado.outfit.tshirt);
+        tarjeta.personaje.ropa.pantalon =
+            static_cast<int>(guardado.outfit.pants);
+        tarjeta.esMultiplayer = partida.multiplayer;
+        partidasGuardadas.append(tarjeta);
+        codigosGuardados.push_back(partida.code);
+      }
+    }
+  } catch (const std::exception &) {
+    partidasGuardadas.clear();
+    codigosGuardados.clear();
+  }
+  return partidasGuardadas;
 }
 
 ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
   try {
     std::string codigoAUnirse;
+    DatosPersonaje personajeElegido = datos.personaje;
     switch (datos.modo) {
     case ModoPartida::Nueva:
       codigoAUnirse = client.create_match(datos.nombrePartida.toStdString(),
@@ -33,27 +65,51 @@ ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
     case ModoPartida::Unirse:
       codigoAUnirse = datos.codigoUnirsePartida.toStdString();
       break;
-    case ModoPartida::Retomar:
-      return ResultadoLobby{false, ERROR_LOBBY_NO_DISPONIBLE};
+    case ModoPartida::Retomar: {
+      bool esNumero = false;
+      int indice = datos.idRetomarPartida.toInt(&esNumero);
+      if (!esNumero || indice < 0 ||
+          indice >= static_cast<int>(codigosGuardados.size()))
+        return ResultadoLobby{false, ERROR_LOBBY_RETOMAR};
+      if (!client.resume_match(codigosGuardados[indice]))
+        return ResultadoLobby{false, ERROR_LOBBY_RETOMAR};
+      codigoAUnirse = codigosGuardados[indice];
+      personajeElegido = partidasGuardadas[indice].personaje;
+      break;
+    }
     case ModoPartida::Ninguno:
       return ResultadoLobby{false, ERROR_LOBBY_SIN_MODO};
     }
     PlayerOutfitDto outfit{
-        static_cast<PlayerHatsDto>(datos.personaje.ropa.gorro),
-        static_cast<PlayerHairsDto>(datos.personaje.ropa.pelo),
-        static_cast<PlayerTShirtsDto>(datos.personaje.ropa.remera),
-        static_cast<PlayerPantsDto>(datos.personaje.ropa.pantalon)};
-    if (!client.join_match(codigoAUnirse, datos.personaje.nombre.toStdString(),
+        static_cast<PlayerHatsDto>(personajeElegido.ropa.gorro),
+        static_cast<PlayerHairsDto>(personajeElegido.ropa.pelo),
+        static_cast<PlayerTShirtsDto>(personajeElegido.ropa.remera),
+        static_cast<PlayerPantsDto>(personajeElegido.ropa.pantalon)};
+    if (!client.join_match(codigoAUnirse, personajeElegido.nombre.toStdString(),
                            outfit)) {
       if (datos.modo == ModoPartida::Nueva)
         return ResultadoLobby{false, ERROR_LOBBY_ENTRAR_CREADA};
+      if (datos.modo == ModoPartida::Retomar)
+        return ResultadoLobby{false, ERROR_LOBBY_RETOMAR};
       return ResultadoLobby{false, ERROR_LOBBY_CODIGO};
     }
 
     enPartida = true;
     codigoPartida = codigoAUnirse;
-    personaje = datos.personaje;
+    personaje = personajeElegido;
     return ResultadoLobby{true, QString()};
+  } catch (const std::exception &error) {
+    return ResultadoLobby{false, QString(ERROR_LOBBY_CONEXION) + error.what()};
+  }
+}
+
+ResultadoLobby ServicioLobbyRed::verificarCodigoPartida(const QString &codigo) {
+  try {
+    std::string buscado = codigo.toStdString();
+    for (const MatchInfoDto &partida : client.list_matches())
+      if (partida.code == buscado)
+        return ResultadoLobby{true, QString()};
+    return ResultadoLobby{false, ERROR_LOBBY_CODIGO};
   } catch (const std::exception &error) {
     return ResultadoLobby{false, QString(ERROR_LOBBY_CONEXION) + error.what()};
   }

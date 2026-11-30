@@ -5,8 +5,8 @@
 #include <cstdlib>
 #include <iostream>
 
-Enemy::Enemy(EnemyType type, size_t pos_x, size_t pos_y, const EnemyStats &stats)
-    : type(type), Entity(pos_x, pos_y, EntityTypes::ENEMY), Hittable(stats.maxLife),
+Enemy::Enemy(EnemyType type, Position position, const EnemyStats &stats)
+    : type(type), Entity(position, EntityTypes::ENEMY), Hittable(stats.maxLife),
       stats(stats), moveCooldown(0), attackCooldown(0) {}
 
 int Enemy::getGoldDrop() const { return stats.gold; }
@@ -16,7 +16,6 @@ int Enemy::getDamage() const { return stats.damage; }
 int Enemy::getTicksPerMove() const { return stats.ticksPerMove; }
 
 size_t Enemy::getAttackRange() const { return 1; }
-
 
 bool Enemy::isDead() const { return getHitsLeft() == 0; }
 
@@ -74,8 +73,7 @@ Decision Enemy::decide(const Sector &sector) {
   return Decision{DecisionType::MOVE, direction};
 }
 
-void Enemy::apply(Sector &sector, Position origin,
-                  const Decision &decision) {
+void Enemy::apply(Sector &sector, Position origin, const Decision &decision) {
   if (isDead())
     return;
 

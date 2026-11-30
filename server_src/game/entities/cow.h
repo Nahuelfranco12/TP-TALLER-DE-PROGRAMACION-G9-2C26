@@ -11,12 +11,13 @@
 
 class Cow : public Animal, public ICollectable {
 private:
-  int progress = 0;
-  int ticksToBeReady;
+  size_t progress;
+  size_t ticksToBeReady;
 
 public:
-  Cow(size_t pos_x, size_t pos_y)
-      : Animal(pos_x, pos_y, AnimalType::COW), ticksToBeReady(TICKS_FOR_MILK) {}
+  explicit Cow(Position position, size_t progress = 0)
+      : Animal(position, AnimalType::COW), progress(progress),
+        ticksToBeReady(TICKS_FOR_MILK) {}
 
   void tick() override {
     if (progress < ticksToBeReady)
@@ -47,6 +48,7 @@ public:
   EntityState entityState() const override {
     EntityState state = Animal::entityState();
     state.animal.is_ready = canCollect();
+    state.animal.progress = this->progress;
     return state;
   }
 

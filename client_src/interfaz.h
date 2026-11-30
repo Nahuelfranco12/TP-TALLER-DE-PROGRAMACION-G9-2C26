@@ -15,10 +15,14 @@ private:
   SDL2pp::Texture texto_musica;
   SDL2pp::Texture texto_menos;
   SDL2pp::Texture texto_mas;
+  SDL2pp::Texture texto_pasos;
 
   SDL2pp::Rect boton_musica;
   SDL2pp::Rect boton_menos;
   SDL2pp::Rect boton_mas;
+  SDL2pp::Rect boton_pasos;
+  SDL2pp::Rect boton_menos_pasos;
+  SDL2pp::Rect boton_mas_pasos;
   std::string codigo;
   SDL2pp::Texture texto_boton_codigo;
   SDL2pp::Texture texto_codigo;
@@ -42,6 +46,14 @@ private:
   SDL2pp::Rect icono_regalo;
   SDL2pp::Rect boton_aceptar;
   SDL2pp::Rect boton_rechazar;
+
+  // Fin del día
+  bool fin_de_dia = false;
+  bool confirme_dia = false;
+  SDL2pp::Texture texto_fin_dia;
+  SDL2pp::Texture texto_esperando;
+  SDL2pp::Texture texto_continuar;
+  SDL2pp::Rect boton_continuar;
 
   static void dibujar_boton(SDL2pp::Renderer &renderer,
                             const SDL2pp::Rect &boton, SDL2pp::Texture &texto);
@@ -71,5 +83,13 @@ public:
   size_t obtener_monedas() const;
 
   void actualizar_monedas(SDL2pp::Renderer &renderer, size_t nuevas_monedas);
+
+  void actualizar_fin_dia(bool esperando);
+
+  bool hay_fin_de_dia() const;
+
+  bool click_fin_dia(int x, int y);
+
+  void dibujar_fin_dia(SDL2pp::Renderer &renderer);
 };
 #endif

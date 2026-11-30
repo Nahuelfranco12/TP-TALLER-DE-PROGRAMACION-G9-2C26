@@ -40,10 +40,13 @@ public:
   void send_interact(GamePositionDto position);
   void send_place(int slotIndex, DirectionDto direction);
   void send_chest_move(int slotIndex, bool toChest);
+  void send_redeem_set(int setIndex, int slotIndex, int amount);
   void send_cheat_water(DirectionDto direction);
   void send_cheat_growth();
   void send_end_day_cheat();
   void send_enemies_damage_cheat();
+  void send_cheat_complete_sets();
+  void send_confirm_day();
 
   bool try_get_latest_state(SectorStateDto &state);
   bool is_connected() const;
@@ -57,6 +60,9 @@ public:
   std::vector<MatchInfoDto> list_matches();
   bool join_match(const std::string &code, const std::string &player_name,
                   const PlayerOutfitDto &outfit);
+  std::vector<SavedMatchInfoDto>
+  list_saved_matches(const std::string &player_name);
+  bool resume_match(const std::string &code);
 
   ~Client();
 };

@@ -1,18 +1,20 @@
 #include "alrededores.h"
 #include "audio.h"
 #include "caverna.h"
+#include "centro_comunitario.h"
 #include "chat.h"
 #include "client.h"
 #include "common_src/game_dtos.h"
 #include "constantes_sdl.h"
+#include "decoraciones.h"
 #include "granja.h"
 #include "inventario.h"
 #include "mapa_mundo.h"
 #include "pueblo.h"
-#include "centro_comunitario.h"
 #include "ventana_cofre.h"
-#include "decoraciones.h"
 
+#include "Pantallas/PantallaFinDeJuego/pantallafinjuego.h"
+#include "constantes_pantallas.h"
 #include "interfaz.h"
 #include "mapa.h"
 #include "pantalla.h"
@@ -22,6 +24,7 @@
 #include <algorithm>
 
 #include <QApplication>
+#include <QFontDatabase>
 
 #include <cmath>
 #include <cstdlib>
@@ -48,11 +51,30 @@ const int PELOS_SDL[] = ROPA_PELOS_SDL;
 const int PANTALONES_SDL[] = ROPA_PANTALONES_SDL;
 const int REMERAS_SDL[] = ROPA_REMERAS_SDL;
 
-void mostrarLobby(int &argc, char *argv[], ServicioLobby &servicio) {
-  QApplication app(argc, argv);
+void mostrarLobby(ServicioLobby &servicio) {
   Pantalla pantalla(servicio);
   pantalla.show();
   QApplication::exec();
+}
+
+void mostrarFinDeJuego() {
+  QFontDatabase::addApplicationFont(RUTA_FUENTE);
+  PantallaFinJuego pantalla;
+  pantalla.show();
+  QApplication::exec();
+}
+
+Direccion direccion_de(DirectionDto direccion) {
+  switch (direccion) {
+  case DirectionDto::Up:
+    return ARRIBA;
+  case DirectionDto::Down:
+    return ABAJO;
+  case DirectionDto::Left:
+    return IZQUIERDA;
+  default:
+    return DERECHA;
+  }
 }
 
 // TODO : Revisar funcion, la pongo temporalmente para parsear de semilla a crop
@@ -83,10 +105,11 @@ int main(int argc, char *argv[]) try {
     return EXIT_FAILURE;
   }
 
+  QApplication app(argc, argv);
   Client client(argv[ARGUMENTO_HOST], argv[ARGUMENTO_PUERTO]);
   ServicioLobbyRed servicio(client);
 
-  mostrarLobby(argc, argv, servicio);
+  mostrarLobby(servicio);
   if (!servicio.estaEnPartida())
     return EXIT_SUCCESS; // cerró el lobby sin entrar a ninguna partida
 
@@ -129,9 +152,11 @@ int main(int argc, char *argv[]) try {
                     SEMILLA_CAVERNA);
   Mapa mapa_pueblo(renderer, village.type, village.width, village.height,
                    SEMILLA_PUEBLO);
-  Mapa mapa_centro(renderer, centro_comunitario.type, centro_comunitario.width, centro_comunitario.height, SEMILLA_PUEBLO);
+  Mapa mapa_centro(renderer, centro_comunitario.type, centro_comunitario.width,
+                   centro_comunitario.height, SEMILLA_PUEBLO);
 
-  Mapa mapa_cabana(renderer, SectorTypeDto::CABIN, CABANA_ANCHO, CABANA_ALTO, 0);
+  Mapa mapa_cabana(renderer, SectorTypeDto::CABIN, CABANA_ANCHO, CABANA_ALTO,
+                   0);
 
   mapa_granja.actualizar(farm.sector);
   mapa_caverna.actualizar(cavern.sector);
@@ -154,7 +179,6 @@ int main(int argc, char *argv[]) try {
                        mapa_pueblo, mapa_caverna, granja, pueblo, caverna);
 
   SectorTypeDto zona = SectorTypeDto::FARM;
-  long vueltas_hasta_paso = 0;
   int camara_granja_x = 0;
   int camara_granja_y = 0;
   bool viendo_mapa = false;
@@ -177,6 +201,7 @@ int main(int argc, char *argv[]) try {
   SectorStateDto ultimo_estado;
   // Se repite hasta  que el usuario cierre la ventana
   bool corriendo = true;
+  bool fin_de_juego = false; // prueba para la pantalla de fin de juego!!
   while (corriendo) {
     // Proceso eventos
     SDL_Event evento;
@@ -193,7 +218,8 @@ int main(int argc, char *argv[]) try {
         int mouse_y = evento.button.y;
         int camara_x = personaje.obtener_tile_x() * TAMANIO_TILE +
                        TAMANIO_TILE / 2 - window.GetWidth() / 2;
-        int camara_y = personaje.obtener_tile_y() * TAMANIO_TILE - window.GetHeight() / 2;
+        int camara_y =
+            personaje.obtener_tile_y() * TAMANIO_TILE - window.GetHeight() / 2;
         if (zona == SectorTypeDto::FARM) {
           camara_granja_x = camara_x;
           camara_granja_y = camara_y;
@@ -202,14 +228,18 @@ int main(int argc, char *argv[]) try {
         GamePositionDto posicion_npc;
 
         int casillero_cofre = 0;
-        if (ventana_cofre.click(mouse_x, mouse_y, window.GetWidth(),
-                                window.GetHeight(), casillero_cofre)) {
-          client.send_chest_move(casillero_cofre, false); 
+        if (interfaz.click_fin_dia(mouse_x, mouse_y)) {
+          client.send_confirm_day();
+        } else if (interfaz.hay_fin_de_dia()) {
+          // nada
+        } else if (ventana_cofre.click(mouse_x, mouse_y, window.GetWidth(),
+                                       window.GetHeight(), casillero_cofre)) {
+          client.send_chest_move(casillero_cofre, false);
         } else if (ventana_cofre.esta_abierta() &&
                    inventario.click(mouse_x, mouse_y, window.GetWidth(),
                                     window.GetHeight()) &&
                    inventario.indice_item_seleccionado(casillero_cofre)) {
-          client.send_chest_move(casillero_cofre, true); 
+          client.send_chest_move(casillero_cofre, true);
         } else if (interfaz.click_regalo(mouse_x, mouse_y, acepto)) {
           client.send_gift_response(acepto);
         } else if (pueblo.hay_tienda_abierta()) {
@@ -233,9 +263,22 @@ int main(int argc, char *argv[]) try {
                    pueblo.click_npc(mouse_x, mouse_y, camara_x, camara_y,
                                     posicion_npc)) {
           client.send_interact(posicion_npc);
-        } else if (zona == SectorTypeDto::COMMUNITY_CENTER &&
-                   centro.click_set(mouse_x, mouse_y, camara_x, camara_y) !=
-                       CentroComunitario::NINGUNA) {
+        } else if (zona == SectorTypeDto::COMMUNITY_CENTER) {
+          CentroComunitario::AccionCentro accion =
+              centro.click_set(mouse_x, mouse_y, camara_x, camara_y);
+          if (accion == CentroComunitario::CANJEAR) {
+            if (centro.get_set_abierto() == SET_DINERO) {
+              client.send_redeem_set(SET_DINERO, 0, 0);
+            } else {
+              int slot = 0;
+              InventorySlotDto casillero;
+              if (inventario.indice_item_seleccionado(slot) &&
+                  inventario.item_seleccionado(casillero)) {
+                client.send_redeem_set(centro.get_set_abierto(), slot,
+                                       casillero.count);
+              }
+            }
+          }
         } else if (!interfaz.click(mouse_x, mouse_y, audio)) {
           if (inventario.click(mouse_x, mouse_y, window.GetWidth(),
                                window.GetHeight())) {
@@ -341,10 +384,6 @@ int main(int argc, char *argv[]) try {
           evento.key.keysym.sym == TECLA_CHEAT_RIEGO && evento.key.repeat == 0)
         client.send_cheat_water(dir);
 
-      if (evento.type == SDL_KEYDOWN && evento.key.keysym.sym == SDLK_t &&
-          evento.key.repeat == 0)
-        client.send_chat("Hola, gente!");
-
       if (evento.type == SDL_KEYDOWN &&
           evento.key.keysym.sym == TECLA_CHEAT_CRECIMIENTO &&
           evento.key.repeat == 0)
@@ -354,9 +393,15 @@ int main(int argc, char *argv[]) try {
           evento.key.keysym.sym == TECLA_CHEAT_DIA && evento.key.repeat == 0)
         client.send_end_day_cheat();
 
-      if (evento.type == SDL_KEYDOWN && evento.key.keysym.sym == SDLK_k &&
+      if (evento.type == SDL_KEYDOWN &&
+          evento.key.keysym.sym == TECLA_CHEAT_ENEMIGOS &&
           evento.key.repeat == 0)
         client.send_enemies_damage_cheat();
+
+      if (evento.type == SDL_KEYDOWN &&
+          evento.key.keysym.sym == TECLA_CHEAT_FIN_JUEGO &&
+          evento.key.repeat == 0)
+        client.send_cheat_complete_sets();
 
       if (evento.type == SDL_KEYDOWN && evento.key.keysym.sym == TECLA_ACCION &&
           evento.key.repeat == 0) {
@@ -377,17 +422,17 @@ int main(int argc, char *argv[]) try {
           client.send_till(dir);
         } else if (inventario.tengo_en_la_mano(REGADERA)) {
           client.send_water(dir);
-        } else if (inventario.item_seleccionado(en_la_mano) && (en_la_mano.item == ItemTypeDto::ANIMAL_COW || en_la_mano.item == ItemTypeDto::ANIMAL_CHICKEN || en_la_mano.item == ItemTypeDto::BED || en_la_mano.item == ItemTypeDto::CHEST)) {
-          int casillero = 0;
-          if (inventario.indice_item_seleccionado(casillero))
-            client.send_place(casillero, dir);
         } else if (inventario.item_seleccionado(en_la_mano) &&
                    es_semilla(en_la_mano.item, cultivo)) {
           client.send_plant(frente_x, frente_y, cultivo);
         } else {
           client.send_collect(dir);
-          client.send_interact({static_cast<size_t>(frente_x),
-                                static_cast<size_t>(frente_y)});
+          client.send_interact(
+              {static_cast<size_t>(frente_x), static_cast<size_t>(frente_y)});
+
+          int casillero = 0;
+          if (inventario.indice_item_seleccionado(casillero))
+            client.send_place(casillero, dir);
         }
       }
     }
@@ -396,9 +441,15 @@ int main(int argc, char *argv[]) try {
     SectorStateDto state;
     if (client.try_get_latest_state(state)) {
       ultimo_estado = state;
+      centro.actualizar_sets(state.sets);
+      if (state.gameFinished) {
+        fin_de_juego = true;
+        corriendo = false;
+      }
       chat.agregar(state.chat);
       ventana_cofre.actualizar(state.entities);
       interfaz.actualizar_tiempo(renderer, state.time, state.dayNumber);
+      interfaz.actualizar_fin_dia(state.waitingNewDayConfirmation);
 
       // Cambio de zona y música
       if (state.type != zona) {
@@ -455,10 +506,7 @@ int main(int argc, char *argv[]) try {
             caverna.golpearon_a(x, y);
           }
           personaje.agarrar(jugador.actualTool);
-          if (!jugador.inventory.empty()) { // TODO : revisar esto, vamos a
-                                            // cambiar el inventory.front seguro
-            inventario.actualizar(jugador.inventory.front());
-          }
+          inventario.actualizar(jugador.inventory);
           personaje.poner_vida(jugador.life);
           personaje.poner_energia(jugador.energy);
           interfaz.actualizar_monedas(renderer, jugador.coins);
@@ -476,6 +524,7 @@ int main(int argc, char *argv[]) try {
                        REMERAS_SDL[static_cast<int>(jugador.outfit.tshirt)]);
         }
         otro->aplicar(x, y);
+        otro->mirar(direccion_de(jugador.facing));
         if (zona == SectorTypeDto::CAVERN && !recien_llegado &&
             jugador.life < otro->obtener_vida()) {
           caverna.golpearon_a(x, y);
@@ -496,11 +545,11 @@ int main(int argc, char *argv[]) try {
       corriendo = false;
     }
 
-    vueltas_hasta_paso -= vueltas;
-    bool puede_caminar = !pueblo.hay_tienda_abierta() && !centro.hay_set_abierto();
-    if (vueltas_hasta_paso <= 0 && puede_caminar) {
+    bool puede_caminar = !pueblo.hay_tienda_abierta() &&
+                         !centro.hay_set_abierto() &&
+                         !personaje.esta_muerto() && !interfaz.hay_fin_de_dia();
+    if (puede_caminar) {
       const Uint8 *teclado = SDL_GetKeyboardState(nullptr);
-      bool camino = true;
       if (teclado[SDL_GetScancodeFromKey(TECLA_ARRIBA)]) {
         personaje.mirar(ARRIBA);
         client.send_move(DirectionDto::Up);
@@ -513,11 +562,6 @@ int main(int argc, char *argv[]) try {
       } else if (teclado[SDL_GetScancodeFromKey(TECLA_DERECHA)]) {
         personaje.mirar(DERECHA);
         client.send_move(DirectionDto::Right);
-      } else {
-        camino = false;
-      }
-      if (camino) {
-        vueltas_hasta_paso = PERSONAJE_VUELTAS_POR_PASO;
       }
     }
 
@@ -552,19 +596,23 @@ int main(int argc, char *argv[]) try {
     renderer.Clear();
 
     if (zona == SectorTypeDto::CABIN) {
-      mapa_granja.dibujar(renderer, camara_granja_x, camara_granja_y, window.GetWidth(), window.GetHeight());
+      mapa_granja.dibujar(renderer, camara_granja_x, camara_granja_y,
+                          window.GetWidth(), window.GetHeight());
       granja.dibujar(renderer, camara_granja_x, camara_granja_y);
-      alrededores.dibujar(renderer, camara_granja_x, camara_granja_y, window.GetWidth(), window.GetHeight());
+      alrededores.dibujar(renderer, camara_granja_x, camara_granja_y,
+                          window.GetWidth(), window.GetHeight());
 
       const SDL2pp::Color oscurecer = COLOR_CABANA_OSCURECER;
       renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
       renderer.SetDrawColor(oscurecer);
-      renderer.FillRect(SDL2pp::Rect(0, 0, window.GetWidth(), window.GetHeight()));
+      renderer.FillRect(
+          SDL2pp::Rect(0, 0, window.GetWidth(), window.GetHeight()));
     }
 
     mapa_actual->dibujar(renderer, camara_x, camara_y, window.GetWidth(),
                          window.GetHeight());
-                         decoraciones.dibujar(renderer, mapa_actual->obtener_decoraciones(), camara_x, camara_y);
+    decoraciones.dibujar(renderer, mapa_actual->obtener_decoraciones(),
+                         camara_x, camara_y);
 
     // Dibujo lo que va encima del mapa
     if (zona == SectorTypeDto::CAVERN) {
@@ -591,17 +639,19 @@ int main(int argc, char *argv[]) try {
 
     pueblo.dibujar_tienda(renderer, personaje);
 
-    centro.dibujar_set(renderer, inventario, interfaz.obtener_monedas());
+    centro.dibujar_set(renderer);
 
     // Mapa del mundo (M)
     if (viendo_mapa) {
-      mapa_mundo.dibujar(renderer, window.GetWidth(), window.GetHeight(), zona,
+      mapa_mundo.dibujar(renderer, window.GetWidth(), window.GetHeight(),
+                         ultimo_estado.playerLocations, client.get_my_id(),
                          personaje);
     }
 
     interfaz.dibujar(renderer, audio);
     chat.dibujar(window.GetHeight());
-    ventana_cofre.dibujar(renderer, inventario, window.GetWidth(), window.GetHeight());
+    ventana_cofre.dibujar(renderer, inventario, window.GetWidth(),
+                          window.GetHeight());
 
     if (interfaz.hay_regalo_pendiente()) {
       interfaz.dibujar_regalo(renderer);
@@ -613,10 +663,18 @@ int main(int argc, char *argv[]) try {
       inventario.dibujar(renderer, window.GetWidth(), window.GetHeight());
     }
 
+    interfaz.dibujar_fin_dia(renderer);
+
     renderer.Present();
 
     // esperar al próximo casillero de 16 ms. si me pasé, se saltean vueltas
     vueltas = tasa.esperar();
+  }
+
+  // prueba para la pantalla de fin de juego!! todo este if
+  if (fin_de_juego) {
+    window.Hide();
+    mostrarFinDeJuego();
   }
 
   // Here all resources are automatically released and library deinitialized

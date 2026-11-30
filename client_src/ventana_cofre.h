@@ -18,17 +18,19 @@ private:
                                      int alto_ventana);
 
 public:
-  
   void actualizar(const std::map<GamePositionDto, EntityDto> &entidades);
 
   bool esta_abierta() const { return abierta; }
 
   /*
-  * Si está abierta la ventana, devuelve en "indice" el casillero clickeado del cofre.
-  */
-  bool click(int x, int y, int ancho_ventana, int alto_ventana, int &indice) const;
+   * Si está abierta la ventana, devuelve en "indice" el casillero clickeado del
+   * cofre.
+   */
+  bool click(int x, int y, int ancho_ventana, int alto_ventana,
+             int &indice) const;
 
-  void dibujar(SDL2pp::Renderer &renderer, Inventario &inventario, int ancho_ventana, int alto_ventana) const;
+  void dibujar(SDL2pp::Renderer &renderer, Inventario &inventario,
+               int ancho_ventana, int alto_ventana) const;
 };
 
 #endif

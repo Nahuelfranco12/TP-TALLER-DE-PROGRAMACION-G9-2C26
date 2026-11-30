@@ -2,11 +2,11 @@
 #define ENEMIES_FACTORY_H_
 
 #include <memory>
+#include <utility>
 
 #include "../../game_constants.h"
 #include "../../position.h"
 #include "enemy.h"
-#include "trap.h"
 
 class EnemiesFactory {
 private:

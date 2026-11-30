@@ -1,8 +1,8 @@
 #ifndef PLACE_ACTION_H
 #define PLACE_ACTION_H
 
-#include "client_action.h"
 #include "../../common_src/game_dtos.h"
+#include "client_action.h"
 
 class PlaceAction : public ClientAction {
 private:

@@ -72,7 +72,7 @@ bool Inventory::giveSlotTo(int index, Inventory &other) {
     return false;
   auto it = items.begin();
   std::advance(it, index);
-  
+
   if (!it->getItem().isTransferable())
     return false;
 
@@ -90,7 +90,7 @@ int Inventory::countOf(const Item &sample) const {
   return total;
 }
 
-bool Inventory::remove(const Item &sample, int amount,  double &multipliers) {
+bool Inventory::remove(const Item &sample, int amount, double &multipliers) {
   if (amount <= 0 || countOf(sample) < amount)
     return false;
 
@@ -115,7 +115,6 @@ bool Inventory::remove(const Item &sample, int amount) {
   return remove(sample, amount, ignored);
 }
 
-
 const Item *Inventory::itemAt(int index) const {
   if (index < 0 || index >= static_cast<int>(items.size()))
     return nullptr;
@@ -124,11 +123,19 @@ const Item *Inventory::itemAt(int index) const {
   return &it->getItem();
 }
 
+size_t Inventory::countAt(int index) const {
+  if (index < 0 || index >= static_cast<int>(items.size()))
+    return 0;
+  auto it = items.begin();
+  std::advance(it, index);
+  return it->getCount();
+}
+
 bool Inventory::removeFromSlot(int index) {
   if (index < 0 || index >= static_cast<int>(items.size()))
     return false;
   auto it = items.begin();
-  std::advance(it, index); 
+  std::advance(it, index);
   it->remove();
   if (it->getCount() == 0)
     items.erase(it);

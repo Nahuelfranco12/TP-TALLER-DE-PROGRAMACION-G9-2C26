@@ -8,7 +8,7 @@ void WaterCommand::execute(World &world) {
   if (!player)
     return;
 
-  Tool *tool = player->getSelectedTool();
+  const Tool *tool = player->getSelectedTool();
   if (!tool || tool->toolType != AvailableTools::WATERING_CAN)
     return;
 
@@ -28,7 +28,7 @@ void WaterCommand::execute(World &world) {
     break;
   }
 
-  Sector *sector = player->getActualSector();
+  const Sector *sector = player->getActualSector();
   if (!sector)
     return;
 

@@ -3,7 +3,10 @@
 
 #include "sector.h"
 
+#include <map>
 #include <optional>
+#include <utility>
+#include <vector>
 
 class FarmSector : public Sector {
 private:
@@ -18,7 +21,11 @@ public:
   bool placeAnimal(Position position, AnimalType animalType);
 
   std::optional<Building> placeCabin(int playerId, Position top) {
-    Building b(cabinBuildingType(playerId), top, CABIN_OUTSIDE_WIDTH, CABIN_OUTSIDE_HEIGHT, Position(top.x + CABIN_OUTSIDE_WIDTH / 2, top.y + CABIN_OUTSIDE_HEIGHT - 1), cabinSectorId(playerId), playerId);
+    Building b(cabinBuildingType(playerId), top, CABIN_OUTSIDE_WIDTH,
+               CABIN_OUTSIDE_HEIGHT,
+               Position(top.x + CABIN_OUTSIDE_WIDTH / 2,
+                        top.y + CABIN_OUTSIDE_HEIGHT - 1),
+               cabinSectorId(playerId), playerId);
 
     if (!placeBuilding(b))
       return std::nullopt;

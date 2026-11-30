@@ -7,7 +7,7 @@ void TillCommand::execute(World &world) {
   if (!player)
     return;
 
-  Tool *tool = player->getSelectedTool();
+  const Tool *tool = player->getSelectedTool();
   if (!tool || tool->toolType != AvailableTools::SHOVEL)
     return;
 

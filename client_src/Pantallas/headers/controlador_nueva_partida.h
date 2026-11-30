@@ -18,10 +18,11 @@ public:
 
 private:
   ListaSeleccionable *listaMundos;
-  QList<MundoMock> mundosDisponibles;
   DatosPartida &datosPartida;
   ServicioLobby &servicio;
   void pedirYMostrarMundos();
+  void alAbrirPagina(QWidget *pagina);
+  void avanzarACustomizarPersonaje();
   bool mundosCargados = false;
 };
 

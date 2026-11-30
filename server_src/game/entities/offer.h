@@ -8,8 +8,8 @@
 
 struct Offer {
   std::string name;
-  int price;
+  int price{0};
   std::unique_ptr<Item> sample;
 };
 
-#endif // OFFER_H_  
+#endif // OFFER_H_

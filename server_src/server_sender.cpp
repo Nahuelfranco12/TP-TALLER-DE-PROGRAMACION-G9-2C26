@@ -3,6 +3,8 @@
 #include <optional>
 #include <stdexcept>
 
+#include <utility>
+
 ServerSender::ServerSender(ServerProtocol &protocol,
                            Queue<WorldState> &to_send_queue, int client_id)
     : protocol(protocol), to_send_queue(to_send_queue), client_id(client_id) {}
@@ -25,8 +27,9 @@ void ServerSender::run() {
 
       if (!map_sent) {
         WorldMapDto map;
-        for (SectorTypeDto type : {SectorTypeDto::FARM, SectorTypeDto::VILLAGE,
-                                   SectorTypeDto::CAVERN, SectorTypeDto::COMMUNITY_CENTER}) {
+        for (SectorTypeDto type :
+             {SectorTypeDto::FARM, SectorTypeDto::VILLAGE,
+              SectorTypeDto::CAVERN, SectorTypeDto::COMMUNITY_CENTER}) {
           std::optional<SectorStateDto> sector =
               builder.buildSectorMap(state, type);
           if (sector) {

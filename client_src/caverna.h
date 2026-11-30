@@ -32,10 +32,10 @@ private:
   };
 
   struct Enemigo {
-    TipoEnemigo tipo;
-    int tile_x;
-    int tile_y;
-    bool vivo;
+    TipoEnemigo tipo{};
+    int tile_x{0};
+    int tile_y{0};
+    bool vivo{false};
     AnimacionEnemigo animacion;
     DirectionDto direction = DirectionDto::Up;
   };

@@ -12,7 +12,6 @@ ServerReceiver::ServerReceiver(ServerProtocol &protocol, Lobby &lobby,
 
 void ServerReceiver::run() {
   try {
-    // Logica para Unirse a partida.
     while (should_keep_running() && match == nullptr) {
       LobbyRequestDto request = protocol.receive_lobby_request();
 
@@ -23,18 +22,17 @@ void ServerReceiver::run() {
         protocol.send_match_list(lobby.list_matches());
       } else if (request.action == LobbyActionDto::ListMaps) {
         protocol.send_map_list(lobby.list_maps());
+      } else if (request.action == LobbyActionDto::ListSaved) {
+        protocol.send_saved_match_list(
+            lobby.list_saved_matches(request.player_name));
+      } else if (request.action == LobbyActionDto::Resume) {
+        protocol.send_resume_result(lobby.resume_match(request.code));
       } else if (request.action == LobbyActionDto::Join) {
-        Match *found = lobby.find_match(request.code);
-        bool was_found = found != nullptr;
-        protocol.send_join_result(
-            was_found); // Se le avisa al cliente que se va a unir primero para
-                        // que se prepare para recibir WorldStates
-        if (was_found) {
-          match = found;
-          match->join(client_id, to_send_queue,
-                      factory.create_join(client_id, request.player_name,
-                                          request.player_outfit));
-        }
+        match = lobby.join_match(request.code, client_id, to_send_queue);
+        protocol.send_join_result(match != nullptr);
+        if (match != nullptr)
+          match->push_command(factory.create_join(
+              client_id, request.player_name, request.player_outfit));
       }
     }
 
@@ -90,13 +88,20 @@ void ServerReceiver::run() {
         break;
       }
       case OP_INTERACT:
-        match->push_command(factory.create(client_id, protocol.receive_interact()));
+        match->push_command(
+            factory.create(client_id, protocol.receive_interact()));
         break;
       case OP_PLACE:
-        match->push_command(factory.create(client_id, protocol.receive_place()));
+        match->push_command(
+            factory.create(client_id, protocol.receive_place()));
         break;
       case OP_CHEST_MOVE:
-        match->push_command(factory.create(client_id, protocol.receive_chest_move()));
+        match->push_command(
+            factory.create(client_id, protocol.receive_chest_move()));
+        break;
+      case OP_REDEEM_SET:
+        match->push_command(
+            factory.create(client_id, protocol.receive_redeem_set()));
         break;
       case OP_CHEAT_GROWTH:
         match->push_command(factory.create_cheat_growth(client_id));
@@ -106,6 +111,12 @@ void ServerReceiver::run() {
         break;
       case OP_CHEAT_ENEMIES_DAMAGE:
         match->push_command(factory.create_cheat_enemies_damage(client_id));
+        break;
+      case OP_CHEAT_COMPLETE_SETS:
+        match->push_command(factory.create_cheat_complete_sets(client_id));
+        break;
+      case OP_CONFIRM_DAY:
+        match->push_command(factory.create_confirm_day(client_id));
         break;
       default:
         throw std::runtime_error("Operación desconocida");

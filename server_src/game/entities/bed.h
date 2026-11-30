@@ -11,12 +11,14 @@ private:
 
 public:
   Bed(Position position, int ownerId)
-      : Entity(position.x, position.y, EntityTypes::FURNITURE), ownerId(ownerId) {}
+      : Entity(position, EntityTypes::FURNITURE), ownerId(ownerId) {}
 
   int getOwnerId() const { return ownerId; }
   void release() { occupied = false; }
 
   void interact(World &world, Player &player) override;
+
+  void setOwnerId(int id) { ownerId = id; }
 
   EntityState entityState() const override {
     EntityState state = Entity::entityState();

@@ -6,16 +6,16 @@
 
 class Vampire : public Enemy {
 private:
-  EnemyType vampireType;
   Vampire *partner;
   int reviveCountdown;
 
   bool inFrenzy() const;
 
 public:
-  Vampire(size_t pos_x, size_t pos_y, EnemyType kind, EnemyStats vampireStats);
+  Vampire(Position position, EnemyType kind, const EnemyStats& vampireStats);
 
   void setPartner(Vampire *otherVampire);
+  Vampire *getPartner() const { return partner; }
 
   bool removeOnDeath() const override;
   int getDamage() const override;

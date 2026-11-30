@@ -107,6 +107,15 @@ void ClientProtocol::send_chest_move_dto(const ChestMoveDto &dto) {
   protocol.send_u8(dto.toChest ? 1 : 0);
 }
 
+void ClientProtocol::send_confirm_day() { protocol.send_u8(OP_CONFIRM_DAY); }
+
+void ClientProtocol::send_redeem_set_dto(const RedeemSetDto &dto) {
+  protocol.send_u8(OP_REDEEM_SET);
+  protocol.send_u8(static_cast<uint8_t>(dto.setIndex));
+  protocol.send_u8(static_cast<uint8_t>(dto.slotIndex));
+  protocol.send_u16(static_cast<uint16_t>(dto.amount));
+}
+
 void ClientProtocol::send_water_cheat(const WaterDto &dto) {
   protocol.send_u8(OP_CHEAT_WATER);
   protocol.send_u8(static_cast<uint8_t>(dto.direction));
@@ -120,6 +129,10 @@ void ClientProtocol::send_end_day_cheat() {
 
 void ClientProtocol::send_enemies_damage_cheat() {
   protocol.send_u8(OP_CHEAT_ENEMIES_DAMAGE);
+}
+
+void ClientProtocol::send_complete_sets_cheat() {
+  protocol.send_u8(OP_CHEAT_COMPLETE_SETS);
 }
 
 int ClientProtocol::receive_player_id() {
@@ -221,6 +234,46 @@ bool ClientProtocol::receive_join_result() {
   return protocol.receive_u8() == JOIN_SUCCESS;
 }
 
+void ClientProtocol::send_list_saved_matches(const std::string &player_name) {
+  protocol.send_u8(OP_LIST_SAVED_MATCHES);
+  protocol.send_string(player_name);
+}
+
+void ClientProtocol::send_resume_match(const std::string &code) {
+  protocol.send_u8(OP_RESUME_MATCH);
+  protocol.send_string(code);
+}
+
+std::vector<SavedMatchInfoDto> ClientProtocol::receive_saved_match_list() {
+  if (protocol.receive_u8() != OP_LIST_SAVED_MATCHES)
+    throw std::runtime_error("Mensaje inesperado");
+
+  std::vector<SavedMatchInfoDto> matches;
+  int count = protocol.receive_u16();
+  for (int i = 0; i < count; i++) {
+    SavedMatchInfoDto match;
+    match.code = protocol.receive_string();
+    match.name = protocol.receive_string();
+    match.day = protocol.receive_u16();
+    match.multiplayer = protocol.receive_u8() != 0;
+    int characters = protocol.receive_u8();
+    for (int j = 0; j < characters; j++) {
+      SavedCharacterDto character;
+      character.name = protocol.receive_string();
+      character.outfit = receive_outfit();
+      match.characters.push_back(std::move(character));
+    }
+    matches.push_back(std::move(match));
+  }
+  return matches;
+}
+
+bool ClientProtocol::receive_resume_result() {
+  if (protocol.receive_u8() != OP_RESUME_MATCH)
+    throw std::runtime_error("Mensaje inesperado");
+  return protocol.receive_u8() == JOIN_SUCCESS;
+}
+
 SectorStateDto ClientProtocol::receive_sector_state() {
   if (protocol.receive_u8() != OP_WORLD_STATE)
     throw std::runtime_error(
@@ -278,6 +331,35 @@ SectorStateDto ClientProtocol::receive_sector_state() {
     message.isPrivate = protocol.receive_u8() == 1;
     state.chat.push_back(message);
   }
+  state.waitingNewDayConfirmation = protocol.receive_u8() == 1;
+
+  int location_count = protocol.receive_u8();
+  for (int i = 0; i < location_count; i++) {
+    PlayerLocationDto location;
+    location.id = protocol.receive_u16();
+    location.sector = static_cast<SectorIdDto>(protocol.receive_u8());
+    location.position = receive_position();
+    location.outfit = receive_outfit();
+    state.playerLocations.push_back(location);
+  }
+
+  int set_count = protocol.receive_u8();
+  for (int i = 0; i < set_count; i++) {
+    SetStateDto setDto;
+    setDto.type = protocol.receive_u8();
+    setDto.completed = protocol.receive_u8() == 1;
+    int goal_count = protocol.receive_u8();
+    for (int j = 0; j < goal_count; j++) {
+      SetGoalDto goal;
+      goal.goalId = protocol.receive_u8();
+      goal.current = protocol.receive_u16();
+      goal.target = protocol.receive_u16();
+      setDto.goals.push_back(goal);
+    }
+    state.sets.push_back(setDto);
+  }
+
+  state.gameFinished = protocol.receive_u8() == 1;
 
   return state;
 }
@@ -311,7 +393,8 @@ std::vector<std::vector<TileDto>> ClientProtocol::receive_tiles() {
     for (int y = 0; y < rows; y++) {
       TileDto &tile = tiles[x][y];
       tile.type = static_cast<TerrainTypeDto>(protocol.receive_u8());
-      tile.decoration = static_cast<TerrainDecorationDto>(protocol.receive_u8());
+      tile.decoration =
+          static_cast<TerrainDecorationDto>(protocol.receive_u8());
       tile.transitable = protocol.receive_u8() == 1;
       tile.arable = protocol.receive_u8() == 1;
       tile.isDoor = protocol.receive_u8() == 1;
@@ -327,16 +410,13 @@ PlayerDto ClientProtocol::receive_player() {
   player.id = protocol.receive_u16();
 
   player.outfit = receive_outfit();
+  player.facing = static_cast<DirectionDto>(protocol.receive_u8());
 
-  player.life = protocol.receive_u16();
-  player.energy = protocol.receive_u16();
-  player.coins = protocol.receive_u16();
+  player.life = protocol.receive_u32();
+  player.energy = protocol.receive_u32();
+  player.coins = protocol.receive_u32();
   player.actualTool = static_cast<ToolTypeDto>(protocol.receive_u8());
-
-  int inventory_count = protocol.receive_u8();
-  for (int i = 0; i < inventory_count; i++) {
-    player.inventory.push_back(receive_inventory());
-  }
+  player.inventory = receive_inventory();
   player.pendingGift.giverId = protocol.receive_u16();
   player.pendingGift.gift = receive_slot();
   return player;

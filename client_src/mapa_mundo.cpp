@@ -11,6 +11,13 @@ using SDL2pp::NullOpt;
 using SDL2pp::Rect;
 using SDL2pp::Renderer;
 
+namespace {
+const int SOMBREROS[] = ROPA_SOMBREROS_SDL;
+const int PELOS[] = ROPA_PELOS_SDL;
+const int PANTALONES[] = ROPA_PANTALONES_SDL;
+const int REMERAS[] = ROPA_REMERAS_SDL;
+} // namespace
+
 MapaMundo::MapaMundo(Renderer &renderer, const WorldMapDto &mapa_mundo,
                      Mapa &mapa_granja, Mapa &mapa_pueblo, Mapa &mapa_caverna,
                      Granja &granja, Pueblo &pueblo, Caverna &caverna)
@@ -41,7 +48,7 @@ void MapaMundo::ubicar_sectores(const WorldMapDto &mapa_mundo,
       regiones.push_back({sector.type, pueblo_x, pueblo_y,
                           mapa_pueblo.obtener_ancho(),
                           mapa_pueblo.obtener_alto(), &mapa_pueblo});
-    } else {
+    } else if (sector.type == SectorTypeDto::CAVERN) {
       regiones.push_back({sector.type, caverna_x, caverna_y,
                           mapa_caverna.obtener_ancho(),
                           mapa_caverna.obtener_alto(), &mapa_caverna});
@@ -96,8 +103,44 @@ const MapaMundo::Region *MapaMundo::buscar_region(SectorTypeDto tipo) const {
   return nullptr;
 }
 
+const MapaMundo::Region *MapaMundo::region_de(SectorIdDto sector) const {
+  switch (sector) {
+  case SectorIdDto::FARM:
+    return buscar_region(SectorTypeDto::FARM);
+  case SectorIdDto::VILLAGE:
+    return buscar_region(SectorTypeDto::VILLAGE);
+  case SectorIdDto::CAVERN_LEVEL_1:
+  case SectorIdDto::CAVERN_LEVEL_2:
+  case SectorIdDto::CAVERN_LEVEL_3:
+  case SectorIdDto::CAVERN_LEVEL_4:
+  case SectorIdDto::CAVERN_LEVEL_5:
+  case SectorIdDto::CAVERN_LEVEL_6:
+  case SectorIdDto::CAVERN_LEVEL_7:
+  case SectorIdDto::CAVERN_LEVEL_8:
+  case SectorIdDto::CAVERN_LEVEL_9:
+  case SectorIdDto::CAVERN_LEVEL_10:
+    return buscar_region(SectorTypeDto::CAVERN);
+  default:
+    return nullptr;
+  }
+}
+
+Personaje &MapaMundo::figura_de(Renderer &renderer,
+                                const PlayerLocationDto &ubicacion) {
+  std::unique_ptr<Personaje> &figura = figuras[ubicacion.id];
+  if (!figura) {
+    figura = std::make_unique<Personaje>(renderer);
+    figura->vestir(SOMBREROS[static_cast<int>(ubicacion.outfit.hat)],
+                   PELOS[static_cast<int>(ubicacion.outfit.hair)],
+                   PANTALONES[static_cast<int>(ubicacion.outfit.pants)],
+                   REMERAS[static_cast<int>(ubicacion.outfit.tshirt)]);
+  }
+  return *figura;
+}
+
 void MapaMundo::dibujar(Renderer &renderer, int ancho_ventana, int alto_ventana,
-                        SectorTypeDto zona, Personaje &yo) {
+                        const std::vector<PlayerLocationDto> &ubicaciones,
+                        int mi_id, Personaje &yo) {
   // Tamaño de cada tile para que entre todo
   int lado_ancho = (ancho_ventana - 2 * MUNDO_MARGEN_PANTALLA) / ancho;
   int lado_alto = (alto_ventana - 2 * MUNDO_MARGEN_PANTALLA) / alto;
@@ -132,13 +175,38 @@ void MapaMundo::dibujar(Renderer &renderer, int ancho_ventana, int alto_ventana,
 
   dibujar_arboles(renderer);
 
-  const Region *actual = buscar_region(zona);
-  if (actual != nullptr) {
-    int lado_figura = std::max(MUNDO_FIGURA_MINIMA, MUNDO_FIGURA_TILES * lado);
-    int centro_x =
-        origen_x + (actual->x + yo.obtener_tile_x()) * lado + lado / 2;
-    int pie_y = origen_y + (actual->y + yo.obtener_tile_y() + 1) * lado;
-    yo.dibujar_icono(renderer, centro_x, pie_y, lado_figura);
+  int lado_figura = std::max(MUNDO_FIGURA_MINIMA, MUNDO_FIGURA_TILES * lado);
+
+  // Primero los demás y al final yo
+  const PlayerLocationDto *mia = nullptr;
+  for (const PlayerLocationDto &ubicacion : ubicaciones) {
+    if (ubicacion.id == mi_id) {
+      mia = &ubicacion;
+      continue;
+    }
+    const Region *region = region_de(ubicacion.sector);
+    if (region == nullptr) {
+      continue;
+    }
+    int centro_x = origen_x +
+                   (region->x + static_cast<int>(ubicacion.position.x)) * lado +
+                   lado / 2;
+    int pie_y = origen_y +
+                (region->y + static_cast<int>(ubicacion.position.y) + 1) * lado;
+    figura_de(renderer, ubicacion)
+        .dibujar_icono(renderer, centro_x, pie_y, lado_figura);
+  }
+
+  if (mia != nullptr) {
+    const Region *region = region_de(mia->sector);
+    if (region != nullptr) {
+      int centro_x = origen_x +
+                     (region->x + static_cast<int>(mia->position.x)) * lado +
+                     lado / 2;
+      int pie_y =
+          origen_y + (region->y + static_cast<int>(mia->position.y) + 1) * lado;
+      yo.dibujar_icono(renderer, centro_x, pie_y, lado_figura);
+    }
   }
 }
 

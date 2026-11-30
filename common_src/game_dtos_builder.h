@@ -16,6 +16,7 @@ private:
   static SectorIdDto toDtoSectorId(IdSector id);
   static TerrainTypeDto toDto(TerrainType terrain);
   static TerrainDecorationDto toDto(TerrainDecoration decoration);
+  static PlayerDto toDto(const PlayerState &playerState, int clientId);
 
 public:
   std::optional<SectorStateDto> build(const WorldState &state, int clientId);

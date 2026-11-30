@@ -1,16 +1,17 @@
 #include "archivo_partida.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <optional>
 #include <stdexcept>
 #include <string>
 #include <system_error>
 #include <toml++/toml.hpp>
 #include <vector>
-#include <algorithm>
 
 #include "constantes_persistencia.h"
 #include "ids_partida.h"
@@ -68,10 +69,44 @@ toml::table tablaCultivo(const CultivoGuardado &cultivo) {
       {CLAVE_PARTIDA_SUERTE, cultivo.suerte}};
 }
 
+toml::table tablaCofre(const CofreGuardado &cofre) {
+  return toml::table{
+      {CLAVE_PARTIDA_X, entero(cofre.x)},
+      {CLAVE_PARTIDA_Y, entero(cofre.y)},
+      {CLAVE_PARTIDA_INVENTARIO, arrayDe(cofre.inventario, tablaItem)}};
+}
+
+toml::table tablaAnimal(const AnimalGuardado &animal) {
+  toml::table tabla{{CLAVE_PARTIDA_TIPO, idDe(animal.tipo)},
+                    {CLAVE_PARTIDA_X, entero(animal.x)},
+                    {CLAVE_PARTIDA_Y, entero(animal.y)},
+                    {CLAVE_PARTIDA_LISTO, animal.listo},
+                    {CLAVE_PARTIDA_PROGRESO, entero(animal.progreso)}};
+  tabla.is_inline(true);
+  return tabla;
+}
+
+toml::table tablaDecoracion(const DecoracionGuardada &decoracion) {
+  toml::table tabla{{CLAVE_PARTIDA_TIPO, idDe(decoracion.tipo)},
+                    {CLAVE_PARTIDA_X, entero(decoracion.x)},
+                    {CLAVE_PARTIDA_Y, entero(decoracion.y)}};
+  tabla.is_inline(true);
+  return tabla;
+}
+
+toml::table tablaCama(const CamaGuardada &cama) {
+  toml::table tabla{{CLAVE_PARTIDA_DUENIO, cama.duenio},
+                    {CLAVE_PARTIDA_SECTOR, static_cast<int>(cama.sector)},
+                    {CLAVE_PARTIDA_X, entero(cama.x)},
+                    {CLAVE_PARTIDA_Y, entero(cama.y)}};
+  tabla.is_inline(true);
+  return tabla;
+}
+
 toml::table tablaJugador(const JugadorGuardado &jugador) {
   return toml::table{
       {CLAVE_PARTIDA_NOMBRE, jugador.nombre},
-      {CLAVE_PARTIDA_INDICE, entero(jugador.indiceCabania)},
+      //{CLAVE_PARTIDA_INDICE, entero(jugador.indiceCabania)},
       {CLAVE_PARTIDA_OUTFIT, tablaOutfit(jugador.outfit)},
       {CLAVE_PARTIDA_VIDA, jugador.vida},
       {CLAVE_PARTIDA_ENERGIA, jugador.energia},
@@ -82,7 +117,11 @@ toml::table tablaJugador(const JugadorGuardado &jugador) {
 toml::table tablaGranja(const GranjaGuardada &granja) {
   return toml::table{
       {CLAVE_PARTIDA_ARADAS, arrayDe(granja.aradas, tablaCelda)},
-      {CLAVE_PARTIDA_CULTIVOS, arrayDe(granja.cultivos, tablaCultivo)}};
+      {CLAVE_PARTIDA_CULTIVOS, arrayDe(granja.cultivos, tablaCultivo)},
+      {CLAVE_PARTIDA_COFRES, arrayDe(granja.cofres, tablaCofre)},
+      {CLAVE_PARTIDA_ANIMALES, arrayDe(granja.animales, tablaAnimal)},
+      {CLAVE_PARTIDA_DECORACIONES,
+       arrayDe(granja.decoraciones, tablaDecoracion)}};
 }
 
 void crearCarpeta(const std::filesystem::path &carpeta) {
@@ -99,27 +138,24 @@ T leerId(const toml::table &tabla, const char *clave,
 }
 
 OutfitGuardado outfitDe(const toml::table &jugador, const std::string &donde) {
-  const toml::table &tabla = leerTabla(jugador, CLAVE_PARTIDA_OUTFIT, donde);
+  const toml::table &tabla = leerSubtabla(jugador, CLAVE_PARTIDA_OUTFIT, donde);
   std::string lugar = rutaDelCampo(donde, CLAVE_PARTIDA_OUTFIT);
-  return OutfitGuardado{
-      leerEntero<int>(tabla, CLAVE_PARTIDA_GORRO, lugar),
-      leerEntero<int>(tabla, CLAVE_PARTIDA_PELO, lugar),
-      leerEntero<int>(tabla, CLAVE_PARTIDA_REMERA, lugar),
-      leerEntero<int>(tabla, CLAVE_PARTIDA_PANTALON, lugar)};
+  return OutfitGuardado{leerEntero<int>(tabla, CLAVE_PARTIDA_GORRO, lugar),
+                        leerEntero<int>(tabla, CLAVE_PARTIDA_PELO, lugar),
+                        leerEntero<int>(tabla, CLAVE_PARTIDA_REMERA, lugar),
+                        leerEntero<int>(tabla, CLAVE_PARTIDA_PANTALON, lugar)};
 }
 
 ItemGuardado itemDe(const toml::table &tabla, const std::string &donde) {
   ClaveItem clave = leerId<ClaveItem>(tabla, CLAVE_PARTIDA_TIPO, donde);
-  return ItemGuardado{
-      clave.tipo, clave.subtipo,
-      leerId<CropQuality>(tabla, CLAVE_PARTIDA_CALIDAD, donde),
-      leerEntero<int>(tabla, CLAVE_PARTIDA_CANTIDAD, donde)};
+  return ItemGuardado{clave.tipo, clave.subtipo,
+                      leerId<CropQuality>(tabla, CLAVE_PARTIDA_CALIDAD, donde),
+                      leerEntero<int>(tabla, CLAVE_PARTIDA_CANTIDAD, donde)};
 }
 
 CeldaGuardada celdaDe(const toml::table &tabla, const std::string &donde) {
-  return CeldaGuardada{
-      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
-      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde)};
+  return CeldaGuardada{leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
+                       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde)};
 }
 
 CultivoGuardado cultivoDe(const toml::table &tabla, const std::string &donde) {
@@ -135,10 +171,43 @@ CultivoGuardado cultivoDe(const toml::table &tabla, const std::string &donde) {
       leerValor<double>(tabla, CLAVE_PARTIDA_SUERTE, donde)};
 }
 
+CofreGuardado cofreDe(const toml::table &tabla, const std::string &donde) {
+  return CofreGuardado{
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde),
+      leerLista(tabla, CLAVE_PARTIDA_INVENTARIO, donde, itemDe)};
+}
+
+AnimalGuardado animalDe(const toml::table &tabla, const std::string &donde) {
+  return AnimalGuardado{
+      leerId<AnimalType>(tabla, CLAVE_PARTIDA_TIPO, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde),
+      leerValor<bool>(tabla, CLAVE_PARTIDA_LISTO, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_PROGRESO, donde)};
+}
+
+DecoracionGuardada decoracionDe(const toml::table &tabla,
+                                const std::string &donde) {
+  return DecoracionGuardada{
+      leerId<FurnitureType>(tabla, CLAVE_PARTIDA_TIPO, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde)};
+}
+
+CamaGuardada camaDe(const toml::table &tabla, const std::string &donde) {
+  return CamaGuardada{
+      leerValor<std::string>(tabla, CLAVE_PARTIDA_DUENIO, donde),
+      static_cast<IdSector>(
+          leerEntero<int>(tabla, CLAVE_PARTIDA_SECTOR, donde)),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde)};
+}
+
 JugadorGuardado jugadorDe(const toml::table &tabla, const std::string &donde) {
   return JugadorGuardado{
       leerValor<std::string>(tabla, CLAVE_PARTIDA_NOMBRE, donde),
-      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_INDICE, donde),
+      // leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_INDICE, donde),
       outfitDe(tabla, donde),
       leerValor<double>(tabla, CLAVE_PARTIDA_VIDA, donde),
       leerValor<double>(tabla, CLAVE_PARTIDA_ENERGIA, donde),
@@ -147,12 +216,21 @@ JugadorGuardado jugadorDe(const toml::table &tabla, const std::string &donde) {
 }
 
 GranjaGuardada granjaDe(const toml::table &raiz) {
-  const toml::table &tabla = leerSubtabla(raiz, CLAVE_PARTIDA_GRANJA);
+  const toml::table &tabla = leerSubtabla(raiz, CLAVE_PARTIDA_GRANJA, {});
   return GranjaGuardada{
       leerLista(tabla, CLAVE_PARTIDA_ARADAS, CLAVE_PARTIDA_GRANJA, celdaDe),
-      leerLista(tabla, CLAVE_PARTIDA_CULTIVOS, CLAVE_PARTIDA_GRANJA,
-                cultivoDe)};
+      leerLista(tabla, CLAVE_PARTIDA_CULTIVOS, CLAVE_PARTIDA_GRANJA, cultivoDe),
+      leerLista(tabla, CLAVE_PARTIDA_COFRES, CLAVE_PARTIDA_GRANJA, cofreDe),
+      leerLista(tabla, CLAVE_PARTIDA_ANIMALES, CLAVE_PARTIDA_GRANJA, animalDe),
+      leerLista(tabla, CLAVE_PARTIDA_DECORACIONES, CLAVE_PARTIDA_GRANJA,
+                decoracionDe)};
 }
+
+bool comparadorPartidas(const PartidaGuardada &una,
+                        const PartidaGuardada &otra) {
+  return una.nombre < otra.nombre;
+}
+
 } // namespace
 
 std::string carpetaDePartida(const std::string &codigo) {
@@ -182,7 +260,8 @@ void escribirPartida(const PartidaGuardada &partida,
       {CLAVE_PARTIDA_DIA, entero(partida.dia)},
       {CLAVE_PARTIDA_MULTIPLAYER, partida.multiplayer},
       {CLAVE_PARTIDA_JUGADORES, arrayDe(partida.jugadores, tablaJugador)},
-      {CLAVE_PARTIDA_GRANJA, tablaGranja(partida.granja)}};
+      {CLAVE_PARTIDA_GRANJA, tablaGranja(partida.granja)},
+      {CLAVE_PARTIDA_CAMAS, arrayDe(partida.camas, tablaCama)}};
 
   crearCarpeta(carpeta);
   std::filesystem::path destino =
@@ -227,7 +306,8 @@ PartidaGuardada cargarPartida(const std::string &carpeta) {
       leerEntero<std::size_t>(raiz, CLAVE_PARTIDA_DIA, {}),
       leerValor<bool>(raiz, CLAVE_PARTIDA_MULTIPLAYER, {}),
       leerLista(raiz, CLAVE_PARTIDA_JUGADORES, {}, jugadorDe),
-      granjaDe(raiz)};
+      granjaDe(raiz),
+      leerLista(raiz, CLAVE_PARTIDA_CAMAS, {}, camaDe)};
 }
 
 std::vector<PartidaGuardada> listarPartidas() {
@@ -241,9 +321,11 @@ std::vector<PartidaGuardada> listarPartidas() {
       continue;
     try {
       partidas.push_back(cargarPartida(carpeta.path().string()));
-    } catch (const std::runtime_error &) {
+    } catch (const std::runtime_error &e) {
+      std::cerr << ERROR_PARTIDA_IGNORADA << carpeta.path().string()
+                << SEPARADOR_DETALLE_PARTIDA << e.what() << std::endl;
     }
   }
-  std::ranges::sort(partidas, {}, &PartidaGuardada::nombre);
+  std::sort(partidas.begin(), partidas.end(), comparadorPartidas);
   return partidas;
 }

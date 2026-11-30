@@ -59,6 +59,28 @@ void ServerProtocol::send_sector_state(const SectorStateDto &state) {
     protocol.send_string(message.text);
     protocol.send_u8(message.isPrivate ? 1 : 0);
   }
+  protocol.send_u8(state.waitingNewDayConfirmation ? 1 : 0);
+
+  protocol.send_u8(static_cast<uint8_t>(state.playerLocations.size()));
+  for (const PlayerLocationDto &location : state.playerLocations) {
+    protocol.send_u16(static_cast<uint16_t>(location.id));
+    protocol.send_u8(static_cast<uint8_t>(location.sector));
+    send_position(location.position);
+    send_outfit(location.outfit);
+  }
+
+  protocol.send_u8(static_cast<uint8_t>(state.sets.size()));
+  for (const SetStateDto &set : state.sets) {
+    protocol.send_u8(static_cast<uint8_t>(set.type));
+    protocol.send_u8(set.completed ? 1 : 0);
+    protocol.send_u8(static_cast<uint8_t>(set.goals.size()));
+    for (const SetGoalDto &goal : set.goals) {
+      protocol.send_u8(static_cast<uint8_t>(goal.goalId));
+      protocol.send_u16(static_cast<uint16_t>(goal.current));
+      protocol.send_u16(static_cast<uint16_t>(goal.target));
+    }
+  }
+  protocol.send_u8(state.gameFinished ? 1 : 0);
 }
 
 void ServerProtocol::send_world_map(const WorldMapDto &map) {
@@ -101,15 +123,13 @@ void ServerProtocol::send_player(const PlayerDto &player) {
   protocol.send_u16(static_cast<uint16_t>(player.id));
 
   send_outfit(player.outfit);
+  protocol.send_u8(static_cast<uint8_t>(player.facing));
 
-  protocol.send_u16(static_cast<uint16_t>(player.life));
-  protocol.send_u16(static_cast<uint16_t>(player.energy));
-  protocol.send_u16(static_cast<uint16_t>(player.coins));
+  protocol.send_u32(static_cast<uint32_t>(player.life));
+  protocol.send_u32(static_cast<uint32_t>(player.energy));
+  protocol.send_u32(static_cast<uint32_t>(player.coins));
   protocol.send_u8(static_cast<uint8_t>(player.actualTool));
-  protocol.send_u8(static_cast<uint8_t>(player.inventory.size()));
-  for (const InventoryDto &inventory : player.inventory) {
-    send_inventory(inventory);
-  }
+  send_inventory(player.inventory);
   protocol.send_u16(static_cast<uint16_t>(player.pendingGift.giverId));
   send_slot(player.pendingGift.gift);
 }
@@ -147,14 +167,6 @@ void ServerProtocol::send_slot(const InventorySlotDto &slot) {
   protocol.send_u8(static_cast<uint8_t>(slot.item));
   protocol.send_u8(static_cast<uint8_t>(slot.quality));
   protocol.send_u16(static_cast<uint16_t>(slot.count));
-}
-
-InventorySlotDto ServerProtocol::receive_slot() {
-  InventorySlotDto slot;
-  slot.item = static_cast<ItemTypeDto>(protocol.receive_u8());
-  slot.quality = static_cast<CropQualityDto>(protocol.receive_u8());
-  slot.count = protocol.receive_u16();
-  return slot;
 }
 
 void ServerProtocol::shutdown() {
@@ -242,6 +254,14 @@ ChestMoveDto ServerProtocol::receive_chest_move() {
   return dto;
 }
 
+RedeemSetDto ServerProtocol::receive_redeem_set() {
+  RedeemSetDto dto;
+  dto.setIndex = protocol.receive_u8();
+  dto.slotIndex = protocol.receive_u8();
+  dto.amount = protocol.receive_u16();
+  return dto;
+}
+
 WaterDto ServerProtocol::receive_cheat_water() {
   return WaterDto{byte_to_direction(protocol.receive_u8())};
 }
@@ -290,6 +310,14 @@ LobbyRequestDto ServerProtocol::receive_lobby_request() {
     request.player_name = protocol.receive_string();
     request.player_outfit = receive_outfit();
     break;
+  case OP_LIST_SAVED_MATCHES:
+    request.action = LobbyActionDto::ListSaved;
+    request.player_name = protocol.receive_string();
+    break;
+  case OP_RESUME_MATCH:
+    request.action = LobbyActionDto::Resume;
+    request.code = protocol.receive_string();
+    break;
   default:
     throw std::runtime_error("Mensaje inesperado");
   }
@@ -322,6 +350,32 @@ void ServerProtocol::send_map_list(const std::vector<MapInfoDto> &maps) {
 
 void ServerProtocol::send_join_result(bool result) {
   protocol.send_u8(OP_JOIN_MATCH);
+  if (result) {
+    protocol.send_u8(JOIN_SUCCESS);
+  } else {
+    protocol.send_u8(JOIN_FAILURE);
+  }
+}
+
+void ServerProtocol::send_saved_match_list(
+    const std::vector<SavedMatchInfoDto> &matches) {
+  protocol.send_u8(OP_LIST_SAVED_MATCHES);
+  protocol.send_u16(static_cast<uint16_t>(matches.size()));
+  for (const SavedMatchInfoDto &match : matches) {
+    protocol.send_string(match.code);
+    protocol.send_string(match.name);
+    protocol.send_u16(static_cast<uint16_t>(match.day));
+    protocol.send_u8(static_cast<uint8_t>(match.multiplayer));
+    protocol.send_u8(static_cast<uint8_t>(match.characters.size()));
+    for (const SavedCharacterDto &character : match.characters) {
+      protocol.send_string(character.name);
+      send_outfit(character.outfit);
+    }
+  }
+}
+
+void ServerProtocol::send_resume_result(bool result) {
+  protocol.send_u8(OP_RESUME_MATCH);
   if (result) {
     protocol.send_u8(JOIN_SUCCESS);
   } else {

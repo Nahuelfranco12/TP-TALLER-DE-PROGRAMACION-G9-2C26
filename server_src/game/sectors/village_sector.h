@@ -3,6 +3,10 @@
 
 #include "sector.h"
 
+#include <map>
+#include <utility>
+#include <vector>
+
 class VillageSector : public Sector {
 private:
 public:
@@ -12,6 +16,8 @@ public:
       : Sector(width, height, IdSector::VILLAGE,
                Terrain(true, false, TerrainType::GRASS), std::move(decorations),
                std::move(buildings)) {}
+
+  void endDay() override;
 };
 
 #endif // VILLAGE_SECTOR_H_

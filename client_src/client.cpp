@@ -10,21 +10,24 @@
 #include "../common_src/constants.h"
 #include "actions/attack_action.h"
 #include "actions/chat_action.h"
+#include "actions/cheat_complete_sets_action.h"
 #include "actions/cheat_end_day_action.h"
 #include "actions/cheat_enemies_damage_action.h"
 #include "actions/cheat_growth_action.h"
+#include "actions/chest_move_action.h"
 #include "actions/collect_action.h"
+#include "actions/confirm_day_action.h"
 #include "actions/gift_offer_action.h"
 #include "actions/gift_response_action.h"
+#include "actions/interact_action.h"
 #include "actions/mine_action.h"
 #include "actions/move_action.h"
+#include "actions/place_action.h"
 #include "actions/plant_action.h"
+#include "actions/redeem_set_action.h"
 #include "actions/select_tool_action.h"
 #include "actions/till_action.h"
 #include "actions/water_action.h"
-#include "actions/interact_action.h"
-#include "actions/place_action.h"
-#include "actions/chest_move_action.h"
 
 Client::Client(const char *hostname, const char *servname)
     : protocol(hostname, servname), my_id(protocol.receive_player_id()),
@@ -89,6 +92,11 @@ void Client::send_chest_move(int slotIndex, bool toChest) {
   to_send_queue.try_push(std::make_unique<ChestMoveAction>(slotIndex, toChest));
 }
 
+void Client::send_redeem_set(int setIndex, int slotIndex, int amount) {
+  to_send_queue.try_push(
+      std::make_unique<RedeemSetAction>(setIndex, slotIndex, amount));
+}
+
 void Client::send_cheat_water(DirectionDto direction) {
   to_send_queue.try_push(std::make_unique<WaterAction>(direction));
 }
@@ -103,6 +111,14 @@ void Client::send_end_day_cheat() {
 
 void Client::send_enemies_damage_cheat() {
   to_send_queue.try_push(std::make_unique<CheatEnemiesDamageAction>());
+}
+
+void Client::send_cheat_complete_sets() {
+  to_send_queue.try_push(std::make_unique<CheatCompleteSetsAction>());
+}
+
+void Client::send_confirm_day() {
+  to_send_queue.try_push(std::make_unique<ConfirmDayAction>());
 }
 
 bool Client::try_get_latest_state(SectorStateDto &state) {
@@ -157,6 +173,17 @@ std::vector<MapInfoDto> Client::list_maps() {
 std::vector<MatchInfoDto> Client::list_matches() {
   protocol.send_list_matches();
   return protocol.receive_match_list();
+}
+
+std::vector<SavedMatchInfoDto>
+Client::list_saved_matches(const std::string &player_name) {
+  protocol.send_list_saved_matches(player_name);
+  return protocol.receive_saved_match_list();
+}
+
+bool Client::resume_match(const std::string &code) {
+  protocol.send_resume_match(code);
+  return protocol.receive_resume_result();
 }
 
 bool Client::join_match(const std::string &code, const std::string &player_name,

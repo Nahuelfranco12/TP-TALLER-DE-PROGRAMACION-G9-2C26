@@ -19,9 +19,43 @@ enum class TerrainTypeDto {
 }; // TODO: en principio puerta es parte del enum (por si se quiere mostrar
    // distinto)
 
-enum TerrainDecorationDto { NoneDto, Tree1Dto, Tree2Dto, Tree3Dto, TreeRoundedDto, TreeBigDto, LogDto, StumpDto, StoneDto, StoneGrayDto, StoneGrayBigDto, WaterDecoDto, MailboxRedDto, MailboxBlueDto, MailBoxGrayDto, BlankSignDto, BarrelDto, SkullDecoDto, BoneDto, RuinsDto, TorchDto, CandleDto, ShieldDto, PitDto, LanternOrangeDto, LanternBlueDto, BenchDto };
-enum DoorTypeDto { VillageEntryDto, CavernEntryDto, CavernExitDto, FarmExitDto, StairsDto };
-//enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN };
+enum TerrainDecorationDto {
+  NoneDto,
+  Tree1Dto,
+  Tree2Dto,
+  Tree3Dto,
+  TreeRoundedDto,
+  TreeBigDto,
+  LogDto,
+  StumpDto,
+  StoneDto,
+  StoneGrayDto,
+  StoneGrayBigDto,
+  WaterDecoDto,
+  MailboxRedDto,
+  MailboxBlueDto,
+  MailBoxGrayDto,
+  BlankSignDto,
+  BarrelDto,
+  SkullDecoDto,
+  BoneDto,
+  RuinsDto,
+  TorchDto,
+  CandleDto,
+  ShieldDto,
+  PitDto,
+  LanternOrangeDto,
+  LanternBlueDto,
+  BenchDto
+};
+enum DoorTypeDto {
+  VillageEntryDto,
+  CavernEntryDto,
+  CavernExitDto,
+  FarmExitDto,
+  StairsDto
+};
+// enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN };
 enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN, COMMUNITY_CENTER };
 
 // TODO: revisar para que sea acorde a SDL
@@ -85,6 +119,17 @@ enum class ItemTypeDto {
   ANIMAL_CHICKEN,
   BED,
   CHEST,
+  CHAIR,
+  TABLE,
+  NIGHTSTAND,
+  FIREPLACE,
+  VASE,
+  SOFA,
+  CRATE,
+  BARREL,
+  FLOWER_POT,
+  SUNFLOWER,
+  WELL,
 };
 
 enum class ToolTypeDto { SWORD, PICKAXE, SHOVEL, WATERING_CAN };
@@ -146,9 +191,17 @@ enum class EntityTypeDto {
   NPC_CLINT,
   NPC_ROBIN,
   NPC_MARNIE,
-
-  // TODO: resto de enemigos
-  // TODO: NPCs del pueblo
+  CHAIR,
+  TABLE,
+  NIGHTSTAND,
+  FIREPLACE,
+  VASE,
+  SOFA,
+  CRATE,
+  BARREL,
+  FLOWER_POT,
+  SUNFLOWER,
+  WELL,
 };
 
 enum class CropTypeDto { STRAWBERRY, GREEN_ONION, POTATO, PUMPKIN };
@@ -190,15 +243,6 @@ struct PlaceDto {
   DirectionDto direction = DirectionDto::Up;
 };
 
-struct SleepDto {};
-
-// TODO: ver de eliminarlo
-struct PlayerPositionDto {
-  int id = 0;
-  int x = 0;
-  int y = 0;
-};
-
 struct GamePositionDto {
   size_t x = 0;
   size_t y = 0;
@@ -208,19 +252,26 @@ struct GamePositionDto {
   }
 };
 
+struct PlayerLocationDto {
+  int id = 0;
+  SectorIdDto sector{};
+  GamePositionDto position;
+  PlayerOutfitDto outfit{};
+};
+
 struct PlantDto {
   GamePositionDto target;
   CropTypeDto crop{};
 };
 
 struct TileDto {
-  TerrainTypeDto type;
-  TerrainDecorationDto decoration;
-  bool transitable;
-  bool arable;
-  bool isDoor;
+  TerrainTypeDto type{};
+  TerrainDecorationDto decoration{};
+  bool transitable{false};
+  bool arable{false};
+  bool isDoor{false};
   DoorTypeDto doorType = VillageEntryDto;
-  bool tilled;
+  bool tilled{false};
 };
 
 struct InteractDto {
@@ -239,7 +290,7 @@ struct BuildingDto {
 
 struct InventorySlotDto {
   int count = 0;
-  ItemTypeDto item;
+  ItemTypeDto item{};
   CropQualityDto quality{};
 };
 
@@ -250,7 +301,7 @@ struct GiftOfferDto {
 
 struct PendingGiftDto {
   int giverId = 0;
-  InventorySlotDto gift;
+  InventorySlotDto gift{};
 };
 
 struct GiftResponseDto {
@@ -268,6 +319,7 @@ struct PlayerDto {
   size_t id = 0;
 
   PlayerOutfitDto outfit{};
+  DirectionDto facing{};
 
   double life = 0.0;
   double energy = 0.0;
@@ -275,8 +327,8 @@ struct PlayerDto {
 
   ToolTypeDto actualTool{};
 
-  std::list<InventoryDto> inventory;
-  PendingGiftDto pendingGift;
+  InventoryDto inventory;
+  PendingGiftDto pendingGift{};
 };
 
 struct MineralDto {
@@ -286,7 +338,7 @@ struct MineralDto {
 struct CropDto {
   CropTypeDto type{};
   CropGrowthDto growth{};
-  bool needsWater;
+  bool needsWater{false};
 };
 
 struct EnemyDto {
@@ -301,8 +353,14 @@ struct ChatMessageDto {
 };
 
 struct ChestMoveDto {
-  int slotIndex; 
+  int slotIndex;
   bool toChest;
+};
+
+struct RedeemSetDto {
+  int setIndex = 0;
+  int slotIndex = 0;
+  int amount = 1;
 };
 
 struct ChestDto {
@@ -314,7 +372,7 @@ struct BedDto {
   bool sleeping = false;
 };
 
-struct DoorDto{
+struct DoorDto {
   DoorTypeDto type;
 };
 
@@ -334,6 +392,18 @@ struct GameTimeDto {
   size_t minutes = 0;
 };
 
+struct SetGoalDto {
+  int goalId = 0;
+  int current = 0;
+  int target = 0;
+};
+
+struct SetStateDto {
+  int type = 0;
+  bool completed = false;
+  std::vector<SetGoalDto> goals;
+};
+
 struct SectorStateDto {
   SectorTypeDto type{};
   size_t width = 0;
@@ -347,6 +417,10 @@ struct SectorStateDto {
   GameTimeDto time{};
   size_t dayNumber = 1;
   std::vector<ChatMessageDto> chat;
+  bool waitingNewDayConfirmation = false;
+  std::vector<PlayerLocationDto> playerLocations;
+  std::vector<SetStateDto> sets;
+  bool gameFinished = false;
 };
 
 struct WorldMapDto {
@@ -370,7 +444,20 @@ struct MapInfoDto {
   std::string path;
 };
 
-enum class LobbyActionDto { Create, List, Join, ListMaps };
+struct SavedCharacterDto {
+  std::string name;
+  PlayerOutfitDto outfit{};
+};
+
+struct SavedMatchInfoDto {
+  std::string code;
+  std::string name;
+  int day = 0;
+  bool multiplayer = false;
+  std::vector<SavedCharacterDto> characters;
+};
+
+enum class LobbyActionDto { Create, List, Join, ListMaps, ListSaved, Resume };
 
 struct LobbyRequestDto {
   LobbyActionDto action = LobbyActionDto::List;
@@ -379,7 +466,7 @@ struct LobbyRequestDto {
   std::string match_name;
   std::string map_path;
 
-  // Atributos para Unirse a partida
+  // Atributos para Unirse a partida (code lo uso para retomar tambien)
   std::string code;
   std::string player_name;
   PlayerOutfitDto player_outfit{};

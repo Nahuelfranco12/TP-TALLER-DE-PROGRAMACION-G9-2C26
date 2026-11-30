@@ -20,7 +20,6 @@ target_sources(taller_client
     Pantallas/pantalla.ui
     Pantallas/Images.qrc
     Pantallas/implementaciones/pantalla.cpp
-    Pantallas/implementaciones/partidas_estaticas.cpp
     Pantallas/implementaciones/tarjeta_seleccionable.cpp
     Pantallas/implementaciones/navegador_paginas.cpp
     Pantallas/implementaciones/lista_seleccionable.cpp
@@ -30,6 +29,8 @@ target_sources(taller_client
     Pantallas/implementaciones/controlador_retomar_partida.cpp
     Pantallas/implementaciones/controlador_customizar_personaje.cpp
     Pantallas/implementaciones/dibujar_personaje.cpp
+    Pantallas/PantallaFinDeJuego/pantallafinjuego.cpp
+    Pantallas/PantallaFinDeJuego/pantallafinjuego.ui
     actions/move_action.cpp
     actions/select_tool_action.cpp
     actions/mine_action.cpp
@@ -41,12 +42,15 @@ target_sources(taller_client
     actions/chat_action.cpp
     actions/place_action.cpp
     actions/chest_move_action.cpp
+    actions/redeem_set_action.cpp
     actions/gift_offer_action.cpp
     actions/gift_response_action.cpp
     actions/cheat_growth_action.cpp
     actions/cheat_end_day_action.cpp
     actions/interact_action.cpp
     actions/cheat_enemies_damage_action.cpp
+    actions/cheat_complete_sets_action.cpp
+    actions/confirm_day_action.cpp
     Pantallas/implementaciones/vista_responsive.cpp
     Pantallas/implementaciones/controlador_pagina.cpp
     pueblo.cpp
@@ -78,7 +82,6 @@ target_sources(taller_client
     alrededores.h
     servicio_lobby_red.h
     Pantallas/headers/pantalla.h
-    Pantallas/headers/partidas_estaticas.h
     Pantallas/headers/tarjeta_seleccionable.h
     Pantallas/headers/navegador_paginas.h
     Pantallas/headers/lista_seleccionable.h
@@ -93,6 +96,7 @@ target_sources(taller_client
     Pantallas/headers/dibujar_personaje.h
     Pantallas/headers/servicio_lobby.h
     Pantallas/headers/vista_responsive.h
+    Pantallas/PantallaFinDeJuego/pantallafinjuego.h
     actions/client_action.h
     actions/move_action.h
     actions/select_tool_action.h
@@ -108,8 +112,11 @@ target_sources(taller_client
     actions/cheat_growth_action.h
     actions/cheat_end_day_action.h
     actions/cheat_enemies_damage_action.h
+    actions/cheat_complete_sets_action.h
     actions/interact_action.h
     actions/chest_move_action.h
+    actions/redeem_set_action.h
+    actions/confirm_day_action.h
     pueblo.h
     mapa_mundo.h
     centro_comunitario.h

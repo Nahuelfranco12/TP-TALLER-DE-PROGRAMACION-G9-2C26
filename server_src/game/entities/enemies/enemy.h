@@ -2,9 +2,11 @@
 #define ENEMY_H_
 
 #include <cstddef>
+#include <memory>
 
 #include "../../decision.h"
 #include "../../game_constants.h"
+#include "../../inventory/item.h"
 #include "../entity.h"
 #include "../hittable.h"
 
@@ -29,9 +31,10 @@ protected:
   bool cheated = false;
 
 public:
-  Enemy(EnemyType type, size_t pos_x, size_t pos_y, const EnemyStats &stats);
+  Enemy(EnemyType type, Position position, const EnemyStats &stats);
 
   int getGoldDrop() const;
+  EnemyType getEnemyType() const { return type; }
   virtual int getDamage() const;
   virtual int getTicksPerMove() const;
   virtual size_t getAttackRange() const;
@@ -46,14 +49,14 @@ public:
 
   bool isDead() const;
 
-  // TODO : revisar si esto es importante (lo puse para esqueletos sobretodo)
   virtual bool removeOnDeath() const;
 
   void tick() override;
 
   virtual Decision decide(const Sector &sector);
-  virtual void apply(Sector &sector, Position origin,
-                     const Decision &decision);
+  virtual void apply(Sector &sector, Position origin, const Decision &decision);
+
+  virtual std::unique_ptr<Item> dropItem() const { return nullptr; }
 
   EntityState entityState() const override {
     EntityState state = Entity::entityState();

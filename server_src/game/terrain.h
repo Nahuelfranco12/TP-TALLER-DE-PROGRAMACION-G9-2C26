@@ -3,6 +3,8 @@
 
 #include "game_constants.h"
 
+#include <vector>
+
 class Terrain {
 private:
   bool transitable;

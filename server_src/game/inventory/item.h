@@ -1,12 +1,13 @@
 #ifndef ITEM_H_
 #define ITEM_H_
 
-#include <variant>
 #include <memory>
+#include <variant>
 
 #include "../game_constants.h"
 
-using ItemSubtype = std::variant<AnimalType, MineralTypes, CropTypes, FurnitureType>;
+using ItemSubtype =
+    std::variant<AnimalType, MineralTypes, CropTypes, FurnitureType>;
 
 class Item {
 private:
@@ -20,7 +21,7 @@ public:
   virtual ~Item() = default;
 
   double getPrice() const { return this->price; }
-  virtual double priceMultiplier() const {return 1.0;} 
+  virtual double priceMultiplier() const { return 1.0; }
   ItemType getType() const { return this->type; }
   const ItemSubtype &getSubtype() const { return subtype; }
 
@@ -34,8 +35,9 @@ public:
   }
 
   bool isSameProduct(const Item &other) const {
-    return getType() == other.getType() && subtypeToInt() == other.subtypeToInt();
-  } 
+    return getType() == other.getType() &&
+           subtypeToInt() == other.subtypeToInt();
+  }
 
   virtual bool isTransferable() const { return true; }
 };

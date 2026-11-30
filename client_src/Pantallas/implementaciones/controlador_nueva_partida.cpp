@@ -1,8 +1,8 @@
 #include "controlador_nueva_partida.h"
 #include "constantes_pantallas.h"
 #include "ui_pantalla.h"
-#include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPixmap>
 
 ControladorNuevaPartida::ControladorNuevaPartida(
@@ -14,10 +14,7 @@ ControladorNuevaPartida::ControladorNuevaPartida(
   listaMundos = new ListaSeleccionable(ui.contenedorMundos, this);
 
   connect(&navegador, &NavegadorPaginas::seAbrioPagina, this,
-          [this](QWidget *pagina) {
-            if (pagina == this->ui.pageNuevaPartida && !mundosCargados)
-              pedirYMostrarMundos();
-          });
+          &ControladorNuevaPartida::alAbrirPagina);
 
   ui.botonSiguienteNuevaPartida->setEnabled(false);
 
@@ -29,19 +26,21 @@ ControladorNuevaPartida::ControladorNuevaPartida(
   listaMundos->setAccionAlSeleccionarTarjeta(
       [this]() { actualizarEstadoBotonAvanzar(); });
 
-  connect(ui.botonSiguienteNuevaPartida, &QPushButton::clicked, this, [this]() {
-    this->datosPartida.modo = ModoPartida::Nueva;
-    this->datosPartida.nombrePartida =
-        this->ui.campoNombrePartida->text().trimmed();
-    this->datosPartida.idMundo = listaMundos->idTarjetaSeleccionada();
-    for (const MundoMock &mundo : mundosDisponibles) {
-      if (mundo.nombreMundo == this->datosPartida.idMundo) {
-        this->datosPartida.rutaMapa = mundo.rutaMapa;
-        break;
-      }
-    }
-    this->navegador.irAPagina(this->ui.pageCustomizarPersonaje);
-  });
+  connect(ui.botonSiguienteNuevaPartida, &QPushButton::clicked, this,
+          &ControladorNuevaPartida::avanzarACustomizarPersonaje);
+}
+
+void ControladorNuevaPartida::alAbrirPagina(QWidget *pagina) {
+  // TODO: revisar ya que saque la condicion && !mundosCargados
+  if (pagina == ui.pageNuevaPartida)
+    pedirYMostrarMundos();
+}
+
+void ControladorNuevaPartida::avanzarACustomizarPersonaje() {
+  datosPartida.modo = ModoPartida::Nueva;
+  datosPartida.nombrePartida = ui.campoNombrePartida->text().trimmed();
+  datosPartida.rutaMapa = listaMundos->idTarjetaSeleccionada();
+  navegador.irAPagina(ui.pageCustomizarPersonaje);
 }
 
 void ControladorNuevaPartida::actualizarEstadoBotonAvanzar() {
@@ -51,16 +50,16 @@ void ControladorNuevaPartida::actualizarEstadoBotonAvanzar() {
 }
 
 void ControladorNuevaPartida::pedirYMostrarMundos() {
-  mundosDisponibles = servicio.pedirMundosDisponibles();
-
   QList<DatosTarjeta> tarjetas;
-  for (const MundoMock &mundo : mundosDisponibles) {
-    tarjetas.append(DatosTarjeta{mundo.nombreMundo, QPixmap(),
-                                 mundo.nombreMundo, QString(), QString(),
-                                 TEXTO_ELEGIR_MUNDO});
+  for (const MundoMock &mundo : servicio.pedirMundosDisponibles()) {
+    tarjetas.append(DatosTarjeta{mundo.rutaMapa, QPixmap(), mundo.nombreMundo,
+                                 QString(), QString(), TEXTO_ELEGIR_MUNDO});
   }
-
   listaMundos->cargarTarjetas(tarjetas);
+  if (tarjetas.isEmpty()) {
+    QMessageBox::warning(&ventana, TITULO_ERROR_MUNDOS, ERROR_LOBBY_MUNDOS);
+    return;
+  }
   mundosCargados = true;
 }
 

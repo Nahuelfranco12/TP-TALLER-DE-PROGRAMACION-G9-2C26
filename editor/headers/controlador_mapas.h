@@ -40,10 +40,15 @@ private:
   void manejarClickEnCelda(MapaZona<T> &zona, VistaZona *vista, int x, int y,
                            Qt::MouseButton boton);
   template <typename T>
-  void colocarElementoSeleccionadEnCelda(MapaZona<T> &zona, VistaZona *vista,
-                                         int x, int y);
+  void colocarElementoSeleccionadoEnCelda(MapaZona<T> &zona, VistaZona *vista,
+                                          int x, int y);
 
   void validarYExportarMapa();
+
+  void volverAlInicio();
+  void alCambiarPestania(int indice);
+  void alAbrirPagina(QWidget *pagina);
+  void actualizarNombreMundo(const QString &texto);
 };
 
 #endif // CONTROLADOR_MAPAS_H_

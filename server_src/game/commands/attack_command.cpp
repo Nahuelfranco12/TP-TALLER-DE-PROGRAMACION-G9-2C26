@@ -1,6 +1,9 @@
 #include "attack_command.h"
 
 #include "../entities/enemies/enemy.h"
+#include "../entities/enemies/orc.h"
+#include "../sets/set_fight.h"
+#include "../world.h"
 
 void AttackCommand::execute(World &world) {
   Player *player = world.getPlayer(this->playerId);
@@ -36,5 +39,48 @@ void AttackCommand::execute(World &world) {
   if (!enemy)
     return;
 
-  player->attack(*enemy);
+  EnemyType enemyType = enemy->getEnemyType();
+
+  int orcGroupId = -1;
+  if (enemyType == EnemyType::ORC) {
+    const Orc *orc = dynamic_cast<Orc *>(enemy);
+    if (orc)
+      orcGroupId = orc->getGroupId();
+  }
+
+  SetFight *fightSet = nullptr;
+  for (const auto &set : world.getSets()) {
+    if (set->type() == SetType::FIGHT) {
+      fightSet = dynamic_cast<SetFight *>(set.get());
+      break;
+    }
+  }
+
+  bool wasComplete = fightSet ? fightSet->isComplete() : false;
+
+  if (player->attack(*enemy)) {
+    if (fightSet) {
+      switch (enemyType) {
+      case EnemyType::SKELETON:
+        fightSet->recordSkeletonKill(sector->getId());
+        break;
+      case EnemyType::VAMPIRE_MALE:
+      case EnemyType::VAMPIRE_FEMALE:
+        fightSet->recordVampireKill(enemy);
+        break;
+      case EnemyType::ORC:
+        if (orcGroupId >= 0)
+          fightSet->recordOrcKill(orcGroupId);
+        break;
+      default:
+        break;
+      }
+
+      if (!wasComplete && fightSet->isComplete() &&
+          !fightSet->isRewardApplied()) {
+        world.applySetReward(SetType::FIGHT);
+        fightSet->markRewardApplied();
+      }
+    }
+  }
 }

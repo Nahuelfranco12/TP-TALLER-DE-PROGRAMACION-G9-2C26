@@ -48,10 +48,13 @@ public:
   void send_interact_dto(const InteractDto &dto);
   void send_place_dto(const PlaceDto &dto);
   void send_chest_move_dto(const ChestMoveDto &dto);
+  void send_confirm_day();
+  void send_redeem_set_dto(const RedeemSetDto &dto);
   void send_water_cheat(const WaterDto &dto);
   void send_growth_cheat();
   void send_end_day_cheat();
   void send_enemies_damage_cheat();
+  void send_complete_sets_cheat();
 
   // Protocolo de menú
   void send_create_match(const std::string &name, const std::string &map_path);
@@ -63,6 +66,11 @@ public:
   std::vector<MatchInfoDto> receive_match_list();
   std::vector<MapInfoDto> receive_map_list();
   bool receive_join_result();
+  void send_list_saved_matches();
+  void send_list_saved_matches(const std::string &player_name);
+  void send_resume_match(const std::string &code);
+  std::vector<SavedMatchInfoDto> receive_saved_match_list();
+  bool receive_resume_result();
 
   void shutdown();
 };
