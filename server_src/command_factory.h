@@ -32,6 +32,7 @@
 #include "./game/commands/cheats/energy_cheat_command.h"
 #include "./game/commands/cheats/run_cheat_command.h"
 #include "./game/commands/cheats/cheat_enemies_damage_command.h"
+#include "./game/commands/cheats/cheat_complete_sets_command.h"
 
 #include "./game/commands/chat/buy_command.h"
 #include "./game/commands/chat/catalog_command.h"
@@ -62,7 +63,8 @@ public:
   std::unique_ptr<Command> create_cheat_growth(int player_id);
   std::unique_ptr<Command> create_cheat_end_day(int player_id);
   std::unique_ptr<Command> create_cheat_enemies_damage(int player_id);
-  std::unique_ptr<Command> create_confirm_day(int player_id);
+  std::unique_ptr<Command> create_cheat_complete_sets(int player_id);
+  std::unique_ptr<Command> create_confirm_day();
 };
 
 #endif // COMMAND_FACTORY_H_

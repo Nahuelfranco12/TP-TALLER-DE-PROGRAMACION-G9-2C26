@@ -185,6 +185,18 @@ void World::growthCheatAll() {
     sector->growthCheatAll();
 }
 
+void World::cheatCompleteAllSets() {
+  for (const auto &set : sets) {
+    bool wasComplete = set->isComplete();
+    set->cheatComplete();
+    if (!wasComplete && rewardedSets.count(set->type()) == 0)
+      applySetReward(set->type());
+  }
+  moneySetRewardPending = false;
+  moneySetRewardActive = true;
+  gameFinished = true;
+}
+
 bool World::allPlayersDoneForTheDay() const {
   if (players.empty())
     return false;

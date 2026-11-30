@@ -96,6 +96,7 @@ public:
   void growthCheatAll();
   void endDayCheat();
   void cavernCheat();
+  void cheatCompleteAllSets();
 
 
   bool allPlayersDoneForTheDay() const;
