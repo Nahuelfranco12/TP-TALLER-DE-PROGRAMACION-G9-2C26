@@ -59,25 +59,24 @@ bool Sector::isEmpty(Position pos) const {
 }
 
 bool Sector::assignBuildingOwner(BuildingType type, int ownerId) {
-    for (Building &building : buildings) {
-        if (building.type == type) {
-            if (building.ownerId != INVALID_PLAYER_ID &&
-                building.ownerId != ownerId)
-                return false;
+  for (Building &building : buildings) {
+    if (building.type == type) {
+      if (building.ownerId != INVALID_PLAYER_ID && building.ownerId != ownerId)
+        return false;
 
-            building.ownerId = ownerId;
-            return true;
-        }
+      building.ownerId = ownerId;
+      return true;
     }
-    return false;
+  }
+  return false;
 }
 
 std::optional<Building> Sector::findBuilding(BuildingType type) const {
-    for (const Building &building : buildings) {
-        if (building.type == type)
-            return building;
-    }
-    return std::nullopt;
+  for (const Building &building : buildings) {
+    if (building.type == type)
+      return building;
+  }
+  return std::nullopt;
 }
 
 bool Sector::placeBuilding(const Building &building) {
@@ -89,8 +88,9 @@ bool Sector::placeBuilding(const Building &building) {
   for (size_t dx = 0; dx < building.width; dx++)
     for (size_t dy = 0; dy < building.height; dy++) {
       Position p{building.topLeft.x + dx, building.topLeft.y + dy};
-      if (p == building.door) continue;
-        blockTile(p, TerrainType::HOUSE);
+      if (p == building.door)
+        continue;
+      blockTile(p, TerrainType::HOUSE);
     }
 
   buildings.push_back(building);
@@ -103,8 +103,7 @@ bool Sector::tryAddEntity(std::unique_ptr<Entity> &entity, Position pos) {
       return false;
 
     trap->setPosition(pos);
-    std::unique_ptr<Trap> trapEntity(
-        static_cast<Trap *>(entity.release()));
+    std::unique_ptr<Trap> trapEntity(static_cast<Trap *>(entity.release()));
     auto [it, inserted] = this->traps.try_emplace(pos, std::move(trapEntity));
     return inserted;
   }
@@ -171,7 +170,7 @@ bool Sector::findFreePosition(Position &freePosition) const {
       Position pos(x, y);
       if (this->tiles[x][y].isTransitable() &&
           this->entities.find(pos) == this->entities.end() &&
-            this->traps.find(pos) == this->traps.end()) {
+          this->traps.find(pos) == this->traps.end()) {
         freePosition = pos;
         return true;
       }
@@ -211,18 +210,21 @@ SectorState Sector::state() const {
   for (size_t x = 0; x < width; ++x)
     for (size_t y = 0; y < height; ++y) {
       const Terrain &terrain = tiles[x][y];
-        auto door = this->doors.find(Position(x, y));
-        bool isDoor = door != this->doors.end();
-      state.tiles[x][y] = {
-          terrain.getTerrainType(), terrain.getTerrainDecoration(), terrain.isTransitable(), terrain.isArable(),
-            isDoor, isDoor ? door->second->getDoorType() : VillageEntry,
-          terrain.isTilled()};
+      auto door = this->doors.find(Position(x, y));
+      bool isDoor = door != this->doors.end();
+      state.tiles[x][y] = {terrain.getTerrainType(),
+                           terrain.getTerrainDecoration(),
+                           terrain.isTransitable(),
+                           terrain.isArable(),
+                           isDoor,
+                           isDoor ? door->second->getDoorType() : VillageEntry,
+                           terrain.isTilled()};
     }
 
   state.buildings.reserve(buildings.size());
   for (const auto &b : buildings)
-    state.buildings.push_back({b.type, b.topLeft, b.width, b.height,
-                              b.door, b.interior, b.ownerId});
+    state.buildings.push_back(
+        {b.type, b.topLeft, b.width, b.height, b.door, b.interior, b.ownerId});
 
   return state;
 }

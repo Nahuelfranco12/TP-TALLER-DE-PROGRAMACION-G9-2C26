@@ -14,7 +14,8 @@ void BuyCommand::trade(World &world, Player &player, const Merchant &merchant) {
 
   const Offer *offer = merchant.findSale(productName);
   if (!offer) {
-    reply(world, merchant, "No vendo " + productName + ". Mira /consultar_catalogo");
+    reply(world, merchant,
+          "No vendo " + productName + ". Mira /consultar_catalogo");
     return;
   }
 
@@ -34,7 +35,9 @@ void BuyCommand::trade(World &world, Player &player, const Merchant &merchant) {
     return;
   }
 
-  std::string message = "Te vendi " + std::to_string(bought) + " " + productName + " por $" + std::to_string(unitPrice * bought);
+  std::string message = "Te vendi " + std::to_string(bought) + " " +
+                        productName + " por $" +
+                        std::to_string(unitPrice * bought);
   if (bought < amount)
     message += " (no entraban mas)";
   reply(world, merchant, message);

@@ -9,7 +9,7 @@ private:
   int playerId;
 
 public:
-  CheatCompleteSetsCommand(int playerId) : playerId(playerId) {}
+  explicit CheatCompleteSetsCommand(int playerId) : playerId(playerId) {}
 
   void execute(World &world) override;
 };

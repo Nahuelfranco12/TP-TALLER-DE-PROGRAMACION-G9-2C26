@@ -53,7 +53,7 @@ uint16_t Protocol::receive_u16() {
 uint32_t Protocol::receive_u32() {
   std::uint32_t net = 0;
   int recvd = skt.recvall(&net, sizeof(net));
-  
+
   if (recvd == 0)
     throw std::runtime_error(SOCKET_CLOSE_RECEIVE_ERROR);
   return ntohl(net);

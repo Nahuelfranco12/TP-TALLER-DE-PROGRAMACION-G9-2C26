@@ -4,9 +4,12 @@
 #include "item.h"
 #include "placeable.h"
 
+#include <memory>
+
 class AnimalItem : public Item, public Placeable {
 private:
-    AnimalType animalType;
+  AnimalType animalType;
+
 public:
   AnimalItem(double price, AnimalType animalType)
       : Item(price, ItemType::ANIMAL, animalType), animalType(animalType) {}

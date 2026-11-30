@@ -11,16 +11,13 @@ public:
 
   bool removeOnDeath() const override { return false; }
 
-  size_t getAttackRange() const override {
-    return stats.sightRange;
-  }
+  size_t getAttackRange() const override { return stats.sightRange; }
 
   void tick() override {
     Enemy::tick();
     if (!isDead())
-        restoreHits(this->stats.maxLife);
+      restoreHits(this->stats.maxLife);
   }
-
 };
 
 #endif // SKULL_H_

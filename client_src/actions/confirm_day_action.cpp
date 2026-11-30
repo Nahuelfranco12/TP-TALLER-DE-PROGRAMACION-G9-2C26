@@ -3,5 +3,5 @@
 ConfirmDayAction::ConfirmDayAction() {}
 
 void ConfirmDayAction::send_by(ClientProtocol &protocol) const {
-    protocol.send_confirm_day();
+  protocol.send_confirm_day();
 }

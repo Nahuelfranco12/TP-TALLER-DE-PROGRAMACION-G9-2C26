@@ -1,8 +1,8 @@
 #ifndef SET_H_
 #define SET_H_
 
-#include "server_src/game/game_constants.h"
 #include "../../world_state.h"
+#include "server_src/game/game_constants.h"
 
 #include <cstddef>
 #include <variant>
@@ -13,7 +13,8 @@ struct GoalProgress {
   size_t current = 0;
 };
 
-using GoalTypes = std::variant<AnimalType, CropTypes, EnemyType, MineralTypes, MoneyType>;
+using GoalTypes =
+    std::variant<AnimalType, CropTypes, EnemyType, MineralTypes, MoneyType>;
 
 class Set {
 public:

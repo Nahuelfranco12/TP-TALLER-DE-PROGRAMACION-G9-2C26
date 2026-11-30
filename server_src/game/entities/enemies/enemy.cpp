@@ -17,7 +17,6 @@ int Enemy::getTicksPerMove() const { return stats.ticksPerMove; }
 
 size_t Enemy::getAttackRange() const { return 1; }
 
-
 bool Enemy::isDead() const { return getHitsLeft() == 0; }
 
 bool Enemy::removeOnDeath() const { return true; }
@@ -74,8 +73,7 @@ Decision Enemy::decide(const Sector &sector) {
   return Decision{DecisionType::MOVE, direction};
 }
 
-void Enemy::apply(Sector &sector, Position origin,
-                  const Decision &decision) {
+void Enemy::apply(Sector &sector, Position origin, const Decision &decision) {
   if (isDead())
     return;
 

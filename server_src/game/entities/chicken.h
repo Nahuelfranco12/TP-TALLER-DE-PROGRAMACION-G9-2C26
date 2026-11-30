@@ -14,7 +14,7 @@ private:
   size_t ticksToBeReady;
 
 public:
-  Chicken(Position position, size_t progress = 0)
+  explicit Chicken(Position position, size_t progress = 0)
       : Animal(position, AnimalType::CHICKEN), progress(progress),
         ticksToBeReady(TICKS_FOR_EGG) {}
 

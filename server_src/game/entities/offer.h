@@ -12,4 +12,4 @@ struct Offer {
   std::unique_ptr<Item> sample;
 };
 
-#endif // OFFER_H_  
+#endif // OFFER_H_

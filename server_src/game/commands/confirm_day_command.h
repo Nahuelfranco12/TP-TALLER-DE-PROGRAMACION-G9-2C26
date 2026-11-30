@@ -6,7 +6,8 @@
 
 class ConfirmDayCommand : public Command {
 private:
-    int playerId;
+  int playerId;
+
 public:
   explicit ConfirmDayCommand(int playerId) : playerId(playerId) {}
   void execute(World &world) override { world.addADayConfirmation(playerId); }

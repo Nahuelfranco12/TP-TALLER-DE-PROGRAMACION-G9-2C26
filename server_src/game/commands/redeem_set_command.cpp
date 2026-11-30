@@ -49,7 +49,8 @@ void RedeemSetCommand::execute(World &world) {
     return;
 
   const Item *item = inventory.itemAt(this->slotIndex);
-  if (!item || inventory.countAt(this->slotIndex) < static_cast<size_t>(this->amount))
+  if (!item ||
+      inventory.countAt(this->slotIndex) < static_cast<size_t>(this->amount))
     return;
 
   GoalTypes goal = GoalTypes(MineralTypes::GOLD);

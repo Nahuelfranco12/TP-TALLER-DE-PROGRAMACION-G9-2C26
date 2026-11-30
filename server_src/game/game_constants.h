@@ -186,7 +186,8 @@
 #define SET_FIGHT_COUNT_SKELETON 3
 #define SET_FIGHT_COUNT_VAMPIRE 2
 #define SET_FIGHT_COUNT_ORC 4
-#define SET_FIGHT_COUNT_SKULL 1 // sin haber recibido daño de ningun enemigo de la sala
+#define SET_FIGHT_COUNT_SKULL                                                  \
+  1 // sin haber recibido daño de ningun enemigo de la sala
 #define SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT 25
 
 #define SET_MONEY_COUNT_GOLD 10000
@@ -220,9 +221,37 @@ enum IdSector {
 };
 
 enum TerrainType { DIRT, GRASS, GROUND, WOOD, HOUSE };
-enum TerrainDecoration { NONE, Tree1, Tree2, Tree3, TreeRounded, TreeBig, Log, Stump, Stone, StoneGray, StoneGrayBig, WaterDeco, MailboxRed, MailboxBlue, MailBoxGray, BlankSign, Barrel, SkullDeco, Bone, Ruins, Torch, Candle, Shield, Pit, LanternOrange, LanternBlue,Bench };
+enum TerrainDecoration {
+  NONE,
+  Tree1,
+  Tree2,
+  Tree3,
+  TreeRounded,
+  TreeBig,
+  Log,
+  Stump,
+  Stone,
+  StoneGray,
+  StoneGrayBig,
+  WaterDeco,
+  MailboxRed,
+  MailboxBlue,
+  MailBoxGray,
+  BlankSign,
+  Barrel,
+  SkullDeco,
+  Bone,
+  Ruins,
+  Torch,
+  Candle,
+  Shield,
+  Pit,
+  LanternOrange,
+  LanternBlue,
+  Bench
+};
 
-enum DoorType { VillageEntry, CavernEntry, CavernExit, FarmExit, Stairs  };
+enum DoorType { VillageEntry, CavernEntry, CavernExit, FarmExit, Stairs };
 
 enum class BuildingType {
   CABIN_PLAYER_1,
@@ -241,15 +270,46 @@ enum class AnimalType { COW, CHICKEN };
 
 enum class DaySpeed { SLOW, MEDIUM, FAST };
 
-enum class ItemType { MINERAL, SEED, DECORATION_PRODUCT, CROP, ANIMAL_PRODUCT, ANIMAL, FURNITURE };
+enum class ItemType {
+  MINERAL,
+  SEED,
+  DECORATION_PRODUCT,
+  CROP,
+  ANIMAL_PRODUCT,
+  ANIMAL,
+  FURNITURE
+};
 
-enum class FurnitureType { BED, CHEST, CHAIR, TABLE, NIGHTSTAND, FIREPLACE, VASE, SOFA, CRATE, BARREL, FLOWER_POT, SUNFLOWER, WELL };
+enum class FurnitureType {
+  BED,
+  CHEST,
+  CHAIR,
+  TABLE,
+  NIGHTSTAND,
+  FIREPLACE,
+  VASE,
+  SOFA,
+  CRATE,
+  BARREL,
+  FLOWER_POT,
+  SUNFLOWER,
+  WELL
+};
 
 enum class AvailableTools { SWORD, PICKAXE, SHOVEL, WATERING_CAN };
 
 enum class MineralTypes { COAL, LAPIZLAZULI, IRON, GOLD };
 
-enum class EntityTypes { PLAYER, ANIMAL, MINERAL, ENEMY, NPC, CROP, BED, FURNITURE };
+enum class EntityTypes {
+  PLAYER,
+  ANIMAL,
+  MINERAL,
+  ENEMY,
+  NPC,
+  CROP,
+  BED,
+  FURNITURE
+};
 
 enum class MerchantType { PIERRE, CLINT, ROBIN, MARNIE };
 

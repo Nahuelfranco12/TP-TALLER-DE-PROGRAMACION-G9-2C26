@@ -4,9 +4,9 @@
 #include <cstddef>
 #include <memory>
 
-#include "../../inventory/item.h"
 #include "../../decision.h"
 #include "../../game_constants.h"
+#include "../../inventory/item.h"
 #include "../entity.h"
 #include "../hittable.h"
 
@@ -54,8 +54,7 @@ public:
   void tick() override;
 
   virtual Decision decide(const Sector &sector);
-  virtual void apply(Sector &sector, Position origin,
-                     const Decision &decision);
+  virtual void apply(Sector &sector, Position origin, const Decision &decision);
 
   virtual std::unique_ptr<Item> dropItem() const { return nullptr; }
 

@@ -116,6 +116,7 @@
 #define ERROR_LOBBY_ENTRAR_CREADA "Se creó la partida, pero no se pudo entrar."
 #define ERROR_LOBBY_SIN_MODO "No se eligió cómo jugar la partida."
 #define ERROR_LOBBY_RETOMAR "No se pudo retomar la partida."
-#define ERROR_LOBBY_MUNDOS "No hay mundos disponibles o se perdió la conexión con el servidor."
+#define ERROR_LOBBY_MUNDOS                                                     \
+  "No hay mundos disponibles o se perdió la conexión con el servidor."
 
 #endif // CONSTANTES_PANTALLAS_H_

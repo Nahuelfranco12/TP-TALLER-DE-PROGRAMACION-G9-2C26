@@ -9,8 +9,7 @@ private:
 
 public:
   Skeleton(Position position, EnemyStats skeletonStats)
-      : Enemy(EnemyType::SKELETON, position, skeletonStats),
-        ticksDead(0) {}
+      : Enemy(EnemyType::SKELETON, position, skeletonStats), ticksDead(0) {}
 
   bool removeOnDeath() const override { return false; }
 
@@ -24,7 +23,6 @@ public:
       ticksDead = 0;
     }
   }
-
 };
 
 #endif // SKELETON_H_

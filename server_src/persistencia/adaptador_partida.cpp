@@ -2,22 +2,23 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <map>
 #include <memory>
 #include <stdexcept>
 #include <utility>
 #include <variant>
 #include <vector>
 
-#include "../game/entities/bed.h"
-#include "../game/inventory/bed_item.h"
 #include "../game/cheatable/growth_cheat.h"
+#include "../game/entities/bed.h"
 #include "../game/entities/chest.h"
+#include "../game/entities/crop.h"
 #include "../game/entities/decoration.h"
+#include "../game/inventory/bed_item.h"
 #include "../game/inventory/item_factory.h"
 #include "constantes_persistencia.h"
 #include "ids_partida.h"
 #include "server_src/persistencia/partida_guardada.h"
-#include "../game/entities/crop.h"
 
 namespace {
 ItemSubtype subtipoDe(const ItemState &item) {
@@ -49,7 +50,8 @@ void actualizarCama(std::vector<CamaGuardada> &camas, CamaGuardada cama) {
   camas.push_back(std::move(cama));
 }
 
-void actualizarCamas(std::vector<CamaGuardada> &camas, const World &mundo, const WorldState &estado) {
+void actualizarCamas(std::vector<CamaGuardada> &camas, const World &mundo,
+                     const WorldState &estado) {
   const std::map<int, Player *> jugadores = mundo.getPlayers();
   for (const SectorState &sector : estado.sectors)
     for (const EntityState &entidad : sector.entities) {
@@ -59,7 +61,9 @@ void actualizarCamas(std::vector<CamaGuardada> &camas, const World &mundo, const
       auto duenio = jugadores.find(entidad.bed.ownerId);
       if (duenio == jugadores.end())
         continue;
-      actualizarCama(camas, CamaGuardada{duenio->second->getName(), sector.id, entidad.position.x, entidad.position.y});
+      actualizarCama(camas,
+                     CamaGuardada{duenio->second->getName(), sector.id,
+                                  entidad.position.x, entidad.position.y});
     }
 }
 
@@ -168,7 +172,8 @@ std::vector<DecoracionGuardada> decoracionesDe(const WorldState &estado) {
 
 AnimalGuardado animalGuardadoDe(const EntityState &entidad) {
   return AnimalGuardado{entidad.animal.type, entidad.position.x,
-                        entidad.position.y, entidad.animal.is_ready, entidad.animal.progress};
+                        entidad.position.y, entidad.animal.is_ready,
+                        entidad.animal.progress};
 }
 
 std::vector<AnimalGuardado> animalesDe(const WorldState &estado) {
@@ -293,7 +298,8 @@ void restaurarCultivo(Sector &granja, const CultivoGuardado &guardado) {
 void restaurarAnimal(World &mundo, Sector &granja,
                      const AnimalGuardado &guardado) {
   Position posicion(guardado.x, guardado.y);
-  if (!mundo.spawnAnimal(IdSector::FARM, posicion, guardado.tipo, guardado.progreso))
+  if (!mundo.spawnAnimal(IdSector::FARM, posicion, guardado.tipo,
+                         guardado.progreso))
     throw std::runtime_error(ERROR_ADAPTADOR_ANIMAL_OCUPADO);
   if (!guardado.listo)
     return;
@@ -356,7 +362,8 @@ void restaurarPartida(World &mundo, const PartidaGuardada &partida) {
     restaurarDecoracion(*granja, decoracion);
 }
 
-void restaurarCama(World &mundo, Player &jugador, const PartidaGuardada &partida) {
+void restaurarCama(World &mundo, Player &jugador,
+                   const PartidaGuardada &partida) {
   for (const CamaGuardada &cama : partida.camas) {
     if (cama.duenio != jugador.getName())
       continue;
@@ -366,7 +373,8 @@ void restaurarCama(World &mundo, Player &jugador, const PartidaGuardada &partida
     if (existente) {
       existente->setOwnerId(jugador.getId());
     } else {
-      std::unique_ptr<Entity> entidad = std::make_unique<Bed>(posicion, jugador.getId());
+      std::unique_ptr<Entity> entidad =
+          std::make_unique<Bed>(posicion, jugador.getId());
       if (!sector->tryAddEntity(entidad, posicion))
         return;
     }

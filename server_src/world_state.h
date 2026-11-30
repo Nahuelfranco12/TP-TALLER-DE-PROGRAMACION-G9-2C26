@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 struct ItemState {
@@ -111,7 +112,7 @@ struct EntityState {
   EnemyState enemy{};     // en caso de ser enemigo
   BedState bed{};
   DoorState door{};
-  MerchantState merchant{}; // en caso de ser comerciante.
+  MerchantState merchant{};   // en caso de ser comerciante.
   FurnitureState furniture{}; // en caso de ser mueble
   ChestState chest{};         // en caso de ser cofre
 

@@ -53,19 +53,32 @@ ItemTypeDto GameDtosBuilder::toDto(const ItemState &item) {
     return ItemTypeDto::ANIMAL_CHICKEN;
   case ItemType::FURNITURE:
     switch (static_cast<FurnitureType>(item.subtype)) {
-    case FurnitureType::BED: return ItemTypeDto::BED;
-    case FurnitureType::CHEST: return ItemTypeDto::CHEST;
-    case FurnitureType::CHAIR: return ItemTypeDto::CHAIR;
-    case FurnitureType::TABLE: return ItemTypeDto::TABLE;
-    case FurnitureType::NIGHTSTAND: return ItemTypeDto::NIGHTSTAND;
-    case FurnitureType::FIREPLACE: return ItemTypeDto::FIREPLACE;
-    case FurnitureType::VASE: return ItemTypeDto::VASE;
-    case FurnitureType::SOFA: return ItemTypeDto::SOFA;
-    case FurnitureType::CRATE: return ItemTypeDto::CRATE;
-    case FurnitureType::BARREL: return ItemTypeDto::BARREL;
-    case FurnitureType::FLOWER_POT: return ItemTypeDto::FLOWER_POT;
-    case FurnitureType::SUNFLOWER: return ItemTypeDto::SUNFLOWER;
-    case FurnitureType::WELL: return ItemTypeDto::WELL;
+    case FurnitureType::BED:
+      return ItemTypeDto::BED;
+    case FurnitureType::CHEST:
+      return ItemTypeDto::CHEST;
+    case FurnitureType::CHAIR:
+      return ItemTypeDto::CHAIR;
+    case FurnitureType::TABLE:
+      return ItemTypeDto::TABLE;
+    case FurnitureType::NIGHTSTAND:
+      return ItemTypeDto::NIGHTSTAND;
+    case FurnitureType::FIREPLACE:
+      return ItemTypeDto::FIREPLACE;
+    case FurnitureType::VASE:
+      return ItemTypeDto::VASE;
+    case FurnitureType::SOFA:
+      return ItemTypeDto::SOFA;
+    case FurnitureType::CRATE:
+      return ItemTypeDto::CRATE;
+    case FurnitureType::BARREL:
+      return ItemTypeDto::BARREL;
+    case FurnitureType::FLOWER_POT:
+      return ItemTypeDto::FLOWER_POT;
+    case FurnitureType::SUNFLOWER:
+      return ItemTypeDto::SUNFLOWER;
+    case FurnitureType::WELL:
+      return ItemTypeDto::WELL;
     }
     break;
   default:
@@ -124,23 +137,37 @@ std::optional<EntityTypeDto> GameDtosBuilder::toDto(const EntityState &e) {
     case EnemyType::SKULL_BLUE:
       return EntityTypeDto::SKULL_BLUE;
     case EnemyType::SKULL_GREEN:
-      return EntityTypeDto::SKULL_GREEN;    }
+      return EntityTypeDto::SKULL_GREEN;
+    }
     break;
   case EntityTypes::FURNITURE:
     switch (e.furniture.type) {
-    case FurnitureType::BED: return EntityTypeDto::BED;
-    case FurnitureType::CHEST: return EntityTypeDto::CHEST;
-    case FurnitureType::CHAIR: return EntityTypeDto::CHAIR;
-    case FurnitureType::TABLE: return EntityTypeDto::TABLE;
-    case FurnitureType::NIGHTSTAND: return EntityTypeDto::NIGHTSTAND;
-    case FurnitureType::FIREPLACE: return EntityTypeDto::FIREPLACE;
-    case FurnitureType::VASE: return EntityTypeDto::VASE;
-    case FurnitureType::SOFA: return EntityTypeDto::SOFA;
-    case FurnitureType::CRATE: return EntityTypeDto::CRATE;
-    case FurnitureType::BARREL: return EntityTypeDto::BARREL;
-    case FurnitureType::FLOWER_POT: return EntityTypeDto::FLOWER_POT;
-    case FurnitureType::SUNFLOWER: return EntityTypeDto::SUNFLOWER;
-    case FurnitureType::WELL: return EntityTypeDto::WELL;
+    case FurnitureType::BED:
+      return EntityTypeDto::BED;
+    case FurnitureType::CHEST:
+      return EntityTypeDto::CHEST;
+    case FurnitureType::CHAIR:
+      return EntityTypeDto::CHAIR;
+    case FurnitureType::TABLE:
+      return EntityTypeDto::TABLE;
+    case FurnitureType::NIGHTSTAND:
+      return EntityTypeDto::NIGHTSTAND;
+    case FurnitureType::FIREPLACE:
+      return EntityTypeDto::FIREPLACE;
+    case FurnitureType::VASE:
+      return EntityTypeDto::VASE;
+    case FurnitureType::SOFA:
+      return EntityTypeDto::SOFA;
+    case FurnitureType::CRATE:
+      return EntityTypeDto::CRATE;
+    case FurnitureType::BARREL:
+      return EntityTypeDto::BARREL;
+    case FurnitureType::FLOWER_POT:
+      return EntityTypeDto::FLOWER_POT;
+    case FurnitureType::SUNFLOWER:
+      return EntityTypeDto::SUNFLOWER;
+    case FurnitureType::WELL:
+      return EntityTypeDto::WELL;
     }
     break;
   case EntityTypes::NPC:
@@ -277,33 +304,60 @@ TerrainTypeDto GameDtosBuilder::toDto(TerrainType terrain) {
 
 TerrainDecorationDto GameDtosBuilder::toDto(TerrainDecoration decoration) {
   switch (decoration) {
-  case NONE: return NoneDto;
-  case Tree1: return Tree1Dto;
-  case Tree2: return Tree2Dto;
-  case Tree3: return Tree3Dto;
-  case TreeRounded: return TreeRoundedDto;
-  case TreeBig: return TreeBigDto;
-  case Log: return LogDto;
-  case Stump: return StumpDto;
-  case Stone: return StoneDto;
-  case StoneGray: return StoneGrayDto;
-  case StoneGrayBig: return StoneGrayBigDto;
-  case WaterDeco: return WaterDecoDto;
-  case MailboxRed: return MailboxRedDto;
-  case MailboxBlue: return MailboxBlueDto;
-  case MailBoxGray: return MailBoxGrayDto;
-  case BlankSign: return BlankSignDto;
-  case Barrel: return BarrelDto;
-  case SkullDeco: return SkullDecoDto;
-  case Bone: return BoneDto;
-  case Ruins: return RuinsDto;
-  case Torch: return TorchDto;
-  case Candle: return CandleDto;
-  case Shield: return ShieldDto;
-  case Pit: return PitDto;
-  case LanternOrange: return LanternOrangeDto;
-  case LanternBlue: return LanternBlueDto;
-  case Bench: return BenchDto;
+  case NONE:
+    return NoneDto;
+  case Tree1:
+    return Tree1Dto;
+  case Tree2:
+    return Tree2Dto;
+  case Tree3:
+    return Tree3Dto;
+  case TreeRounded:
+    return TreeRoundedDto;
+  case TreeBig:
+    return TreeBigDto;
+  case Log:
+    return LogDto;
+  case Stump:
+    return StumpDto;
+  case Stone:
+    return StoneDto;
+  case StoneGray:
+    return StoneGrayDto;
+  case StoneGrayBig:
+    return StoneGrayBigDto;
+  case WaterDeco:
+    return WaterDecoDto;
+  case MailboxRed:
+    return MailboxRedDto;
+  case MailboxBlue:
+    return MailboxBlueDto;
+  case MailBoxGray:
+    return MailBoxGrayDto;
+  case BlankSign:
+    return BlankSignDto;
+  case Barrel:
+    return BarrelDto;
+  case SkullDeco:
+    return SkullDecoDto;
+  case Bone:
+    return BoneDto;
+  case Ruins:
+    return RuinsDto;
+  case Torch:
+    return TorchDto;
+  case Candle:
+    return CandleDto;
+  case Shield:
+    return ShieldDto;
+  case Pit:
+    return PitDto;
+  case LanternOrange:
+    return LanternOrangeDto;
+  case LanternBlue:
+    return LanternBlueDto;
+  case Bench:
+    return BenchDto;
   }
   throw std::logic_error("TerrainDecoration sin DTO");
 }
@@ -332,22 +386,22 @@ std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
       for (size_t x = 0; x < sectorDto.width; ++x)
         for (size_t y = 0; y < sectorDto.height; ++y) {
           const TerrainState &t = sectorState.tiles[x][y];
-          sectorDto.sector[x][y] = {toDto(t.type), toDto(t.decoration),
-                                    t.transitable, t.arable, t.isDoor,
-                                    static_cast<DoorTypeDto>(t.doorType),
-                                    t.tilled};
+          sectorDto.sector[x][y] = {
+              toDto(t.type), toDto(t.decoration),
+              t.transitable, t.arable,
+              t.isDoor,      static_cast<DoorTypeDto>(t.doorType),
+              t.tilled};
         }
 
       sectorDto.buildings.reserve(sectorState.buildings.size());
       for (const BuildingState &building : sectorState.buildings) {
-        sectorDto.buildings.push_back(
-            {toDto(building.type),
-             {building.topLeft.x, building.topLeft.y},
-             building.width,
-             building.height,
-             {building.door.x, building.door.y},
-             toDtoSectorId(building.interior),
-             building.ownerId});
+        sectorDto.buildings.push_back({toDto(building.type),
+                                       {building.topLeft.x, building.topLeft.y},
+                                       building.width,
+                                       building.height,
+                                       {building.door.x, building.door.y},
+                                       toDtoSectorId(building.interior),
+                                       building.ownerId});
       }
 
       for (const EntityState &e : sectorState.entities) {
@@ -369,7 +423,7 @@ std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
                 static_cast<PlayerTShirtsDto>(playerState.outfit.tshirt);
             playerDto.outfit.pants =
                 static_cast<PlayerPantsDto>(playerState.outfit.pants);
-                
+
             playerDto.life = playerState.life;
             playerDto.energy = playerState.energy;
             playerDto.facing = playerState.facing;
@@ -414,7 +468,8 @@ std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
           if (e.chest.openedBy == clientId) {
             entityDto.chest.openedByMe = true;
             for (const ItemState &i : e.chest.inventory.items)
-              entityDto.chest.slots.push_back({i.count, toDto(i), static_cast<CropQualityDto>(i.quality)});
+              entityDto.chest.slots.push_back(
+                  {i.count, toDto(i), static_cast<CropQualityDto>(i.quality)});
           }
           sectorDto.entities[pos] = entityDto;
         }
@@ -452,7 +507,7 @@ std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
     setDto.completed = setState.completed;
     for (const SetGoalState &goal : setState.goals) {
       setDto.goals.push_back({goal.goal, static_cast<int>(goal.current),
-                             static_cast<int>(goal.target)});
+                              static_cast<int>(goal.target)});
     }
     sectorDto.sets.push_back(std::move(setDto));
   }
@@ -476,22 +531,22 @@ GameDtosBuilder::buildSectorMap(const WorldState &state,
       for (size_t x = 0; x < sectorDto.width; ++x)
         for (size_t y = 0; y < sectorDto.height; ++y) {
           const TerrainState &t = sectorState.tiles[x][y];
-          sectorDto.sector[x][y] = {toDto(t.type), toDto(t.decoration),
-                                    t.transitable, t.arable, t.isDoor,
-                                    static_cast<DoorTypeDto>(t.doorType),
-                                    t.tilled};
+          sectorDto.sector[x][y] = {
+              toDto(t.type), toDto(t.decoration),
+              t.transitable, t.arable,
+              t.isDoor,      static_cast<DoorTypeDto>(t.doorType),
+              t.tilled};
         }
 
       sectorDto.buildings.reserve(sectorState.buildings.size());
       for (const BuildingState &building : sectorState.buildings) {
-        sectorDto.buildings.push_back(
-            {toDto(building.type),
-             {building.topLeft.x, building.topLeft.y},
-             building.width,
-             building.height,
-             {building.door.x, building.door.y},
-             toDtoSectorId(building.interior),
-             building.ownerId});
+        sectorDto.buildings.push_back({toDto(building.type),
+                                       {building.topLeft.x, building.topLeft.y},
+                                       building.width,
+                                       building.height,
+                                       {building.door.x, building.door.y},
+                                       toDtoSectorId(building.interior),
+                                       building.ownerId});
       }
       break;
     }

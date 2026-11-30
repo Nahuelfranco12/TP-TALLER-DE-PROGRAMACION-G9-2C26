@@ -119,6 +119,7 @@
 #define ERROR_ADAPTADOR_DECORACION_OCUPADA                                     \
   "No se pudo restaurar una decoración: la celda está ocupada"
 #define ERROR_ADAPTADOR_ITEM_SIN_PRECIO "Item sin precio"
-#define ERROR_ADAPTADOR_CULTIVO_OCUPADO "No se pudo restaurar un cultivo: la celda está ocupada"
+#define ERROR_ADAPTADOR_CULTIVO_OCUPADO                                        \
+  "No se pudo restaurar un cultivo: la celda está ocupada"
 
 #endif // CONSTANTES_PERSISTENCIA_H_

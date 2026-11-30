@@ -4,8 +4,7 @@
 
 #include <stdexcept>
 
-SetGold::SetGold()
-    : goals({{MoneyType::GOLD, {SET_MONEY_COUNT_GOLD, 0}}}) {}
+SetGold::SetGold() : goals({{MoneyType::GOLD, {SET_MONEY_COUNT_GOLD, 0}}}) {}
 
 void SetGold::cheatComplete() {
   for (auto &[type, goal] : goals) {

@@ -188,8 +188,8 @@ void ControladorMapas::manejarClickEnCelda(MapaZona<T> &zona, VistaZona *vista,
 
 template <typename T>
 void ControladorMapas::colocarElementoSeleccionadoEnCelda(MapaZona<T> &zona,
-                                                         VistaZona *vista,
-                                                         int x, int y) {
+                                                          VistaZona *vista,
+                                                          int x, int y) {
   QListWidgetItem *item = ui.paletaAssets->currentItem();
   if (item == nullptr) {
     QToolTip::showText(QCursor::pos(), TEXTO_ELEGIR_ELEMENTO, vista);

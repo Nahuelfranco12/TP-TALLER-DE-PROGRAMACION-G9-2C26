@@ -5,16 +5,17 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <vector>
 
 #include "../world_state.h"
 #include "./entities/animal.h"
 #include "./entities/player.h"
 #include "./sectors/sector.h"
+#include "entities/bed.h"
 #include "game_constants.h"
 #include "position.h"
-#include "sectors/farm_sector.h"
 #include "sectors/cabin_sector.h"
-#include "entities/bed.h"
+#include "sectors/farm_sector.h"
 #include "sets/set.h"
 #include "sets/set_animal.h"
 #include "sets/set_crop.h"
@@ -52,8 +53,10 @@ private:
   void applySetAnimalReward();
 
 public:
-  explicit World(const std::string& name, const std::string& code, size_t dayNumber = 1)
-      : name(name), code(code), speed(DaySpeed::MEDIUM), dayTick(0), dayNumber(dayNumber) {
+  explicit World(const std::string &name, const std::string &code,
+                 size_t dayNumber = 1)
+      : name(name), code(code), speed(DaySpeed::MEDIUM), dayTick(0),
+        dayNumber(dayNumber) {
     sets.push_back(std::make_unique<SetCrop>());
     sets.push_back(std::make_unique<SetMetal>());
     sets.push_back(std::make_unique<SetAnimal>());
@@ -72,18 +75,19 @@ public:
   void createCabins();
 
   /*
-  * Entities
-  */
+   * Entities
+   */
   void addPlayer(int id, const std::string &name, PlayerOutfit outfit,
                  IdSector idSector);
   void removePlayer(int id);
-  bool spawnAnimal(IdSector sectorId, Position pos, AnimalType type, size_t progress = 0);
+  bool spawnAnimal(IdSector sectorId, Position pos, AnimalType type,
+                   size_t progress = 0);
   bool spawnEnemy(IdSector sectorId, Position pos, EnemyType type);
   bool spawnMerchant(IdSector sectorId, Position pos, MerchantType type);
 
   /*
-  * getters
-  */
+   * getters
+   */
   Player *getPlayer(int id);
   const std::map<int, Player *> getPlayers() const;
   Sector *getSector(IdSector id);
@@ -91,19 +95,18 @@ public:
   size_t getCabinCount() const;
 
   /*
-  * Cheats
-  */
+   * Cheats
+   */
   void growthCheatAll();
   void endDayCheat();
   void cavernCheat();
   void cheatCompleteAllSets();
 
-
   bool allPlayersDoneForTheDay() const;
 
   /*
-  * Chat
-  */
+   * Chat
+   */
   void addChat(const ChatMessageState &message);
   void clearChat();
   Player *getPlayerByName(const std::string &name);
@@ -114,8 +117,8 @@ public:
 
   void addADayConfirmation(int playerId);
   /*
-  * State
-  */
+   * State
+   */
   GameTime currentTime() const;
   WorldState state() const;
   const std::vector<std::unique_ptr<Set>> &getSets() const { return sets; }
@@ -126,8 +129,9 @@ public:
   bool isMoneySetRewardActive() const { return moneySetRewardActive; }
   bool isMarketDiscountActive() const { return moneySetRewardActive; }
   double buyPriceMultiplier() const {
-    return moneySetRewardActive ? (100.0 - SET_MONEY_RECOMPENSE_DISCOUNT) / 100.0
-                                : 1.0;
+    return moneySetRewardActive
+               ? (100.0 - SET_MONEY_RECOMPENSE_DISCOUNT) / 100.0
+               : 1.0;
   }
   double sellPriceMultiplier() const {
     return moneySetRewardActive

@@ -2,10 +2,10 @@
 
 #include <chrono>
 #include <exception>
+#include <iostream>
 #include <memory>
 #include <thread>
 #include <utility>
-#include <iostream>
 
 #include "editor_parser/editor_parser.h"
 #include "persistencia/adaptador_partida.h"
@@ -56,26 +56,23 @@ void Gameloop::restore_new_players() {
 }
 
 void Gameloop::setupFarm() {
-  auto farm = std::make_unique<FarmSector>(SECTOR_DIMENSION_1, SECTOR_DIMENSION_2);
+  auto farm =
+      std::make_unique<FarmSector>(SECTOR_DIMENSION_1, SECTOR_DIMENSION_2);
   this->world.addSector(std::move(farm));
 }
 
 void Gameloop::setupVillage() {
-  //TODO : SACAR POSICIONES HARDCODEADAS
+  // TODO : SACAR POSICIONES HARDCODEADAS
   this->world.addSector(
-    std::make_unique<VillageSector>(SECTOR_DIMENSION_2, SECTOR_DIMENSION_1));
+      std::make_unique<VillageSector>(SECTOR_DIMENSION_2, SECTOR_DIMENSION_1));
 
-  this->world.spawnMerchant(IdSector::VILLAGE,
-                            Position(0, 0),
+  this->world.spawnMerchant(IdSector::VILLAGE, Position(0, 0),
                             MerchantType::PIERRE);
-  this->world.spawnMerchant(IdSector::VILLAGE,
-                            Position(7, 0),
+  this->world.spawnMerchant(IdSector::VILLAGE, Position(7, 0),
                             MerchantType::CLINT);
-  this->world.spawnMerchant(IdSector::VILLAGE,
-                            Position(0, 7),
+  this->world.spawnMerchant(IdSector::VILLAGE, Position(0, 7),
                             MerchantType::ROBIN);
-  this->world.spawnMerchant(IdSector::VILLAGE,
-                            Position(7, 7),
+  this->world.spawnMerchant(IdSector::VILLAGE, Position(7, 7),
                             MerchantType::MARNIE);
 }
 
@@ -86,8 +83,8 @@ void Gameloop::addWorldSectors() {
   world.addDoor(IdSector::FARM, IdSector::VILLAGE, Position(0, 15),
                 Position(0, 15));
 
-  this->world.addSector(
-      std::make_unique<CommunityCenterSector>(COMMUNITY_CENTER_WIDTH, COMMUNITY_CENTER_HEIGHT));
+  this->world.addSector(std::make_unique<CommunityCenterSector>(
+      COMMUNITY_CENTER_WIDTH, COMMUNITY_CENTER_HEIGHT));
 
   world.addDoor(IdSector::VILLAGE, IdSector::COMMUNITY_CENTER, Position(14, 40),
                 Position(10, 11));
@@ -100,13 +97,13 @@ void Gameloop::addWorldSectors() {
   this->world.spawnAnimal(IdSector::FARM, Position(11, 11),
                           AnimalType::CHICKEN);
 
-  //Cavern::setup(this->world);
+  // Cavern::setup(this->world);
 }
 
 void Gameloop::run() {
   const std::chrono::milliseconds tickrate(1000 / TICKS_PER_SECOND);
   auto time_1 = std::chrono::steady_clock::now();
-    //save_match();
+  // save_match();
   try {
     while (should_keep_running()) {
       process_commands();

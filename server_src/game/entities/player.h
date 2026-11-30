@@ -3,20 +3,21 @@
 
 #include <cstdlib>
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "../../world_state.h"
 #include "../game_constants.h"
+#include "../inventory/bed_item.h"
 #include "../inventory/inventory.h"
 #include "../inventory/seed.h"
-#include "../inventory/bed_item.h"
 #include "../move_result.h"
 #include "entity.h"
 #include "player_outfit.h"
 
-class Sector;  // forward declaration
-class Mineral; // forward declaration
-class Enemy;   // forward declaration
+class Sector;   // forward declaration
+class Mineral;  // forward declaration
+class Enemy;    // forward declaration
 class Merchant; // forward declaration
 
 struct PendingGift {
@@ -49,10 +50,12 @@ private:
 
 public:
   Player(Position position, int id, const std::string &name,
-         Sector *actualSector, PlayerOutfit outfit, int coins = (rand() % 100 + 1))
-      : Entity(position, EntityTypes::PLAYER), id(id), name(name),
-        life(100), energy(100), coins(coins), outfit(outfit),
-        inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK), actualSector(actualSector) {
+         Sector *actualSector, PlayerOutfit outfit,
+         int coins = (rand() % 100 + 1))
+      : Entity(position, EntityTypes::PLAYER), id(id), name(name), life(100),
+        energy(100), coins(coins), outfit(outfit),
+        inventory(MAX_INVENTORY_ITEMS, MAX_INVETORY_STACK),
+        actualSector(actualSector) {
     this->inventory.addTool(std::make_unique<Tool>(AvailableTools::PICKAXE));
     this->inventory.addTool(std::make_unique<Tool>(AvailableTools::SWORD));
     this->inventory.addTool(std::make_unique<Tool>(AvailableTools::SHOVEL));
@@ -92,16 +95,16 @@ public:
   Inventory &getInventory() { return inventory; }
 
   /*
-  * Regalos
-  */
+   * Regalos
+   */
   bool hasPendingGift() const { return pendingGift.item.count > 0; }
   const PendingGift &getPendingGift() const { return pendingGift; }
   void setPendingGift(const PendingGift &gift) { pendingGift = gift; }
   void clearPendingGift() { pendingGift = PendingGift{}; }
 
   /*
-  * Energia
-  */
+   * Energia
+   */
   bool hasEnergy(size_t cost);
   bool spendEnergy(size_t cost);
   void setLife(double value);
@@ -114,16 +117,16 @@ public:
   void resetCavernDamageFlag() { tookDamageInCavernFlag = false; }
 
   /*
-  * Daño
-  */
+   * Daño
+   */
   void takeDamage(double amount);
   bool isUnconscious() const { return life <= 0 || energy <= 0; }
 
   void startNewDay(bool sleptInBed);
 
   /*
-  * Tradeo
-  */
+   * Tradeo
+   */
   int buy(const Item &sample, int price, int amount);
   bool sell(const Item &sample, int price, int amount, int &earned);
 
@@ -131,18 +134,18 @@ public:
   Merchant *getTalkingTo() const { return talkingTo; }
 
   /*
-  * Dormir
-  */
+   * Dormir
+   */
   bool isSleeping() const { return sleeping; }
   void goToSleep() { sleeping = true; }
   void wakeUp() { sleeping = false; }
-  bool isDoneForTheDay() const { return sleeping || isUnconscious();}
+  bool isDoneForTheDay() const { return sleeping || isUnconscious(); }
 
   bool canUseDoors() const override { return true; }
 
   /*
-  * State
-  */
+   * State
+   */
   PlayerState state() const;
   void tick() override;
   EntityState entityState() const override {

@@ -58,6 +58,7 @@ private:
                      const SDL2pp::Color &color) const;
 
   void pintar(SDL2pp::Texture &textura, const Uint8 color[3]) const;
+
 public:
   // Cargo las texturas
   explicit Personaje(SDL2pp::Renderer &renderer);
@@ -98,7 +99,7 @@ public:
   void dibujar_icono(SDL2pp::Renderer &renderer, int centro_x, int pie_y,
                      int lado);
 
-  bool esta_muerto() const {return muerto;}
+  bool esta_muerto() const { return muerto; }
 
   long vueltas_por_paso() const;
 };

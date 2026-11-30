@@ -2,8 +2,8 @@
 #include "constantes_pantallas.h"
 #include "ui_pantalla.h"
 #include <QLineEdit>
-#include <QPixmap>
 #include <QMessageBox>
+#include <QPixmap>
 
 ControladorNuevaPartida::ControladorNuevaPartida(
     QWidget &ventana, Ui::Pantalla &ui, NavegadorPaginas &navegador,

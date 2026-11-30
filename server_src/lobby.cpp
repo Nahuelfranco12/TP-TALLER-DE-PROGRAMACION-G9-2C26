@@ -1,12 +1,12 @@
 #include "lobby.h"
 
 #include <algorithm>
+#include <cctype>
 #include <iostream>
 #include <memory>
 #include <string>
 #include <toml++/toml.hpp>
 #include <utility>
-#include <cctype>
 
 #include "persistencia/archivo_partida.h"
 
@@ -30,15 +30,13 @@ Lobby::load_maps(const std::filesystem::path &maps_directory) {
 
     try {
       toml::table document = toml::parse_file(entry.path().string());
-      std::optional<std::string> name =
-          document["nombre"].value<std::string>();
+      std::optional<std::string> name = document["nombre"].value<std::string>();
       if (!name || name->empty())
         throw std::runtime_error("falta el campo nombre");
 
-      maps.push_back(MapInfoDto{*name,
-                                (std::filesystem::path("maps") /
-                                 entry.path().filename())
-                                    .generic_string()});
+      maps.push_back(MapInfoDto{
+          *name, (std::filesystem::path("maps") / entry.path().filename())
+                     .generic_string()});
     } catch (const std::exception &exception) {
       std::cerr << "Se omite el mapa '" << entry.path().string()
                 << "': " << exception.what() << '\n';
@@ -57,9 +55,8 @@ std::string Lobby::create_match(const std::string &name,
   std::lock_guard<std::mutex> lock(mutex);
   this->maps = load_maps(this->maps_directory);
   auto selected_map = std::find_if(
-      maps.begin(), maps.end(), [&map_path](const MapInfoDto &map) {
-        return map.path == map_path;
-      });
+      maps.begin(), maps.end(),
+      [&map_path](const MapInfoDto &map) { return map.path == map_path; });
   if (selected_map == maps.end())
     return {};
 

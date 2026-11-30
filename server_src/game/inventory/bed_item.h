@@ -4,6 +4,8 @@
 #include "item.h"
 #include "placeable.h"
 
+#include <memory>
+
 class BedItem : public Item, public Placeable {
 private:
   int ownerId;

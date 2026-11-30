@@ -107,9 +107,7 @@ void ClientProtocol::send_chest_move_dto(const ChestMoveDto &dto) {
   protocol.send_u8(dto.toChest ? 1 : 0);
 }
 
-void ClientProtocol::send_confirm_day() {
-  protocol.send_u8(OP_CONFIRM_DAY);
-}
+void ClientProtocol::send_confirm_day() { protocol.send_u8(OP_CONFIRM_DAY); }
 
 void ClientProtocol::send_redeem_set_dto(const RedeemSetDto &dto) {
   protocol.send_u8(OP_REDEEM_SET);
@@ -395,7 +393,8 @@ std::vector<std::vector<TileDto>> ClientProtocol::receive_tiles() {
     for (int y = 0; y < rows; y++) {
       TileDto &tile = tiles[x][y];
       tile.type = static_cast<TerrainTypeDto>(protocol.receive_u8());
-      tile.decoration = static_cast<TerrainDecorationDto>(protocol.receive_u8());
+      tile.decoration =
+          static_cast<TerrainDecorationDto>(protocol.receive_u8());
       tile.transitable = protocol.receive_u8() == 1;
       tile.arable = protocol.receive_u8() == 1;
       tile.isDoor = protocol.receive_u8() == 1;

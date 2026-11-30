@@ -11,7 +11,7 @@ void PlantCommand::execute(World &world) {
     return;
 
   Seed seed(PRICE_SEED, this->crop);
-  if(player->getInventory().countOf(seed) == 0)
+  if (player->getInventory().countOf(seed) == 0)
     return;
 
   if (!player->position.isAdjacentTo(this->target))

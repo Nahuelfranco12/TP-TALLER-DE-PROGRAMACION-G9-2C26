@@ -9,7 +9,7 @@ private:
   int playerId;
 
 public:
-  CheatGrowthCommand(int playerId) : playerId(playerId) {}
+  explicit CheatGrowthCommand(int playerId) : playerId(playerId) {}
 
   void execute(World &world) override;
 };

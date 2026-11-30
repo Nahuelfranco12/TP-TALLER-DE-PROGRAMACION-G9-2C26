@@ -103,8 +103,7 @@ ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
   }
 }
 
-ResultadoLobby
-ServicioLobbyRed::verificarCodigoPartida(const QString &codigo) {
+ResultadoLobby ServicioLobbyRed::verificarCodigoPartida(const QString &codigo) {
   try {
     std::string buscado = codigo.toStdString();
     for (const MatchInfoDto &partida : client.list_matches())

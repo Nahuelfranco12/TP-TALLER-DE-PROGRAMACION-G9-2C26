@@ -12,7 +12,8 @@ void MoveCommand::execute(World &world) {
 
   MoveResult moveRes = player->move(this->direction);
 
-  if (moveRes.success && moveRes.idSector != player->getActualSector()->getId()) {
+  if (moveRes.success &&
+      moveRes.idSector != player->getActualSector()->getId()) {
     IdSector oldSector = player->getActualSector()->getId();
 
     // Registrar supervivencia de la calavera al salir de un nivel de caverna

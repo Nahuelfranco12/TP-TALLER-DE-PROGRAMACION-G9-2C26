@@ -10,7 +10,8 @@ void AmountCheatCommand::execute(World &world) {
 
   int amount = 0;
   if (!readAmount(amount)) {
-    world.addChat({SYSTEM_SENDER_ID, SYSTEM_SENDER_NAME, playerId, "Falta la cantidad"});
+    world.addChat(
+        {SYSTEM_SENDER_ID, SYSTEM_SENDER_NAME, playerId, "Falta la cantidad"});
     return;
   }
   apply(*player, amount);

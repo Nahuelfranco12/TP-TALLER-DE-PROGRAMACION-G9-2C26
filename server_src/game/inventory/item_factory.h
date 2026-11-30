@@ -7,7 +7,8 @@
 
 class ItemFactory {
 public:
-  std::unique_ptr<Item> create(ItemType type, int subtype, int price, CropQuality quality = CropQuality::BASE) const;
+  std::unique_ptr<Item> create(ItemType type, int subtype, int price,
+                               CropQuality quality = CropQuality::BASE) const;
 };
 
 #endif // ITEM_FACTORY_H_

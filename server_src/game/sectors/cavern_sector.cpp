@@ -1,8 +1,8 @@
 #include "cavern_sector.h"
 #include "../entities/enemies/orc.h"
 
-#include "../entities/mineral.h"
 #include "../entities/enemies/skeleton.h"
+#include "../entities/mineral.h"
 
 #include <algorithm>
 #include <memory>
@@ -56,8 +56,7 @@ void CavernSector::clearEntities() {
 }
 
 bool CavernSector::isSpawnable(Position pos) const {
-  return isEmpty(pos) &&
-         this->traps.find(pos) == this->traps.end() &&
+  return isEmpty(pos) && this->traps.find(pos) == this->traps.end() &&
          this->doors.find(pos) == this->doors.end() &&
          this->reservedPositions.find(pos) == this->reservedPositions.end();
 }
@@ -98,15 +97,17 @@ void CavernSector::spawnMinerals() {
       break;
     }
 
-    std::unique_ptr<Entity> mineral =
-        std::make_unique<Mineral>(pos, type, freq, pickaxeHits, breakChance, hordeChance);
+    std::unique_ptr<Entity> mineral = std::make_unique<Mineral>(
+        pos, type, freq, pickaxeHits, breakChance, hordeChance);
     tryAddEntity(mineral, pos);
   }
 }
 
 void CavernSector::spawnEnemies() {
-  std::uniform_int_distribution<size_t> groupCountDist(config.minEnemyGroups, config.maxEnemyGroups);
-  std::uniform_int_distribution<size_t> typeDist(0, config.availableEnemies.size() - 1);
+  std::uniform_int_distribution<size_t> groupCountDist(config.minEnemyGroups,
+                                                       config.maxEnemyGroups);
+  std::uniform_int_distribution<size_t> typeDist(
+      0, config.availableEnemies.size() - 1);
 
   for (EnemySpawnConfig &spawnCfg : config.availableEnemies)
     spawnCfg.currentCount = 0;
@@ -120,10 +121,12 @@ void CavernSector::spawnEnemies() {
     while (attempts < config.availableEnemies.size() && selected == nullptr) {
       EnemySpawnConfig &candidate = config.availableEnemies[typeDist(rng)];
 
-      bool isSkull = candidate.type == EnemyType::SKULL_BLUE || candidate.type == EnemyType::SKULL_GREEN;
+      bool isSkull = candidate.type == EnemyType::SKULL_BLUE ||
+                     candidate.type == EnemyType::SKULL_GREEN;
       size_t remaining = candidate.maxLevel - candidate.currentCount;
 
-      bool canSpawn = remaining >= candidate.minGroup && (!isSkull || !skullSpawned);
+      bool canSpawn =
+          remaining >= candidate.minGroup && (!isSkull || !skullSpawned);
       if (canSpawn)
         selected = &candidate;
       attempts++;
@@ -133,7 +136,8 @@ void CavernSector::spawnEnemies() {
       size_t remaining = selected->maxLevel - selected->currentCount;
       size_t maxGroup = std::min(selected->maxGroup, remaining);
 
-      std::uniform_int_distribution<size_t> sizeDist(selected->minGroup, maxGroup);
+      std::uniform_int_distribution<size_t> sizeDist(selected->minGroup,
+                                                     maxGroup);
       size_t count = sizeDist(rng);
 
       spawnEnemyGroup(selected->type, count, randomFreePosition());
@@ -179,7 +183,8 @@ void CavernSector::spawnTraps() {
   }
 }
 
-void CavernSector::spawnEnemyGroup(EnemyType type, size_t count, Position center) {
+void CavernSector::spawnEnemyGroup(EnemyType type, size_t count,
+                                   Position center) {
   if (type == EnemyType::VAMPIRE_MALE || type == EnemyType::VAMPIRE_FEMALE) {
     std::pair<std::unique_ptr<Enemy>, std::unique_ptr<Enemy>> vampires =
         enemiesFactory.createVampires(center);

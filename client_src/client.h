@@ -60,7 +60,8 @@ public:
   std::vector<MatchInfoDto> list_matches();
   bool join_match(const std::string &code, const std::string &player_name,
                   const PlayerOutfitDto &outfit);
-  std::vector<SavedMatchInfoDto> list_saved_matches(const std::string &player_name);
+  std::vector<SavedMatchInfoDto>
+  list_saved_matches(const std::string &player_name);
   bool resume_match(const std::string &code);
 
   ~Client();

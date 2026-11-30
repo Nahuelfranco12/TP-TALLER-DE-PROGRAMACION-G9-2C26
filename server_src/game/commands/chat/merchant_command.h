@@ -12,14 +12,18 @@ class MerchantCommand : public Command {
 protected:
   int playerId;
 
-  virtual void trade(World &world, Player &player, const Merchant &merchant) = 0;
+  virtual void trade(World &world, Player &player,
+                     const Merchant &merchant) = 0;
 
-  void reply(World &world, const Merchant &merchant, const std::string &message) const;
+  void reply(World &world, const Merchant &merchant,
+             const std::string &message) const;
 
   /*
-  * Dado un string de argumentos, guarda el nombre del producto en "productName" y la cantidad en "amount"
-  */
-  bool readProductAndAmount(const std::string &args, std::string &productName, int &amount) const;
+   * Dado un string de argumentos, guarda el nombre del producto en
+   * "productName" y la cantidad en "amount"
+   */
+  bool readProductAndAmount(const std::string &args, std::string &productName,
+                            int &amount) const;
 
 public:
   explicit MerchantCommand(int playerId) : playerId(playerId) {}

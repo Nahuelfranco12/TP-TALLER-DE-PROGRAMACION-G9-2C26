@@ -10,7 +10,8 @@ SetFight::SetFight() {}
 int cavernLevel(IdSector sector) {
   if (sector < IdSector::CAVERN_LEVEL_1 || sector > IdSector::CAVERN_LEVEL_10)
     return -1;
-  return static_cast<int>(sector) - static_cast<int>(IdSector::CAVERN_LEVEL_1) + 1;
+  return static_cast<int>(sector) - static_cast<int>(IdSector::CAVERN_LEVEL_1) +
+         1;
 }
 
 size_t SetFight::consecutiveSkeletonCount() const {
@@ -43,7 +44,7 @@ size_t SetFight::consecutiveSkeletonCount() const {
 
 size_t SetFight::completedVampireCount() const {
   return std::min(completedVampirePairs.size() * SET_FIGHT_COUNT_VAMPIRE,
-                 static_cast<size_t>(SET_FIGHT_COUNT_VAMPIRE));
+                  static_cast<size_t>(SET_FIGHT_COUNT_VAMPIRE));
 }
 
 size_t SetFight::bestOrcGroupCount() const {
@@ -87,9 +88,8 @@ void SetFight::recordVampireKill(void *enemyPtr) {
   Vampire *partner = vampire->getPartner();
   if (!partner || !partner->isDead())
     return;
-  const Vampire *key = (vampire->getEnemyType() == EnemyType::VAMPIRE_MALE)
-                           ? vampire
-                           : partner;
+  const Vampire *key =
+      (vampire->getEnemyType() == EnemyType::VAMPIRE_MALE) ? vampire : partner;
   completedVampirePairs.insert(key);
   checkComplete();
 }
@@ -118,16 +118,16 @@ SetState SetFight::state() const {
   result.type = static_cast<int>(SetType::FIGHT);
   result.completed = completed;
   result.goals.push_back({static_cast<int>(EnemyType::SKELETON),
-                         static_cast<size_t>(consecutiveSkeletonCount()),
-                         SET_FIGHT_COUNT_SKELETON});
+                          static_cast<size_t>(consecutiveSkeletonCount()),
+                          SET_FIGHT_COUNT_SKELETON});
   result.goals.push_back({static_cast<int>(EnemyType::VAMPIRE_MALE),
-                         static_cast<size_t>(completedVampireCount()),
-                         SET_FIGHT_COUNT_VAMPIRE});
+                          static_cast<size_t>(completedVampireCount()),
+                          SET_FIGHT_COUNT_VAMPIRE});
   result.goals.push_back({static_cast<int>(EnemyType::ORC),
-                         static_cast<size_t>(bestOrcGroupCount()),
-                         SET_FIGHT_COUNT_ORC});
+                          static_cast<size_t>(bestOrcGroupCount()),
+                          SET_FIGHT_COUNT_ORC});
   result.goals.push_back({static_cast<int>(EnemyType::SKULL_BLUE),
-                         skullSurvivalRooms.empty() ? 0u : 1u,
-                         SET_FIGHT_COUNT_SKULL});
+                          skullSurvivalRooms.empty() ? 0u : 1u,
+                          SET_FIGHT_COUNT_SKULL});
   return result;
 }

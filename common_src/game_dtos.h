@@ -19,9 +19,43 @@ enum class TerrainTypeDto {
 }; // TODO: en principio puerta es parte del enum (por si se quiere mostrar
    // distinto)
 
-enum TerrainDecorationDto { NoneDto, Tree1Dto, Tree2Dto, Tree3Dto, TreeRoundedDto, TreeBigDto, LogDto, StumpDto, StoneDto, StoneGrayDto, StoneGrayBigDto, WaterDecoDto, MailboxRedDto, MailboxBlueDto, MailBoxGrayDto, BlankSignDto, BarrelDto, SkullDecoDto, BoneDto, RuinsDto, TorchDto, CandleDto, ShieldDto, PitDto, LanternOrangeDto, LanternBlueDto, BenchDto };
-enum DoorTypeDto { VillageEntryDto, CavernEntryDto, CavernExitDto, FarmExitDto, StairsDto };
-//enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN };
+enum TerrainDecorationDto {
+  NoneDto,
+  Tree1Dto,
+  Tree2Dto,
+  Tree3Dto,
+  TreeRoundedDto,
+  TreeBigDto,
+  LogDto,
+  StumpDto,
+  StoneDto,
+  StoneGrayDto,
+  StoneGrayBigDto,
+  WaterDecoDto,
+  MailboxRedDto,
+  MailboxBlueDto,
+  MailBoxGrayDto,
+  BlankSignDto,
+  BarrelDto,
+  SkullDecoDto,
+  BoneDto,
+  RuinsDto,
+  TorchDto,
+  CandleDto,
+  ShieldDto,
+  PitDto,
+  LanternOrangeDto,
+  LanternBlueDto,
+  BenchDto
+};
+enum DoorTypeDto {
+  VillageEntryDto,
+  CavernEntryDto,
+  CavernExitDto,
+  FarmExitDto,
+  StairsDto
+};
+// enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN };
 enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN, COMMUNITY_CENTER };
 
 // TODO: revisar para que sea acorde a SDL
@@ -338,7 +372,7 @@ struct BedDto {
   bool sleeping = false;
 };
 
-struct DoorDto{
+struct DoorDto {
   DoorTypeDto type;
 };
 
