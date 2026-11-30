@@ -7,6 +7,13 @@
 SetGold::SetGold()
     : goals({{MoneyType::GOLD, {SET_MONEY_COUNT_GOLD, 0}}}) {}
 
+void SetGold::cheatComplete() {
+  for (auto &[type, goal] : goals) {
+    goal.current = goal.target;
+  }
+  completed = true;
+}
+
 bool SetGold::checkComplete() {
   for (const auto &[type, goal] : goals) {
     if (goal.current < goal.target)

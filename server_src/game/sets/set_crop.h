@@ -18,6 +18,7 @@ public:
   SetCrop();
 
   bool complete(GoalTypes goal, size_t count) override;
+  void cheatComplete() override;
   bool isComplete() const override { return completed; }
   SetType type() const override { return SetType::CROP; }
   SetState state() const override;

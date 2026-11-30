@@ -108,6 +108,11 @@ void SetFight::recordSkullSurvival(IdSector sector) {
   checkComplete();
 }
 
+void SetFight::cheatComplete() {
+  completed = true;
+  rewardApplied = true;
+}
+
 SetState SetFight::state() const {
   SetState result;
   result.type = static_cast<int>(SetType::FIGHT);

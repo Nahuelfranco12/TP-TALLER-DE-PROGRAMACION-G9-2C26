@@ -8,6 +8,13 @@ SetAnimal::SetAnimal()
     : goals({{AnimalType::COW, {SET_ANIMALS_COUNT_MILK, 0}},
              {AnimalType::CHICKEN, {SET_ANIMALS_COUNT_EGG, 0}}}) {}
 
+void SetAnimal::cheatComplete() {
+  for (auto &[type, goal] : goals) {
+    goal.current = goal.target;
+  }
+  completed = true;
+}
+
 bool SetAnimal::checkComplete() {
   for (const auto &[type, goal] : goals) {
     if (goal.current < goal.target)

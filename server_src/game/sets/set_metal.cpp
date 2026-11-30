@@ -10,6 +10,13 @@ SetMetal::SetMetal()
              {MineralTypes::IRON, {SET_METALS_COUNT_IRON, 0}},
              {MineralTypes::GOLD, {SET_METALS_COUNT_GOLD, 0}}}) {}
 
+void SetMetal::cheatComplete() {
+  for (auto &[type, goal] : goals) {
+    goal.current = goal.target;
+  }
+  completed = true;
+}
+
 bool SetMetal::checkComplete() {
   for (const auto &[type, goal] : goals) {
     if (goal.current < goal.target)
