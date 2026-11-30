@@ -393,6 +393,10 @@ int main(int argc, char *argv[]) try {
           evento.key.repeat == 0)
         client.send_enemies_damage_cheat();
 
+      if (evento.type == SDL_KEYDOWN && evento.key.keysym.sym == TECLA_CHEAT_FIN_JUEGO &&
+          evento.key.repeat == 0)
+        client.send_cheat_complete_sets();
+
       if (evento.type == SDL_KEYDOWN && evento.key.keysym.sym == TECLA_ACCION &&
           evento.key.repeat == 0) {
         InventorySlotDto en_la_mano;
@@ -432,6 +436,10 @@ int main(int argc, char *argv[]) try {
     if (client.try_get_latest_state(state)) {
       ultimo_estado = state;
       centro.actualizar_sets(state.sets);
+      if (state.gameFinished) {
+        fin_de_juego = true;
+        corriendo = false;
+      }
       chat.agregar(state.chat);
       ventana_cofre.actualizar(state.entities);
       interfaz.actualizar_tiempo(renderer, state.time, state.dayNumber);
@@ -499,11 +507,6 @@ int main(int argc, char *argv[]) try {
           personaje.poner_vida(jugador.life);
           personaje.poner_energia(jugador.energy);
           interfaz.actualizar_monedas(renderer, jugador.coins);
-          // prueba para la pantalla de fin de juego!! es el if
-          if(jugador.coins >= MONEDAS_FIN_DE_JUEGO_PRUEBA){
-          	fin_de_juego = true;
-            corriendo = false;
-          }
           interfaz.actualizar_regalo(jugador.pendingGift);
           continue;
         }
