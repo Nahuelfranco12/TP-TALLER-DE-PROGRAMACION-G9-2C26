@@ -386,6 +386,7 @@ struct SectorStateDto {
   bool waitingNewDayConfirmation = false;
   std::vector<PlayerLocationDto> playerLocations;
   std::vector<SetStateDto> sets;
+  bool gameFinished = false;
 };
 
 struct WorldMapDto {

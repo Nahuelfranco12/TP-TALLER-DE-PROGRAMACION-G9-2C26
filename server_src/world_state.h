@@ -186,6 +186,7 @@ struct WorldState {
   std::vector<ChatMessageState> chat;
   bool waitingNewDayConfirmation = false;
   std::vector<SetState> sets;
+  bool gameFinished = false;
 };
 
 #endif // WORLD_STATE_H_
