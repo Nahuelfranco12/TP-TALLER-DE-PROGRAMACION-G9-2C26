@@ -124,6 +124,10 @@ std::unique_ptr<Command> CommandFactory::create_cheat_enemies_damage(int player_
   return std::make_unique<CheatEnemiesDamageCommand>(player_id);
 }
 
+std::unique_ptr<Command> CommandFactory::create_cheat_complete_sets(int player_id) {
+  return std::make_unique<CheatCompleteSetsCommand>(player_id);
+}
+
 std::unique_ptr<Command>
 CommandFactory::create_join(int player_id, const std::string &name,
                             const PlayerOutfitDto &outfit) {
