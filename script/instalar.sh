@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -e
+set -eo pipefail
 
 # informacion del proyecto y los puertos que se usan
 NOMBRE="Stardew-Valley"
@@ -15,14 +15,13 @@ BIN_CLIENTE="taller_client"
 BIN_SERVIDOR="taller_server"
 BIN_EDITOR="taller_editor"
 BIN_TESTS="taller_tests"
+RUTA_BUILD_EDITOR="editor/editor"
 
 #aca es la direccion donde se instala
 DIR_BIN="$HOME/.local/bin"
 DIR_DATOS="$HOME/.local/share/$NOMBRE"
 DIR_CONFIG="$HOME/.config/$NOMBRE"
 DIR_INICIAL="$(pwd)"
-QT_VERSION="6.4.2"
-DIR_QT="$HOME/.local/share/Qt/$QT_VERSION/gcc_64"
 
 LANZADOR_SERVIDOR="$NOMBRE-servidor"
 LANZADOR_CLIENTE="$NOMBRE-cliente"
@@ -31,13 +30,14 @@ LANZADOR_EDITOR="$NOMBRE-editor"
 # estas son las dependencias que instalo en el sistema
 # son las de ubuntu (en teoria) no funcionaria en fedora o algo basado en arch
 DEPENDENCIAS=(
-  build-essential cmake git pkg-config iproute2 valgrind python3-pip
-  qt6-base-dev qt6-qpa-plugins libgl1-mesa-dev
+  build-essential cmake git pkg-config iproute2 valgrind
+  qt6-base-dev qt6-base-dev-tools qt6-qpa-plugins libxcb-cursor0
+  libgl1-mesa-dev libegl1-mesa-dev
   libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev
-  libxkbcommon-dev libwayland-dev wayland-protocols libegl1-mesa-dev
+  libxkbcommon-dev libwayland-dev wayland-protocols
   libasound2-dev libpulse-dev
   libopus-dev libopusfile-dev libxmp-dev libfluidsynth-dev fluidsynth
-  libwavpack1 libwavpack-dev libfreetype-dev wavpack
+  libwavpack1 libwavpack-dev wavpack libfreetype-dev
 )
 
 PID_SERVIDOR=""
@@ -56,65 +56,70 @@ mostrar_uso() {
   cat <<EOF
 Uso: $0 [comando]
 
-Sin comando: instala todo (dependencias, compilación, tests, archivos)
+Sin comando: instala las dependencias, compila, corre los tests, instala
 y lanza el servidor y el cliente.
 
 Comandos:
-  download: instala las dependencias con apt (pide sudo)
-  build: compila
-  tests: compila y corre los tests
-  install: compila, corre los tests e instala
-  run server|client|editor|jugar [--valgrind] corre lo instalado ("jugar" levanta el servidor y el cliente juntos)
+  download                      instala las dependencias con apt (pide sudo)
+  build [--clean]               compila
+  tests [--clean]               compila y corre los tests
+  install [--clean]             compila, corre los tests e instala
+  run server|client|editor|jugar [--valgrind]
+                                corre lo instalado ("jugar" levanta el
+                                servidor y el cliente juntos)
+
+Después de instalar, desde cualquier carpeta:
+  $LANZADOR_SERVIDOR [puerto]
+  $LANZADOR_CLIENTE [host] [puerto]
+  $LANZADOR_EDITOR
 EOF
 }
 
 es_raiz_del_repo() {
-  [[ -f "$1/CMakeLists.txt" && -d "$1/client_src" && -d "$1/server_src" && -d "$1/common_src" ]]
+  [[ -f "$1/CMakeLists.txt" && -d "$1/client_src" && -d "$1/server_src" &&
+    -d "$1/common_src" ]]
+}
+
+encontrar_raiz_del_repo() {
+  local dir_script candidato
+  dir_script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  for candidato in "$dir_script/.." "$dir_script" "$DIR_INICIAL"; do
+    if es_raiz_del_repo "$candidato"; then
+      (cd "$candidato" && pwd)
+      return 0
+    fi
+  done
+  return 1
 }
 
 ir_al_repo() {
-  local dir_script
-  dir_script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  if es_raiz_del_repo "$dir_script"; then
-    cd "$dir_script"
-    return
-  fi
-  fallar "este comando se corre con el script dentro del repo."
+  local raiz
+  raiz="$(encontrar_raiz_del_repo)" ||
+    fallar "no encuentro el repositorio: corré el script desde adentro del repo."
+  cd "$raiz"
 }
 
 ubicar_o_clonar_repo() {
-  local dir_script
-  dir_script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  if es_raiz_del_repo "$dir_script"; then
-    cd "$dir_script"
+  local raiz
+  if raiz="$(encontrar_raiz_del_repo)"; then
+    cd "$raiz"
     return
   fi
-  if ! es_raiz_del_repo "$CARPETA_REPO"; then
-    informar "Clonando el repositorio"
-    git clone "$URL_REPO" "$CARPETA_REPO"
+  local destino="$DIR_INICIAL/$CARPETA_REPO"
+  if ! es_raiz_del_repo "$destino"; then
+    informar "Clonando el repositorio en $destino"
+    git clone "$URL_REPO" "$destino"
   fi
-  cd "$CARPETA_REPO"
-}
-
-instalar_qt() {
-  if [[ -d "$DIR_QT" ]]; then
-    informar "Qt $QT_VERSION ya está instalado en $DIR_QT"
-    return
-  fi
-  informar "Instalando Qt $QT_VERSION con aqtinstall"
-  pip3 install --user aqtinstall
-  "$HOME/.local/bin/aqt" install-qt linux desktop "$QT_VERSION" gcc_64 -O "$HOME/.local/share/Qt"
+  cd "$destino"
 }
 
 instalar_dependencias() {
   if ! command -v apt-get >/dev/null; then
-    fallar "este instalador es para Ubuntu/Xubuntu (necesita apt-get)."
+    fallar "este instalador es para Ubuntu/Xubuntu 24.04 (necesita apt-get)."
   fi
   informar "Instalando dependencias (pide la contraseña de sudo)"
   sudo apt-get update
   sudo apt-get install -y "${DEPENDENCIAS[@]}"
-  pip3 install --user cmake
-  instalar_qt
 }
 
 build() {
@@ -123,15 +128,14 @@ build() {
     rm -rf "$CARPETA_BUILD"
   fi
   informar "Compilando"
-  "$DIR_BIN/cmake" -S . -B "$CARPETA_BUILD" -DCMAKE_BUILD_TYPE=Release \
+  cmake -S . -B "$CARPETA_BUILD" -DCMAKE_BUILD_TYPE=Release \
     -DTALLER_MAKE_WARNINGS_AS_ERRORS=OFF \
-    -DCMAKE_PREFIX_PATH="$DIR_QT"
-  "$DIR_BIN/cmake" --build "$CARPETA_BUILD" -j"$(nproc)"
+    -DTALLER_CLIENT=ON -DTALLER_EDITOR=ON -DTALLER_TESTS=ON
+  cmake --build "$CARPETA_BUILD" -j"$(nproc)"
 }
 
 correr_tests() {
   informar "Corriendo los tests"
-  export LD_LIBRARY_PATH="$DIR_QT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   "./$CARPETA_BUILD/$BIN_TESTS"
 }
 
@@ -139,33 +143,25 @@ copiar_archivos() {
   informar "Instalando en ~/.local y ~/.config"
   mkdir -p "$DIR_BIN" "$DIR_DATOS" "$DIR_CONFIG"
 
-  install -m 755 "$CARPETA_BUILD/taller_client" "$DIR_BIN/$BIN_CLIENTE"
-  install -m 755 "$CARPETA_BUILD/taller_server" "$DIR_BIN/$BIN_SERVIDOR"
-  install -m 755 "$CARPETA_BUILD/editor/editor" "$DIR_BIN/$BIN_EDITOR"
+  install -m 755 "$CARPETA_BUILD/$BIN_CLIENTE" "$DIR_BIN/$BIN_CLIENTE"
+  install -m 755 "$CARPETA_BUILD/$BIN_SERVIDOR" "$DIR_BIN/$BIN_SERVIDOR"
+  install -m 755 "$CARPETA_BUILD/$RUTA_BUILD_EDITOR" "$DIR_BIN/$BIN_EDITOR"
 
   rm -rf "$DIR_DATOS/assets"
   cp -r assets "$DIR_DATOS/"
   if [[ -d maps ]]; then
-    cp -r maps "$DIR_DATOS/"
+    mkdir -p "$DIR_DATOS/maps"
+    cp -r maps/. "$DIR_DATOS/maps/"
+  fi
+  if [[ -d config ]]; then
+    cp -r config/. "$DIR_CONFIG/"
   fi
 }
 
-avisar_path() {
-  case ":$PATH:" in
-  *":$DIR_BIN:"*) ;;
-  *)
-    informar "~/.local/bin no está en el PATH de esta terminal:"
-    printf '    cerrá sesión y volvé a entrar para usar %s,\n' "$BIN_CLIENTE"
-    printf '    %s y %s desde cualquier lado.\n' "$BIN_SERVIDOR" "$BIN_EDITOR"
-    ;;
-  esac
-}
-
 crear_lanzador() {
-  local destino="$DIR_INICIAL/$1"
+  local destino="$DIR_BIN/$1"
   cat >"$destino" <<EOF
 #!/usr/bin/env bash
-export LD_LIBRARY_PATH="$DIR_QT/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
 cd "$DIR_DATOS"
 $2
 EOF
@@ -173,12 +169,24 @@ EOF
 }
 
 crear_lanzadores() {
-  informar "Creando los ejecutables en $DIR_INICIAL"
+  informar "Creando los lanzadores en $DIR_BIN"
   crear_lanzador "$LANZADOR_SERVIDOR" \
     "exec \"$DIR_BIN/$BIN_SERVIDOR\" \"\${1:-$PUERTO}\""
   crear_lanzador "$LANZADOR_CLIENTE" \
     "exec \"$DIR_BIN/$BIN_CLIENTE\" \"\${1:-$HOST}\" \"\${2:-$PUERTO}\""
   crear_lanzador "$LANZADOR_EDITOR" "exec \"$DIR_BIN/$BIN_EDITOR\""
+}
+
+avisar_path() {
+  case ":$PATH:" in
+  *":$DIR_BIN:"*) ;;
+  *)
+    informar "~/.local/bin no está en el PATH de esta terminal"
+    printf '    Cerrá sesión y volvé a entrar (Ubuntu lo agrega solo) para usar\n'
+    printf '    %s, %s y %s desde cualquier carpeta.\n' \
+      "$LANZADOR_SERVIDOR" "$LANZADOR_CLIENTE" "$LANZADOR_EDITOR"
+    ;;
+  esac
 }
 
 install_proyecto() {
@@ -255,8 +263,8 @@ run() {
     fallar "opción inválida '$opcion' (solo --valgrind)."
   fi
 
-  cd "$DIR_DATOS" 2>/dev/null || fallar "no está instalado: corré primero '$0 install'."
-  export LD_LIBRARY_PATH="$DIR_QT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  cd "$DIR_DATOS" 2>/dev/null ||
+    fallar "no está instalado: corré primero '$0 install'."
   case "$modo" in
   server)
     verificar_instalado "$BIN_SERVIDOR"
