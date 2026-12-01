@@ -16,12 +16,8 @@ struct FormatoEnemigo {
 
 const FormatoEnemigo FORMATO_CALAVERA{SPRITE_CALAVERA_LADO,
                                       SPRITE_CALAVERA_PIE};
-// const FormatoEnemigo FORMATO_CALAVERA_VERDE{};
+
 const FormatoEnemigo FORMATO_TRAMPA{SPRITE_TRAMPA_LADO, SPRITE_TRAMPA_PIE};
-
-// const int PIXELES_POR_TILE = 16;
-
-// const int VUELTAS_POR_CUADRO_ENEMIGO = 6;
 
 const HojasEnemigo HOJAS_ESQUELETO{
     RUTA_ESQUELETO_QUIETO,    RUTA_ESQUELETO_CAMINANDO,

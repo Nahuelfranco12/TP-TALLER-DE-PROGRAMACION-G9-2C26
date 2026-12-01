@@ -86,13 +86,7 @@ public:
 
   // Dibuja el granjero (capas)
   void dibujar(SDL2pp::Renderer &renderer, int camara_x, int camara_y);
-
-  void dibujar_quieto(SDL2pp::Renderer &renderer, int otro_tile_x,
-                      int otro_tile_y, int camara_x, int camara_y, int lado);
-
-  // Cambiar colores de ropa
-  void cambiar_color_pantalon();
-  void cambiar_color_pelo();
+  
   void vestir(int nuevo_sombrero, int nuevo_pelo, int nuevo_pantalon,
               int nueva_remera);
 

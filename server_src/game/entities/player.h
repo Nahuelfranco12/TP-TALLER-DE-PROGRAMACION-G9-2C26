@@ -82,8 +82,9 @@ public:
   }
 
   void spendCoins(size_t count) {
-      if (this->coins >= count)
-          this->coins -= count;
+      int gasto = static_cast<int>(count);
+      if (this->coins >= gasto)
+          this->coins -= gasto;
       else
           this->coins = 0;
   }

@@ -43,19 +43,6 @@ Personaje::Personaje(SDL2pp::Renderer &renderer)
   herramientas.emplace_back(renderer, RUTA_REGADERA);
 }
 
-// void Personaje::cambiar_color_pantalon() {
-//   color_pantalon = (color_pantalon + 1) % PALETA_ROPA_CANTIDAD;
-//   pantalones.SetColorMod(COLORES[color_pantalon][0],
-//   COLORES[color_pantalon][1],
-//                          COLORES[color_pantalon][2]);
-// }
-//
-// void Personaje::cambiar_color_pelo() {
-//   color_pelo = (color_pelo + 1) % PALETA_ROPA_CANTIDAD;
-//   pelos.SetColorMod(COLORES[color_pelo][0], COLORES[color_pelo][1],
-//                     COLORES[color_pelo][2]);
-// }
-
 void Personaje::vestir(int nuevo_sombrero, int nuevo_pelo, int nuevo_pantalon,
                        int nueva_remera) {
   sombrero = nuevo_sombrero;
@@ -206,18 +193,6 @@ void Personaje::dibujar(Renderer &renderer, int camara_x, int camara_y) {
     rebote = 0;
   }
 
-  //   int x = tile_x * TAMANIO_TILE - camara_x;
-  //   int y = tile_y * TAMANIO_TILE - TAMANIO_TILE - camara_y;
-  //   dibujar_capas(renderer, x, y, TAMANIO_TILE, columna, fila_cuerpo,
-  //   mirando,
-  //                 rebote, angulo_caida());
-  //   if (!muerto) {
-  //     dibujar_herramienta(renderer, x, y, TAMANIO_TILE);
-  //   }
-  //
-  //   int barra_x = x + TAMANIO_TILE / 2 - BARRA_ANCHO / 2;
-
-  // esta version es con el personaje mas chico
   int x =
       tile_x * TAMANIO_TILE + TAMANIO_TILE / 2 - LADO_PERSONAJE / 2 - camara_x;
   int y = (tile_y + 1) * TAMANIO_TILE - 2 * LADO_PERSONAJE - camara_y;

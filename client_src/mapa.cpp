@@ -3,18 +3,10 @@
 #include <random>
 
 #include "constantes_sdl.h"
+#include "utilidades_sdl.h"
 
 using SDL2pp::Rect;
 using SDL2pp::Renderer;
-
-namespace {
-int tile_de_pixel(int pixel) {
-  int tile = pixel / TAMANIO_TILE;
-  if (pixel < 0 && pixel % TAMANIO_TILE != 0) {
-    tile--;
-  }
-  return tile;
-}
 
 const char *archivo_tileset(SectorTypeDto tipo) {
   if (tipo == SectorTypeDto::FARM) {
@@ -43,7 +35,6 @@ char letra_de_puerta(const TileDto &tile, SectorTypeDto sector) {
   default:
     return LETRA_PUERTA;
   }
-}
 } // namespace
 
 Mapa::Mapa(Renderer &renderer, SectorTypeDto tipo, int ancho, int alto,

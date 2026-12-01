@@ -1,5 +1,6 @@
 #include "centro_comunitario.h"
 #include "inventario.h"
+#include "utilidades_sdl.h"
 
 #include <algorithm>
 
@@ -49,15 +50,6 @@ const Requisito REQUISITOS_ANIMALES[] = {
 const char *LINEAS_PELEA[] = {
     "3 esqueletos de habitaciones seguidas", "2 vampiros de la misma pareja",
     "4 orcos del mismo grupo", "1 calavera sin recibir daño"};
-
-int tile_de_pixel(int pixel) {
-  int tile = pixel / TAMANIO_TILE;
-  if (pixel < 0 && pixel % TAMANIO_TILE != 0) {
-    tile--;
-  }
-  return tile;
-}
-
 } // namespace
 
 CentroComunitario::CentroComunitario(Renderer &renderer)
@@ -234,20 +226,6 @@ void CentroComunitario::actualizar_lineas(Renderer &renderer) {
   }
 }
 
-void CentroComunitario::dibujar_boton(Renderer &renderer, const Rect &boton,
-                                      Texture &texto) {
-  const SDL2pp::Color fondo_boton = COLOR_BOTON_FONDO;
-  const SDL2pp::Color borde_boton = COLOR_BOTON_BORDE;
-  renderer.SetDrawColor(fondo_boton);
-  renderer.FillRect(boton);
-  renderer.SetDrawColor(borde_boton);
-  renderer.DrawRect(boton);
-  renderer.Copy(texto, NullOpt,
-                Rect(boton.x + (boton.w - texto.GetWidth()) / 2,
-                     boton.y + (boton.h - texto.GetHeight()) / 2,
-                     texto.GetWidth(), texto.GetHeight()));
-}
-
 void CentroComunitario::dibujar_set(Renderer &renderer) {
   if (set_abierto == SET_CERRADO) {
     return;
@@ -256,11 +234,7 @@ void CentroComunitario::dibujar_set(Renderer &renderer) {
   int alto_ventana = renderer.GetOutputHeight();
 
   // Fondo oscuro
-  const SDL2pp::Color oscurecer = COLOR_TIENDA_OSCURECER;
-  renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-  renderer.SetDrawColor(oscurecer);
-  renderer.FillRect(Rect(0, 0, ancho_ventana, alto_ventana));
-
+  oscurecer_pantalla(renderer, COLOR_TIENDA_OSCURECER);
   // Pared
   double escala_ancho = (ancho_ventana - CENTRO_MARGEN_ANCHO) / double(FONDO.w);
   double escala_alto = (alto_ventana - CENTRO_MARGEN_ALTO) / double(FONDO.h);
