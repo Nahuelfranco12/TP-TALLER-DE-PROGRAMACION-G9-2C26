@@ -309,6 +309,10 @@ void restaurarAnimal(World &mundo, const Sector &granja,
     animal->growthCheat();
 }
 
+bool estaDentroDe(const Sector &sector, Position posicion) {
+  return posicion.x < sector.getWidth() && posicion.y < sector.getHeight();
+}
+
 } // namespace
 
 PartidaGuardada extraerPartida(const World &mundo,
@@ -369,6 +373,8 @@ void restaurarCama(World &mundo, Player &jugador,
       continue;
     Sector *sector = mundo.getSector(cama.sector);
     Position posicion(cama.x, cama.y);
+    if (sector == nullptr || !estaDentroDe(*sector, posicion))
+      return;
     Bed *existente = dynamic_cast<Bed *>(sector->getEntity(posicion));
     if (existente) {
       existente->setOwnerId(jugador.getId());
