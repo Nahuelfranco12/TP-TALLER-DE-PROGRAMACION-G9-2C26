@@ -15,9 +15,10 @@ class ServicioLobbyRed : public ServicioLobby {
 public:
   explicit ServicioLobbyRed(Client &client);
 
-  QList<DatosMundo> pedirMundosDisponibles() override;
-  QList<DatosPartidaGuardada>
-  pedirPartidasGuardadas(const QString &nombreJugador) override;
+  ResultadoLobby pedirMundosDisponibles(QList<DatosMundo> &mundos) override;
+  ResultadoLobby
+  pedirPartidasGuardadas(const QString &nombreJugador,
+                         QList<DatosPartidaGuardada> &partidas) override;
   ResultadoLobby entrarAJugar(const DatosPartida &datos) override;
   ResultadoLobby verificarCodigoPartida(const QString &codigo) override;
 

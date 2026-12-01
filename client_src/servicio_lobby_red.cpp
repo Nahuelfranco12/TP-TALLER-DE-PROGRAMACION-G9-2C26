@@ -4,56 +4,78 @@
 #include <QString>
 #include <exception>
 
-ServicioLobbyRed::ServicioLobbyRed(Client &client) : client(client) {}
-
-QList<DatosMundo> ServicioLobbyRed::pedirMundosDisponibles() {
-  QList<DatosMundo> mundos;
-  if (conexionRota)
-    return mundos;
-  try {
-    for (const MapInfoDto &mapa : client.list_maps()) {
-      mundos.append({QString::fromStdString(mapa.name),
-                     QString::fromStdString(mapa.path)});
-    }
-  } catch (const std::exception &error) {
-    marcarConexionRota(error);
-    mundos.clear();
-  }
-  return mundos;
+namespace {
+AparienciaPersonaje aparienciaDe(const PlayerOutfitDto &outfit) {
+  AparienciaPersonaje ropa;
+  ropa.gorro = static_cast<int>(outfit.hat);
+  ropa.pelo = static_cast<int>(outfit.hair);
+  ropa.remera = static_cast<int>(outfit.tshirt);
+  ropa.pantalon = static_cast<int>(outfit.pants);
+  return ropa;
 }
 
-QList<DatosPartidaGuardada>
-ServicioLobbyRed::pedirPartidasGuardadas(const QString &nombreJugador) {
+PlayerOutfitDto outfitDe(const AparienciaPersonaje &ropa) {
+  return PlayerOutfitDto{static_cast<PlayerHatsDto>(ropa.gorro),
+                         static_cast<PlayerHairsDto>(ropa.pelo),
+                         static_cast<PlayerTShirtsDto>(ropa.remera),
+                         static_cast<PlayerPantsDto>(ropa.pantalon)};
+}
+
+DatosPartidaGuardada tarjetaDe(const SavedMatchInfoDto &partida,
+                               const SavedCharacterDto &guardado,
+                               qsizetype indice) {
+  DatosPartidaGuardada tarjeta;
+  tarjeta.id = QString::number(indice);
+  tarjeta.nombrePartida = QString::fromStdString(partida.name);
+  tarjeta.personaje.nombre = QString::fromStdString(guardado.name);
+  tarjeta.personaje.ropa = aparienciaDe(guardado.outfit);
+  tarjeta.esMultiplayer = partida.multiplayer;
+  return tarjeta;
+}
+} // namespace
+
+ServicioLobbyRed::ServicioLobbyRed(Client &client) : client(client) {}
+
+ResultadoLobby
+ServicioLobbyRed::pedirMundosDisponibles(QList<DatosMundo> &mundos) {
+  mundos.clear();
+  if (conexionRota)
+    return ResultadoLobby{false, ERROR_LOBBY_CONEXION_ROTA};
+  try {
+    for (const MapInfoDto &mapa : client.list_maps())
+      mundos.append({QString::fromStdString(mapa.name),
+                     QString::fromStdString(mapa.path)});
+  } catch (const std::exception &error) {
+    mundos.clear();
+    return marcarConexionRota(error);
+  }
+  return ResultadoLobby{true, QString()};
+}
+
+ResultadoLobby
+ServicioLobbyRed::pedirPartidasGuardadas(const QString &nombreJugador,
+                                         QList<DatosPartidaGuardada> &partidas) {
+  partidas.clear();
   partidasGuardadas.clear();
   codigosGuardados.clear();
   if (conexionRota)
-    return partidasGuardadas;
+    return ResultadoLobby{false, ERROR_LOBBY_CONEXION_ROTA};
   try {
-    std::vector<SavedMatchInfoDto> partidas =
-        client.list_saved_matches(nombreJugador.toStdString());
-    for (const SavedMatchInfoDto &partida : partidas) {
+    for (const SavedMatchInfoDto &partida :
+         client.list_saved_matches(nombreJugador.toStdString())) {
       for (const SavedCharacterDto &guardado : partida.characters) {
-        DatosPartidaGuardada tarjeta;
-        tarjeta.id = QString::number(partidasGuardadas.size());
-        tarjeta.nombrePartida = QString::fromStdString(partida.name);
-        tarjeta.personaje.nombre = QString::fromStdString(guardado.name);
-        tarjeta.personaje.ropa.gorro = static_cast<int>(guardado.outfit.hat);
-        tarjeta.personaje.ropa.pelo = static_cast<int>(guardado.outfit.hair);
-        tarjeta.personaje.ropa.remera =
-            static_cast<int>(guardado.outfit.tshirt);
-        tarjeta.personaje.ropa.pantalon =
-            static_cast<int>(guardado.outfit.pants);
-        tarjeta.esMultiplayer = partida.multiplayer;
-        partidasGuardadas.append(tarjeta);
+        partidasGuardadas.append(
+            tarjetaDe(partida, guardado, partidasGuardadas.size()));
         codigosGuardados.push_back(partida.code);
       }
     }
   } catch (const std::exception &error) {
-    marcarConexionRota(error);
     partidasGuardadas.clear();
     codigosGuardados.clear();
+    return marcarConexionRota(error);
   }
-  return partidasGuardadas;
+  partidas = partidasGuardadas;
+  return ResultadoLobby{true, QString()};
 }
 
 ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
@@ -86,13 +108,8 @@ ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
     case ModoPartida::Ninguno:
       return ResultadoLobby{false, ERROR_LOBBY_SIN_MODO};
     }
-    PlayerOutfitDto outfit{
-        static_cast<PlayerHatsDto>(personajeElegido.ropa.gorro),
-        static_cast<PlayerHairsDto>(personajeElegido.ropa.pelo),
-        static_cast<PlayerTShirtsDto>(personajeElegido.ropa.remera),
-        static_cast<PlayerPantsDto>(personajeElegido.ropa.pantalon)};
     if (!client.join_match(codigoAUnirse, personajeElegido.nombre.toStdString(),
-                           outfit)) {
+                           outfitDe(personajeElegido.ropa))) {
       if (datos.modo == ModoPartida::Nueva)
         return ResultadoLobby{false, ERROR_LOBBY_ENTRAR_CREADA};
       if (datos.modo == ModoPartida::Retomar)

@@ -106,17 +106,22 @@
 #define ESTILO_SIN_BORDE "border: none;"
 
 // Errores del lobby -> controlador_pagina.cpp, servicio_lobby_red.cpp,
-// controlador_nueva_partida.cpp
+// controlador_nueva_partida.cpp, controlador_retomar_partida.cpp
 #define TITULO_ERROR_JUGAR "No se pudo entrar"
 #define TITULO_ERROR_MUNDOS "No se pudieron cargar los mundos"
+#define TITULO_ERROR_PARTIDAS "No se pudieron cargar las partidas"
+#define TITULO_SIN_PARTIDAS "Sin partidas guardadas"
 #define ERROR_LOBBY_CODIGO "Hubo un error al entrar a la partida."
-#define ERROR_LOBBY_CONEXION_ROTA "Se perdió la conexión con el servidor. Cerrá el juego y volvé a abrirlo."
 #define ERROR_LOBBY_CONEXION "Se perdió la conexión con el servidor: "
+#define ERROR_LOBBY_CONEXION_ROTA                                              \
+  "Se perdió la conexión con el servidor. Cerrá el juego y volvé a abrirlo."
 #define ERROR_LOBBY_CREAR "No se pudo crear la partida."
 #define ERROR_LOBBY_ENTRAR_CREADA "Se creó la partida, pero no se pudo entrar."
 #define ERROR_LOBBY_SIN_MODO "No se eligió cómo jugar la partida."
 #define ERROR_LOBBY_RETOMAR "No se pudo retomar la partida."
-#define ERROR_LOBBY_MUNDOS                                                     \
-  "No hay mundos disponibles o se perdió la conexión con el servidor."
+#define ERROR_LOBBY_SIN_MUNDOS                                                 \
+  "No hay mundos disponibles. Podés crear uno con el editor."
+#define ERROR_LOBBY_SIN_PARTIDAS                                               \
+  "No hay partidas guardadas para ese personaje."
 
 #endif // CONSTANTES_PANTALLAS_H_

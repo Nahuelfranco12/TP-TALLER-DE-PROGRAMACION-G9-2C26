@@ -21,7 +21,7 @@ ControladorNuevaPartida::ControladorNuevaPartida(
   conectarBotonVolver(ui.botonVolverNuevaPartida);
 
   connect(ui.campoNombrePartida, &QLineEdit::textChanged, this,
-          [this]() { actualizarEstadoBotonAvanzar(); });
+          &ControladorNuevaPartida::actualizarEstadoBotonAvanzar);
 
   listaMundos->setAccionAlSeleccionarTarjeta(
       [this]() { actualizarEstadoBotonAvanzar(); });
@@ -49,14 +49,18 @@ void ControladorNuevaPartida::actualizarEstadoBotonAvanzar() {
 }
 
 void ControladorNuevaPartida::pedirYMostrarMundos() {
+  QList<DatosMundo> mundos;
+  ResultadoLobby resultado = servicio.pedirMundosDisponibles(mundos);
   QList<DatosTarjeta> tarjetas;
-  for (const DatosMundo &mundo : servicio.pedirMundosDisponibles()) {
+  for (const DatosMundo &mundo : mundos) {
     tarjetas.append(DatosTarjeta{mundo.rutaMapa, QPixmap(), mundo.nombreMundo,
                                  QString(), QString(), TEXTO_ELEGIR_MUNDO});
   }
   listaMundos->cargarTarjetas(tarjetas);
-  if (tarjetas.isEmpty())
-    QMessageBox::warning(&ventana, TITULO_ERROR_MUNDOS, ERROR_LOBBY_MUNDOS);
+  if (!resultado.ok)
+    QMessageBox::warning(&ventana, TITULO_ERROR_MUNDOS, resultado.mensajeError);
+  else if (tarjetas.isEmpty())
+    QMessageBox::warning(&ventana, TITULO_ERROR_MUNDOS, ERROR_LOBBY_SIN_MUNDOS);
 }
 
 void ControladorNuevaPartida::reiniciarPagina() {

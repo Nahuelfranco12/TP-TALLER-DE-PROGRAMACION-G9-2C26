@@ -2,6 +2,7 @@
 #include "constantes_pantallas.h"
 #include "ui_pantalla.h"
 #include <QLineEdit>
+#include <QMessageBox>
 
 ControladorRetomarPartida::ControladorRetomarPartida(
     QWidget &ventana, Ui::Pantalla &ui, NavegadorPaginas &navegador,
@@ -18,7 +19,7 @@ ControladorRetomarPartida::ControladorRetomarPartida(
   conectarBotonVolver(ui.botonVolverRetomarPartida);
 
   connect(ui.campoNombrePersonajeRetomar, &QLineEdit::textChanged, this,
-          [this]() { actualizarEstadoBotonAvanzar(); });
+          &ControladorRetomarPartida::actualizarEstadoBotonAvanzar);
 
   listaPartidas->setAccionAlSeleccionarTarjeta(
       [this]() { actualizarEstadoBotonAvanzar(); });
@@ -58,9 +59,11 @@ void ControladorRetomarPartida::actualizarEstadoBotonAvanzar() {
 }
 
 void ControladorRetomarPartida::pedirYMostrarPartidas() {
+  QList<DatosPartidaGuardada> partidas;
+  ResultadoLobby resultado =
+      servicio.pedirPartidasGuardadas(nombreBuscado, partidas);
   QList<DatosTarjeta> tarjetas;
-  for (const DatosPartidaGuardada &partida :
-       servicio.pedirPartidasGuardadas(nombreBuscado)) {
+  for (const DatosPartidaGuardada &partida : partidas) {
     QString modo = TEXTO_SINGLEPLAYER;
     if (partida.esMultiplayer)
       modo = TEXTO_MULTIPLAYER;
@@ -71,6 +74,12 @@ void ControladorRetomarPartida::pedirYMostrarPartidas() {
         TEXTO_SELECCIONAR});
   }
   listaPartidas->cargarTarjetas(tarjetas);
+  if (!resultado.ok)
+    QMessageBox::warning(&ventana, TITULO_ERROR_PARTIDAS,
+                         resultado.mensajeError);
+  else if (tarjetas.isEmpty())
+    QMessageBox::information(&ventana, TITULO_SIN_PARTIDAS,
+                             ERROR_LOBBY_SIN_PARTIDAS);
 }
 
 void ControladorRetomarPartida::reiniciarPagina() {
