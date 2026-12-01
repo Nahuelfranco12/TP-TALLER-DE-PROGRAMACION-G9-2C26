@@ -26,6 +26,7 @@ ControladorMapas::ControladorMapas(QWidget &ventana, Ui::VentanaEditor &ui,
     : ControladorPaginaEditor(ventana, ui, navegador, parent), datos(datos) {
   ui.paletaAssets->setIconSize(QSize(TAMANIO_ICONO, TAMANIO_ICONO));
   ui.valorAnchoMapa->setRange(DIMENSION_MINIMA, DIMENSION_MAXIMA);
+  ui.paletaAssets->setStyleSheet(ESTILO_PALETA);
   ui.valorAltoMapa->setRange(DIMENSION_MINIMA, DIMENSION_MAXIMA);
   ui.valorNivelCaverna->setRange(PRIMER_NIVEL_CAVERNA,
                                  CANTIDAD_NIVELES_CAVERNA);

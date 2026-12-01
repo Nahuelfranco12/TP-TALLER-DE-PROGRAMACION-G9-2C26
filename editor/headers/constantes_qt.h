@@ -9,6 +9,9 @@
 #define ANCHO_DISENIO 1366
 #define ALTO_DISENIO 768
 
+// Estilo de la aplicación -> main del editor
+#define ESTILO_APLICACION "Fusion"
+
 // Archivos de mapas -> controlador_pagina_editor.h,
 // controlador_inicio_editor.cpp, controlador_mapas.cpp
 #define CARPETA_MAPAS "maps"
@@ -27,6 +30,7 @@
 #define TEXTO_ELEGIR_ELEMENTO "Elegí un elemento de la paleta"
 #define TEXTO_NO_SE_PUEDE_COLOCAR "No entra ahí o pisa otro objeto"
 #define TITULO_ERROR_DIMENSIONES "No se pudo redimensionar la zona"
+#define ESTILO_PALETA "QListWidget#paletaAssets { background-color: #3b2010; color: white; " "border: 2px solid #6b4020; }" "QListWidget#paletaAssets::item:selected { background-color: #5c341a; " "color: #f1b356; }"
 
 // Exportar -> controlador_mapas.cpp
 #define TITULO_MAPA_INVALIDO "El mapa no esta completo"
