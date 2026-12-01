@@ -5,8 +5,6 @@ target_sources(taller_persistencia
     formato_toml_partida.h
     ids_partida.cpp
     ids_partida.h
-    lectura_toml.cpp
-    lectura_toml.h
 
     PUBLIC
     archivo_partida.h

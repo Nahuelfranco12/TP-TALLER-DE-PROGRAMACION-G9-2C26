@@ -21,7 +21,6 @@ target_sources(taller_client
     Pantallas/Images.qrc
     Pantallas/implementaciones/pantalla.cpp
     Pantallas/implementaciones/tarjeta_seleccionable.cpp
-    Pantallas/implementaciones/navegador_paginas.cpp
     Pantallas/implementaciones/lista_seleccionable.cpp
     Pantallas/implementaciones/controlador_menu_principal.cpp
     Pantallas/implementaciones/controlador_nueva_partida.cpp
@@ -29,6 +28,7 @@ target_sources(taller_client
     Pantallas/implementaciones/controlador_retomar_partida.cpp
     Pantallas/implementaciones/controlador_customizar_personaje.cpp
     Pantallas/implementaciones/dibujar_personaje.cpp
+    Pantallas/implementaciones/controlador_pagina.cpp
     Pantallas/PantallaFinDeJuego/pantallafinjuego.cpp
     Pantallas/PantallaFinDeJuego/pantallafinjuego.ui
     actions/move_action.cpp
@@ -51,8 +51,6 @@ target_sources(taller_client
     actions/cheat_enemies_damage_action.cpp
     actions/cheat_complete_sets_action.cpp
     actions/confirm_day_action.cpp
-    Pantallas/implementaciones/vista_responsive.cpp
-    Pantallas/implementaciones/controlador_pagina.cpp
     pueblo.cpp
     mapa_mundo.cpp
     centro_comunitario.cpp
@@ -83,7 +81,6 @@ target_sources(taller_client
     servicio_lobby_red.h
     Pantallas/headers/pantalla.h
     Pantallas/headers/tarjeta_seleccionable.h
-    Pantallas/headers/navegador_paginas.h
     Pantallas/headers/lista_seleccionable.h
     Pantallas/headers/controlador_pagina.h
     Pantallas/headers/controlador_menu_principal.h
@@ -95,7 +92,6 @@ target_sources(taller_client
     Pantallas/headers/dtos_pantallas.h
     Pantallas/headers/dibujar_personaje.h
     Pantallas/headers/servicio_lobby.h
-    Pantallas/headers/vista_responsive.h
     Pantallas/PantallaFinDeJuego/pantallafinjuego.h
     actions/client_action.h
     actions/move_action.h

@@ -1,5 +1,4 @@
 #include "navegador_paginas.h"
-#include <QStackedWidget>
 
 NavegadorPaginas::NavegadorPaginas(QStackedWidget *contenedorPaginas,
                                    QObject *parent)

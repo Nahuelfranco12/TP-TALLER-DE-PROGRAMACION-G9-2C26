@@ -104,6 +104,8 @@
 #define TEXTO_ERROR_CAMPO "Falta un dato o es invalido: "
 #define TEXTO_ERROR_RANGO "Valor fuera de rango en "
 #define SEPARADOR_CAMPO_MAPA "."
+// Archivo TOML: errores de campos -> formato_toml_mapa.cpp
+#define TEXTO_ERROR_CAMPO "Falta un dato o es invalido: "
 
 // Archivo TOML: errores de ids -> definiciones_elementos.h
 #define TEXTO_ERROR_SIN_ID "Hay un elemento sin identificador en el archivo"
