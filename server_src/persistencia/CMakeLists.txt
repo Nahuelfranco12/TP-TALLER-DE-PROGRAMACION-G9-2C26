@@ -1,6 +1,8 @@
 target_sources(taller_persistencia
     PRIVATE
     archivo_partida.cpp
+    formato_toml_partida.cpp
+    formato_toml_partida.h
     ids_partida.cpp
     ids_partida.h
     lectura_toml.cpp
@@ -13,8 +15,12 @@ target_sources(taller_persistencia
     )
 
 add_library(taller_adaptador_partida STATIC
-    adaptador_partida.cpp
-    adaptador_partida.h
+    conversor_items.cpp
+    conversor_items.h
+    extractor_partida.cpp
+    extractor_partida.h
+    restaurador_partida.cpp
+    restaurador_partida.h
     )
 target_link_libraries(taller_adaptador_partida PUBLIC
     taller_persistencia

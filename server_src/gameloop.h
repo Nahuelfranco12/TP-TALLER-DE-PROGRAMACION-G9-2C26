@@ -12,12 +12,12 @@
 
 #include "./game/command.h"
 #include "./game/game_constants.h"
-//#include "./game/sectors/cavern.h"
 #include "./game/sectors/community_center_sector.h"
 #include "./game/sectors/farm_sector.h"
 #include "./game/sectors/village_sector.h"
 #include "./game/world.h"
 #include "persistencia/partida_guardada.h"
+#include "persistencia/restaurador_partida.h"
 
 #include "client_queues.h"
 
@@ -30,6 +30,7 @@ private:
   Queue<std::unique_ptr<Command>> &received_queue;
   ClientQueues &clients;
   World world;
+  RestauradorPartida restaurador;
   PartidaGuardada saved_match;
   std::set<int> checked_players;
 

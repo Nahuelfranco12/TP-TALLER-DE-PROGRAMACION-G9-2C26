@@ -39,7 +39,6 @@ Lobby::load_maps(const std::filesystem::path &maps_directory) {
           *name, (std::filesystem::path("maps") / entry.path().filename())
                      .generic_string()});
     } catch (const std::exception &exception) {
-      //--suppress=useStlAlgorithm
       std::cerr << "Se omite el mapa '" << entry.path().string()
                 << "': " << exception.what() << '\n';
     }
@@ -63,22 +62,21 @@ std::string Lobby::create_match(const std::string &name,
     return {};
 
   std::string code = generate_code();
-  std::string folder = carpetaDePartida(code);
+  ArchivoPartida archivo(code);
   PartidaGuardada initial_save;
   initial_save.nombre = name;
   initial_save.codigo = code;
   initial_save.dia = DIA_INICIAL_PARTIDA;
   try {
-    copiarMapa(selected_map->path, folder);
-    escribirPartida(initial_save, folder);
-    auto match = std::make_unique<Match>(rutaMapaGuardado(folder),
+    archivo.copiarMapa(selected_map->path);
+    archivo.escribir(initial_save);
+    auto match = std::make_unique<Match>(archivo.rutaMapa(),
                                          std::move(initial_save), false);
     matches.emplace(code, std::move(match));
   } catch (const std::exception &exception) {
     std::cerr << "No se pudo crear la partida con el mapa '" << map_path
               << "': " << exception.what() << '\n';
-    std::error_code error;
-    std::filesystem::remove_all(folder, error);
+    archivo.borrar();
     return {};
   }
   return code;
@@ -88,14 +86,13 @@ bool Lobby::resume_match(const std::string &code) {
   if (!is_valid_code(code))
     return false;
   std::lock_guard<std::mutex> lock(mutex);
-  if (matches.count(code) != 0)
+  if (matches.contains(code))
     return true;
 
-  std::string folder = carpetaDePartida(code);
+  ArchivoPartida archivo(code);
   try {
-    PartidaGuardada saved = cargarPartida(folder);
-    auto match = std::make_unique<Match>(rutaMapaGuardado(folder),
-                                         std::move(saved), true);
+    auto match =
+        std::make_unique<Match>(archivo.rutaMapa(), archivo.cargar(), true);
     matches.emplace(code, std::move(match));
   } catch (const std::exception &exception) {
     std::cerr << "No se pudo retomar la partida '" << code
@@ -106,14 +103,10 @@ bool Lobby::resume_match(const std::string &code) {
 }
 
 bool Lobby::is_valid_code(const std::string &code) {
-  if (code.empty())
-    return false;
-  // cppcheck-suppress useStlAlgorithm
-  for (char character : code) {
-    if (!std::isalnum(static_cast<unsigned char>(character)))
-      return false;
-  }
-  return true;
+  return !code.empty() &&
+         std::ranges::all_of(code, [](unsigned char character) {
+           return std::isalnum(character) != 0;
+         });
 }
 
 std::vector<MatchInfoDto> Lobby::list_matches() {
@@ -135,7 +128,7 @@ std::vector<MapInfoDto> Lobby::list_maps() {
 std::vector<SavedMatchInfoDto>
 Lobby::list_saved_matches(const std::string &player_name) {
   std::vector<SavedMatchInfoDto> saved_matches;
-  for (const PartidaGuardada &partida : listarPartidas()) {
+  for (const PartidaGuardada &partida : ArchivoPartida::listarTodas()) {
     if (partida.nombre.empty() || partida.codigo.empty())
       continue;
     SavedMatchInfoDto info;
@@ -185,9 +178,7 @@ std::string Lobby::generate_code() {
       code += LETTERS[letter(rng)];
     for (int i = 0; i < 2; ++i)
       code += static_cast<char>('0' + digit(rng));
-    std::error_code error;
-    if (matches.count(code) == 0 &&
-        !std::filesystem::exists(carpetaDePartida(code), error))
+    if (!matches.contains(code) && !ArchivoPartida(code).existe())
       return code;
   }
 }

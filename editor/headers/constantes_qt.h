@@ -57,7 +57,7 @@
 #define RUTA_PIEDRAS ":/Mapas/piedras.png"
 #define RUTA_ARBOL1 ":/Mapas/arbol1.png"
 #define RUTA_ARBOL2 ":/Mapas/arbol2.png"
-#define RUTA_NATURALEZA ":/Mapas/naturaleza.png"
+#define RUTA_NATURALEZA_QT ":/Mapas/naturaleza.png"
 #define RUTA_CABANIAS ":/Mapas/cabanias.png"
 #define RUTA_CENTRO_COMUNITARIO ":/Mapas/centro_comunitario.png"
 #define RUTA_CASA_NPC ":/Mapas/casas_npcs.png"
@@ -65,7 +65,7 @@
 #define RUTA_CLINT ":/Npcs/clint.png"
 #define RUTA_PIERRE ":/Npcs/pierre.png"
 #define RUTA_ROBIN ":/Npcs/robin.png"
-#define RUTA_POZO ":/Caverna/pozo.png"
+#define RUTA_POZO_QT ":/Caverna/pozo.png"
 
 // Catálogo: recortes de terrenos -> catalogo_elementos.cpp
 #define RECORTE_PASTO                                                          \

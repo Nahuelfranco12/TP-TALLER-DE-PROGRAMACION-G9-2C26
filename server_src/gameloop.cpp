@@ -9,17 +9,17 @@
 #include <utility>
 
 #include "editor_parser/editor_parser.h"
-#include "persistencia/adaptador_partida.h"
 #include "persistencia/archivo_partida.h"
+#include "persistencia/extractor_partida.h"
 
 Gameloop::Gameloop(Queue<std::unique_ptr<Command>> &received_queue,
                    ClientQueues &clients, const std::string &map_path,
                    PartidaGuardada initial_save, bool resumed)
     : received_queue(received_queue), clients(clients),
-      world(EditorParser(map_path, initial_save.codigo)()),
+      world(EditorParser(map_path, initial_save.codigo)()), restaurador(world),
       saved_match(std::move(initial_save)) {
   if (resumed)
-    restaurarPartida(world, saved_match);
+    restaurador.restaurarMundo(saved_match);
 }
 
 void Gameloop::process_commands() {
@@ -35,8 +35,8 @@ void Gameloop::process_commands() {
 
 void Gameloop::save_match() {
   try {
-    saved_match = extraerPartida(world, saved_match);
-    escribirPartida(saved_match, carpetaDePartida(saved_match.codigo));
+    saved_match = ExtractorPartida(world).extraer(saved_match);
+    ArchivoPartida(saved_match.codigo).escribir(saved_match);
   } catch (const std::exception &e) {
     std::cerr << e.what() << '\n';
   }
@@ -60,8 +60,8 @@ void Gameloop::restore_player(Player &player) {
                                  &JugadorGuardado::nombre);
   if (saved == saved_match.jugadores.end())
     return;
-  restaurarJugador(player, *saved);
-  restaurarCama(world, player, saved_match);
+  restaurador.restaurarJugador(player, *saved);
+  restaurador.restaurarCama(player, saved_match.camas);
 }
 
 void Gameloop::run_tick() {

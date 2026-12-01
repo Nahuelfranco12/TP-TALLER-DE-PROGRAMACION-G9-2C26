@@ -7,7 +7,7 @@
 #define NOMBRE_ARCHIVO_MAPA "mapa.toml"
 #define EXTENSION_ARCHIVO_TEMPORAL ".tmp"
 
-// Archivo TOML: versión y claves -> archivo_partida.cpp
+// Archivo TOML: versión y claves -> formato_toml_partida.cpp
 #define VERSION_ARCHIVO_PARTIDA 2
 #define CLAVE_PARTIDA_VERSION "version"
 #define CLAVE_PARTIDA_NOMBRE "nombre"
@@ -47,7 +47,8 @@
 #define CLAVE_PARTIDA_DUENIO "duenio"
 #define CLAVE_PARTIDA_SECTOR "sector"
 
-// Archivo TOML: errores al escribir y leer -> archivo_partida.cpp
+// Archivo TOML: errores al escribir y leer -> archivo_partida.cpp,
+// formato_toml_partida.cpp
 #define ERROR_PARTIDA_ESCRIBIR "No se pudo escribir la partida: "
 #define ERROR_PARTIDA_COPIAR_MAPA "No se pudo copiar el mapa: "
 #define ERROR_PARTIDA_LEER "No se pudo leer la partida: "
@@ -63,7 +64,7 @@
 #define PRIMER_ELEMENTO_PARTIDA 1
 
 // Archivo TOML: rango de la ropa (enums de common_src/game_dtos.h) ->
-// archivo_partida.cpp
+// formato_toml_partida.cpp
 #define CANTIDAD_GORROS (BOWTIE_HAT + 1)
 #define CANTIDAD_PELOS (EMO_HAIR + 1)
 #define CANTIDAD_REMERAS (GREE_SHIRT + 1)
@@ -92,6 +93,8 @@
 #define ID_MINERAL_PLATA "Plata"
 #define ID_MINERAL_LAPISLAZULI "Lapislazuli"
 #define ID_MINERAL_CARBON "Carbon"
+
+// Archivo TOML: ids de sectores -> ids_partida.cpp
 #define ID_SECTOR_GRANJA "Granja"
 #define ID_SECTOR_PUEBLO "Pueblo"
 #define ID_SECTOR_CAVERNA_1 "Caverna1"
@@ -133,21 +136,26 @@
 #define ID_ITEM_GIRASOL "girasol"
 #define ID_ITEM_ALJIBE "aljibe"
 
-// Adaptador del mundo -> adaptador_partida.cpp
+// Partida nueva -> lobby.cpp
 #define DIA_INICIAL_PARTIDA 1
+
+// Extraer y restaurar el mundo -> extractor_partida.cpp,
+// restaurador_partida.cpp, conversor_items.cpp
 #define MINIMO_JUGADORES_MULTIPLAYER 2
 #define ERROR_ADAPTADOR_SIN_GRANJA "La partida no tiene granja"
 #define ERROR_ADAPTADOR_ITEM_SIN_SUBTIPO "Hay un ítem sin subtipo para guardar"
+#define ERROR_ADAPTADOR_ITEM_SIN_PRECIO "Item sin precio"
 #define ERROR_ADAPTADOR_COFRE_OCUPADO                                          \
   "No se pudo restaurar un cofre: la celda está ocupada"
 #define ERROR_ADAPTADOR_ANIMAL_OCUPADO                                         \
   "No se pudo restaurar un animal: la celda está ocupada"
 #define ERROR_ADAPTADOR_DECORACION_OCUPADA                                     \
   "No se pudo restaurar una decoración: la celda está ocupada"
-#define ERROR_ADAPTADOR_ITEM_SIN_PRECIO "Item sin precio"
 #define ERROR_ADAPTADOR_CULTIVO_OCUPADO                                        \
   "No se pudo restaurar un cultivo: la celda está ocupada"
-  #define ERROR_ADAPTADOR_INVENTARIO_LLENO "El inventario está lleno; se descartan ítems desde: "
-  #define ERROR_ADAPTADOR_FUERA_DEL_MAPA "Se descarta un elemento guardado fuera del mapa en el sector "
+#define ERROR_ADAPTADOR_INVENTARIO_LLENO                                       \
+  "El inventario está lleno; se descartan ítems desde: "
+#define ERROR_ADAPTADOR_FUERA_DEL_MAPA                                         \
+  "Se descarta un elemento guardado fuera del mapa en el sector "
 
 #endif // CONSTANTES_PERSISTENCIA_H_
