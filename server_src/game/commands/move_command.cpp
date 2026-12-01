@@ -34,7 +34,7 @@ void MoveCommand::execute(World &world) {
         if (!wasComplete && fightSet->isComplete() &&
             !fightSet->isRewardApplied()) {
           if (world.applySetReward(SetType::FIGHT))
-              fightSet->markRewardApplied();
+            fightSet->markRewardApplied();
         }
       }
     }

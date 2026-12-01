@@ -12,22 +12,7 @@ void WaterCommand::execute(World &world) {
   if (!tool || tool->toolType != AvailableTools::WATERING_CAN)
     return;
 
-  Position target(player->position.x, player->position.y);
-  switch (this->direction) {
-  case DirectionDto::Up:
-    target.y -= 1;
-    break;
-  case DirectionDto::Down:
-    target.y += 1;
-    break;
-  case DirectionDto::Left:
-    target.x -= 1;
-    break;
-  case DirectionDto::Right:
-    target.x += 1;
-    break;
-  }
-
+  Position target = player->position.next(direction);
   const Sector *sector = player->getActualSector();
   if (!sector)
     return;
