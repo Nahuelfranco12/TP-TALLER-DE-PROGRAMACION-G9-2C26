@@ -2,6 +2,7 @@
 #define SERVICIO_LOBBY_RED_H_
 
 #include <exception>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,12 @@ public:
   const DatosPersonaje &personajeEnPartida() const;
 
 private:
+  struct PartidaCreada {
+    QString nombre;
+    QString rutaMapa;
+    std::string codigo;
+  };
+
   Client &client;
   bool enPartida = false;
   bool conexionRota = false;
@@ -32,8 +39,10 @@ private:
   DatosPersonaje personaje;
   QList<DatosPartidaGuardada> partidasGuardadas;
   std::vector<std::string> codigosGuardados;
+  std::optional<PartidaCreada> partidaCreada;
 
   ResultadoLobby marcarConexionRota(const std::exception &error);
+  std::string codigoDePartidaNueva(const DatosPartida &datos);
 };
 
 #endif // SERVICIO_LOBBY_RED_H_

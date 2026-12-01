@@ -64,8 +64,7 @@ ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
     DatosPersonaje personajeElegido = datos.personaje;
     switch (datos.modo) {
     case ModoPartida::Nueva:
-      codigoAUnirse = client.create_match(datos.nombrePartida.toStdString(),
-                                          datos.rutaMapa.toStdString());
+      codigoAUnirse = codigoDePartidaNueva(datos);
       if (codigoAUnirse.empty())
         return ResultadoLobby{false, ERROR_LOBBY_CREAR};
       break;
@@ -138,4 +137,15 @@ ResultadoLobby
 ServicioLobbyRed::marcarConexionRota(const std::exception &error) {
   conexionRota = true;
   return ResultadoLobby{false, QString(ERROR_LOBBY_CONEXION) + error.what()};
+}
+
+std::string ServicioLobbyRed::codigoDePartidaNueva(const DatosPartida &datos) {
+  if (partidaCreada && partidaCreada->nombre == datos.nombrePartida &&
+      partidaCreada->rutaMapa == datos.rutaMapa)
+    return partidaCreada->codigo;
+  std::string codigo = client.create_match(datos.nombrePartida.toStdString(),
+                                           datos.rutaMapa.toStdString());
+  if (!codigo.empty())
+    partidaCreada = PartidaCreada{datos.nombrePartida, datos.rutaMapa, codigo};
+  return codigo;
 }
