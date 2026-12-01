@@ -118,7 +118,9 @@ instalar_dependencias() {
     fallar "este instalador es para Ubuntu/Xubuntu 24.04 (necesita apt-get)."
   fi
   informar "Instalando dependencias (pide la contraseña de sudo)"
-  sudo apt-get update
+  if ! sudo apt-get update; then
+    informar "apt-get update falló en algún repositorio (por ejemplo, el CD de instalación); se sigue con los demás"
+  fi
   sudo apt-get install -y "${DEPENDENCIAS[@]}"
 }
 
