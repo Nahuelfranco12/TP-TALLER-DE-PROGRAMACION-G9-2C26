@@ -2,6 +2,7 @@
 
 #include <optional>
 #include <stdexcept>
+#include <variant>
 
 #include "../../common_src/game_dtos.h"
 #include "constantes_persistencia.h"
@@ -36,7 +37,8 @@ toml::table FormatoTomlPartida::aToml(const PartidaGuardada &partida) {
       {CLAVE_PARTIDA_MULTIPLAYER, partida.multiplayer},
       {CLAVE_PARTIDA_JUGADORES, arrayDe(partida.jugadores, tablaJugador)},
       {CLAVE_PARTIDA_GRANJA, tablaGranja(partida.granja)},
-      {CLAVE_PARTIDA_CAMAS, arrayDe(partida.camas, tablaCama)}};
+      {CLAVE_PARTIDA_CAMAS, arrayDe(partida.camas, tablaCama)},
+      {CLAVE_PARTIDA_SETS, arrayDe(partida.sets, tablaSet)}};
 }
 
 PartidaGuardada FormatoTomlPartida::desdeToml(const toml::table &raiz) {
@@ -52,7 +54,8 @@ PartidaGuardada FormatoTomlPartida::desdeToml(const toml::table &raiz) {
       leerValor<bool>(raiz, CLAVE_PARTIDA_MULTIPLAYER, {}),
       leerLista(raiz, CLAVE_PARTIDA_JUGADORES, {}, jugadorDe),
       granjaDe(raiz),
-      leerLista(raiz, CLAVE_PARTIDA_CAMAS, {}, camaDe)};
+      leerLista(raiz, CLAVE_PARTIDA_CAMAS, {}, camaDe),
+      leerLista(raiz, CLAVE_PARTIDA_SETS, {}, setDe)};
 }
 
 toml::table FormatoTomlPartida::tablaOutfit(const OutfitGuardado &outfit) {
@@ -148,6 +151,22 @@ toml::table FormatoTomlPartida::tablaGranja(const GranjaGuardada &granja) {
       {CLAVE_PARTIDA_ANIMALES, arrayDe(granja.animales, tablaAnimal)},
       {CLAVE_PARTIDA_DECORACIONES,
        arrayDe(granja.decoraciones, tablaDecoracion)}};
+}
+
+toml::table FormatoTomlPartida::tablaMeta(const MetaGuardada &meta) {
+  toml::table tabla{
+      {CLAVE_PARTIDA_META,
+       std::visit([](auto valor) { return idDe(valor); }, meta.meta)},
+      {CLAVE_PARTIDA_ACTUAL, entero(meta.actual)}};
+  tabla.is_inline(true);
+  return tabla;
+}
+
+toml::table FormatoTomlPartida::tablaSet(const SetGuardado &set) {
+  return toml::table{{CLAVE_PARTIDA_TIPO, idDe(set.tipo)},
+                     {CLAVE_PARTIDA_COMPLETO, set.completo},
+                     {CLAVE_PARTIDA_PREMIO_COBRADO, set.premioCobrado},
+                     {CLAVE_PARTIDA_METAS, arrayDe(set.metas, tablaMeta)}};
 }
 
 int FormatoTomlPartida::leerRopa(const toml::table &tabla, const char *clave,
@@ -247,7 +266,7 @@ JugadorGuardado FormatoTomlPartida::jugadorDe(const toml::table &tabla,
 }
 
 GranjaGuardada FormatoTomlPartida::granjaDe(const toml::table &raiz) {
-  const toml::table &tabla = leerSubtabla(raiz, CLAVE_PARTIDA_GRANJA, {});
+  const toml::table &tabla = leerSubtabla(raiz, CLAVE_PARTIDA_GRANJA);
   return GranjaGuardada{
       leerLista(tabla, CLAVE_PARTIDA_ARADAS, CLAVE_PARTIDA_GRANJA, celdaDe),
       leerLista(tabla, CLAVE_PARTIDA_CULTIVOS, CLAVE_PARTIDA_GRANJA, cultivoDe),
@@ -255,4 +274,20 @@ GranjaGuardada FormatoTomlPartida::granjaDe(const toml::table &raiz) {
       leerLista(tabla, CLAVE_PARTIDA_ANIMALES, CLAVE_PARTIDA_GRANJA, animalDe),
       leerLista(tabla, CLAVE_PARTIDA_DECORACIONES, CLAVE_PARTIDA_GRANJA,
                 decoracionDe)};
+}
+
+MetaGuardada FormatoTomlPartida::metaDe(const toml::table &tabla,
+                                        const std::string &donde) {
+  return MetaGuardada{
+      metaDesdeId(leerValor<std::string>(tabla, CLAVE_PARTIDA_META, donde)),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_ACTUAL, donde)};
+}
+
+SetGuardado FormatoTomlPartida::setDe(const toml::table &tabla,
+                                      const std::string &donde) {
+  return SetGuardado{
+      leerId<SetType>(tabla, CLAVE_PARTIDA_TIPO, donde),
+      leerValor<bool>(tabla, CLAVE_PARTIDA_COMPLETO, donde),
+      leerValor<bool>(tabla, CLAVE_PARTIDA_PREMIO_COBRADO, donde),
+      leerLista(tabla, CLAVE_PARTIDA_METAS, donde, metaDe)};
 }

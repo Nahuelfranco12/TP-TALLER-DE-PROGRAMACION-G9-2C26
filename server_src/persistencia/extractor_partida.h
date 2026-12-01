@@ -22,12 +22,16 @@ private:
   std::vector<CofreGuardado> cofres() const;
   std::vector<AnimalGuardado> animales() const;
   std::vector<DecoracionGuardada> decoraciones() const;
+  std::vector<SetGuardado> sets() const;
   template <typename T, typename Filtro, typename Conversion>
   std::vector<T> recolectar(Filtro esBuscada, Conversion convertir) const;
 
   static std::vector<CeldaGuardada> aradasDe(const Sector &granja);
   static JugadorGuardado jugadorDe(const Player &jugador);
   static OutfitGuardado outfitDe(const PlayerOutfitState &outfit);
+  static std::vector<MetaGuardada>
+  metasDe(SetType tipo, const std::vector<SetGoalState> &metas);
+  static IdMeta idMetaDe(SetType tipo, int meta);
   static bool estaDentroDe(const SectorState &sector, Position posicion);
   static bool esMueble(const EntityState &entidad, FurnitureType tipo);
   static bool esDecoracion(const EntityState &entidad);

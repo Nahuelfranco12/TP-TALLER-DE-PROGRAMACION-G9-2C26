@@ -5,6 +5,7 @@
 #include <memory>
 #include <stdexcept>
 #include <utility>
+#include <variant>
 
 #include "../game/cheatable/growth_cheat.h"
 #include "../game/entities/bed.h"
@@ -31,6 +32,7 @@ void RestauradorPartida::restaurarMundo(const PartidaGuardada &partida) {
     restaurarAnimal(animal);
   for (const DecoracionGuardada &decoracion : partida.granja.decoraciones)
     restaurarDecoracion(decoracion);
+  restaurarSets(partida.sets);
 }
 
 void RestauradorPartida::restaurarJugador(
@@ -121,6 +123,30 @@ void RestauradorPartida::restaurarDecoracion(
       std::make_unique<Decoration>(posicion, guardada.tipo);
   if (!sector->tryAddEntity(decoracion, posicion))
     throw std::runtime_error(ERROR_ADAPTADOR_DECORACION_OCUPADA);
+}
+
+void RestauradorPartida::restaurarSets(const std::vector<SetGuardado> &sets) {
+  const std::vector<std::unique_ptr<Set>> &actuales = mundo.getSets();
+  for (const SetGuardado &guardado : sets) {
+    auto set = std::ranges::find_if(
+        actuales, [&guardado](const std::unique_ptr<Set> &actual) {
+          return actual->type() == guardado.tipo;
+        });
+    if (set == actuales.end())
+      continue;
+    restaurarSet(**set, guardado);
+    if (guardado.premioCobrado)
+      mundo.rewardedSets.insert(guardado.tipo);
+  }
+}
+
+void RestauradorPartida::restaurarSet(Set &set, const SetGuardado &guardado) {
+  for (const MetaGuardada &meta : guardado.metas)
+    set.complete(
+        std::visit([](auto valor) -> GoalTypes { return valor; }, meta.meta),
+        meta.actual);
+  if (guardado.completo && !set.isComplete())
+    set.cheatComplete();
 }
 
 void RestauradorPartida::vaciarInventario(Player &jugador) const {

@@ -8,7 +8,7 @@
 #define EXTENSION_ARCHIVO_TEMPORAL ".tmp"
 
 // Archivo TOML: versión y claves -> formato_toml_partida.cpp
-#define VERSION_ARCHIVO_PARTIDA 2
+#define VERSION_ARCHIVO_PARTIDA 3
 #define CLAVE_PARTIDA_VERSION "version"
 #define CLAVE_PARTIDA_NOMBRE "nombre"
 #define CLAVE_PARTIDA_CODIGO "codigo"
@@ -46,6 +46,12 @@
 #define CLAVE_PARTIDA_CAMAS "camas"
 #define CLAVE_PARTIDA_DUENIO "duenio"
 #define CLAVE_PARTIDA_SECTOR "sector"
+#define CLAVE_PARTIDA_SETS "sets"
+#define CLAVE_PARTIDA_COMPLETO "completo"
+#define CLAVE_PARTIDA_PREMIO_COBRADO "premio_cobrado"
+#define CLAVE_PARTIDA_METAS "metas"
+#define CLAVE_PARTIDA_META "meta"
+#define CLAVE_PARTIDA_ACTUAL "actual"
 
 // Archivo TOML: errores al escribir y leer -> archivo_partida.cpp,
 // formato_toml_partida.cpp
@@ -56,13 +62,6 @@
 #define ERROR_PARTIDA_IGNORADA "Se ignora la partida guardada en "
 #define SEPARADOR_DETALLE_PARTIDA ": "
 
-// Archivo TOML: errores de campos -> lectura_toml.h, lectura_toml.cpp
-#define ERROR_PARTIDA_CAMPO "Falta un dato o es inválido: "
-#define ERROR_PARTIDA_RANGO "Valor fuera de rango en "
-#define SEPARADOR_CAMPO_PARTIDA "."
-#define SEPARADOR_INDICE_PARTIDA " "
-#define PRIMER_ELEMENTO_PARTIDA 1
-
 // Archivo TOML: rango de la ropa (enums de common_src/game_dtos.h) ->
 // formato_toml_partida.cpp
 #define CANTIDAD_GORROS (BOWTIE_HAT + 1)
@@ -71,7 +70,7 @@
 #define CANTIDAD_PANTALONES (FARMER_SHORT_PANTS + 1)
 #define ROPA_POR_DEFECTO 0
 
-// Archivo TOML: errores de ids -> ids_partida.h
+// Archivo TOML: errores de ids -> ids_partida.h, ids_partida.cpp
 #define ERROR_PARTIDA_SIN_ID "Hay un elemento sin identificador en la partida"
 #define ERROR_PARTIDA_TIPO "Elemento desconocido: "
 
@@ -113,6 +112,15 @@
 #define ID_SECTOR_CABANIA_4 "Cabania4"
 #define ID_SECTOR_CABANIA_5 "Cabania5"
 #define ID_SECTOR_CENTRO_COMUNITARIO "CentroComunitario"
+
+// Archivo TOML: ids de sets del centro comunitario y de sus metas ->
+// ids_partida.cpp
+#define ID_SET_CULTIVOS "Cultivos"
+#define ID_SET_METALES "Metales"
+#define ID_SET_ANIMALES "Animales"
+#define ID_SET_PELEA "Pelea"
+#define ID_SET_DINERO "Dinero"
+#define ID_META_MONEDAS "Monedas"
 
 // Archivo TOML: ids de ítems del inventario -> ids_partida.cpp
 #define ID_ITEM_SEMILLA_FRUTILLA "SemillaFrutilla"

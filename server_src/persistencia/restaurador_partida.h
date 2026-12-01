@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "../game/sets/set.h"
 #include "../game/world.h"
 #include "conversor_items.h"
 #include "partida_guardada.h"
@@ -25,10 +26,12 @@ private:
   void restaurarCofre(const CofreGuardado &guardado);
   void restaurarAnimal(const AnimalGuardado &guardado);
   void restaurarDecoracion(const DecoracionGuardada &guardada);
+  void restaurarSets(const std::vector<SetGuardado> &sets);
   void vaciarInventario(Player &jugador) const;
   void cargarItems(Inventory &inventario,
                    const std::vector<ItemGuardado> &guardados) const;
 
+  static void restaurarSet(Set &set, const SetGuardado &guardado);
   static bool ubicarCama(Sector &sector, Position posicion, int duenio);
   static bool estaDentroDe(const Sector &sector, Position posicion);
 };

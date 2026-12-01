@@ -29,6 +29,8 @@ private:
   static toml::table tablaCama(const CamaGuardada &cama);
   static toml::table tablaJugador(const JugadorGuardado &jugador);
   static toml::table tablaGranja(const GranjaGuardada &granja);
+  static toml::table tablaMeta(const MetaGuardada &meta);
+  static toml::table tablaSet(const SetGuardado &set);
 
   template <typename T>
   static T leerId(const toml::table &tabla, const char *clave,
@@ -54,6 +56,9 @@ private:
   static JugadorGuardado jugadorDe(const toml::table &tabla,
                                    const std::string &donde);
   static GranjaGuardada granjaDe(const toml::table &raiz);
+  static MetaGuardada metaDe(const toml::table &tabla,
+                             const std::string &donde);
+  static SetGuardado setDe(const toml::table &tabla, const std::string &donde);
 };
 
 #endif // FORMATO_TOML_PARTIDA_H_

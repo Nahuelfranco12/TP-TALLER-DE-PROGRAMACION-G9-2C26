@@ -1,5 +1,7 @@
 #include "ids_partida.h"
 
+#include <algorithm>
+
 #include "constantes_persistencia.h"
 
 const TablaIds<CropTypes> &tablaIds(CropTypes) {
@@ -98,4 +100,49 @@ const TablaIds<IdSector> &tablaIds(IdSector) {
       {IdSector::CABIN_PLAYER_5, ID_SECTOR_CABANIA_5},
       {IdSector::COMMUNITY_CENTER, ID_SECTOR_CENTRO_COMUNITARIO}};
   return tabla;
+}
+
+const TablaIds<MineralTypes> &tablaIds(MineralTypes) {
+  static const TablaIds<MineralTypes> tabla = {
+      {MineralTypes::GOLD, ID_MINERAL_ORO},
+      {MineralTypes::IRON, ID_MINERAL_PLATA},
+      {MineralTypes::LAPIZLAZULI, ID_MINERAL_LAPISLAZULI},
+      {MineralTypes::COAL, ID_MINERAL_CARBON}};
+  return tabla;
+}
+
+const TablaIds<MoneyType> &tablaIds(MoneyType) {
+  static const TablaIds<MoneyType> tabla = {{MoneyType::GOLD, ID_META_MONEDAS}};
+  return tabla;
+}
+
+const TablaIds<SetType> &tablaIds(SetType) {
+  static const TablaIds<SetType> tabla = {{SetType::CROP, ID_SET_CULTIVOS},
+                                          {SetType::METAL, ID_SET_METALES},
+                                          {SetType::ANIMAL, ID_SET_ANIMALES},
+                                          {SetType::FIGHT, ID_SET_PELEA},
+                                          {SetType::MONEY, ID_SET_DINERO}};
+  return tabla;
+}
+
+namespace {
+template <typename T> bool buscarMeta(const std::string &id, IdMeta &meta) {
+  const TablaIds<T> &tabla = tablaIds(T{});
+  auto encontrado = std::ranges::find_if(
+      tabla, [&id](const std::pair<T, const char *> &par) {
+        return id == par.second;
+      });
+  if (encontrado == tabla.end())
+    return false;
+  meta = encontrado->first;
+  return true;
+}
+} // namespace
+
+IdMeta metaDesdeId(const std::string &id) {
+  IdMeta meta;
+  if (buscarMeta<CropTypes>(id, meta) || buscarMeta<MineralTypes>(id, meta) ||
+      buscarMeta<AnimalType>(id, meta) || buscarMeta<MoneyType>(id, meta))
+    return meta;
+  throw std::runtime_error(ERROR_PARTIDA_TIPO + id);
 }

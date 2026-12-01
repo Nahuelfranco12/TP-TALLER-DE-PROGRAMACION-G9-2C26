@@ -52,6 +52,7 @@ ExtractorPartida::extraer(const PartidaGuardada &anterior) const {
   partida.granja = GranjaGuardada{aradasDe(*granja), cultivos(), cofres(),
                                   animales(), decoraciones()};
   actualizarCamas(partida.camas);
+  partida.sets = sets();
   return partida;
 }
 
@@ -87,9 +88,9 @@ std::vector<CultivoGuardado> ExtractorPartida::cultivos() const {
       [](const SectorState &, const EntityState &entidad) {
         const CropState &cultivo = entidad.crop;
         return CultivoGuardado{
-            cultivo.type,         entidad.position.x,  entidad.position.y,
-            cultivo.growthTicks,  cultivo.sinceWatered, cultivo.thirstyTicks,
-            cultivo.readyTicks,   cultivo.extraHarvestsLeft, cultivo.luck};
+            cultivo.type,        entidad.position.x,   entidad.position.y,
+            cultivo.growthTicks, cultivo.sinceWatered, cultivo.thirstyTicks,
+            cultivo.readyTicks,  cultivo.extraHarvestsLeft, cultivo.luck};
       });
 }
 
@@ -127,6 +128,43 @@ std::vector<DecoracionGuardada> ExtractorPartida::decoraciones() const {
         return DecoracionGuardada{sector.id, entidad.furniture.type,
                                   entidad.position.x, entidad.position.y};
       });
+}
+
+std::vector<SetGuardado> ExtractorPartida::sets() const {
+  std::vector<SetGuardado> guardados;
+  for (const SetState &set : estado.sets) {
+    SetType tipo = static_cast<SetType>(set.type);
+    guardados.push_back(SetGuardado{tipo, set.completed,
+                                    mundo.rewardedSets.contains(tipo),
+                                    metasDe(tipo, set.goals)});
+  }
+  return guardados;
+}
+
+std::vector<MetaGuardada>
+ExtractorPartida::metasDe(SetType tipo,
+                          const std::vector<SetGoalState> &metas) {
+  std::vector<MetaGuardada> guardadas;
+  if (tipo == SetType::FIGHT)
+    return guardadas;
+  for (const SetGoalState &meta : metas)
+    guardadas.push_back(MetaGuardada{idMetaDe(tipo, meta.goal), meta.current});
+  return guardadas;
+}
+
+IdMeta ExtractorPartida::idMetaDe(SetType tipo, int meta) {
+  switch (tipo) {
+  case SetType::CROP:
+    return static_cast<CropTypes>(meta);
+  case SetType::METAL:
+    return static_cast<MineralTypes>(meta);
+  case SetType::ANIMAL:
+    return static_cast<AnimalType>(meta);
+  case SetType::FIGHT:
+  case SetType::MONEY:
+    break;
+  }
+  return static_cast<MoneyType>(meta);
 }
 
 std::vector<CeldaGuardada> ExtractorPartida::aradasDe(const Sector &granja) {
