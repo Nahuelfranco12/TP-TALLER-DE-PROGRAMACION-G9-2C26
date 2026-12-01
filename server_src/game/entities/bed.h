@@ -18,6 +18,8 @@ public:
 
   void interact(World &world, Player &player) override;
 
+  void setOwnerId(int id) { ownerId = id; }
+
   EntityState entityState() const override {
     EntityState state = Entity::entityState();
     state.furniture.type = FurnitureType::BED;

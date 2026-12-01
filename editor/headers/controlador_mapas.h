@@ -41,7 +41,7 @@ private:
                            Qt::MouseButton boton);
   template <typename T>
   void colocarElementoSeleccionadoEnCelda(MapaZona<T> &zona, VistaZona *vista,
-                                         int x, int y);
+                                          int x, int y);
 
   void validarYExportarMapa();
 

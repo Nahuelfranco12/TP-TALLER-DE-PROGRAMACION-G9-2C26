@@ -1,24 +1,24 @@
 #ifndef BED_H_
 #define BED_H_
 
-#include "../position.h"
 #include "../game_constants.h"
+#include "../position.h"
 
 class Bed {
 private:
-    int ownerPlayerId;
-    IdSector sector;
-    Position position;
-    bool inBed;
+  int ownerPlayerId;
+  IdSector sector;
+  Position position;
+  bool inBed;
 
 public:
-    Bed(int ownerPlayerId, IdSector sector, Position position) : ownerPlayerId(ownerPlayerId), sector(sector), position(position), inBed(false) {}
+  Bed(int ownerPlayerId, IdSector sector, Position position)
+      : ownerPlayerId(ownerPlayerId), sector(sector), position(position),
+        inBed(false) {}
 
-    void interact() {
-        inBed = !inBed;
-    };
+  void interact() { inBed = !inBed; }
 
-    bool isPlayerInBed() { return this->inBed; }
+  bool isPlayerInBed() { return this->inBed; }
 };
 
 #endif // BED_H_

@@ -19,9 +19,43 @@ enum class TerrainTypeDto {
 }; // TODO: en principio puerta es parte del enum (por si se quiere mostrar
    // distinto)
 
-enum TerrainDecorationDto { NoneDto, Tree1Dto, Tree2Dto, Tree3Dto, TreeRoundedDto, TreeBigDto, LogDto, StumpDto, StoneDto, StoneGrayDto, StoneGrayBigDto, WaterDecoDto, MailboxRedDto, MailboxBlueDto, MailBoxGrayDto, BlankSignDto, BarrelDto, SkullDecoDto, BoneDto, RuinsDto, TorchDto, CandleDto, ShieldDto, PitDto, LanternOrangeDto, LanternBlueDto, BenchDto };
-enum DoorTypeDto { VillageEntryDto, CavernEntryDto, CavernExitDto, FarmExitDto, StairsDto };
-//enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN };
+enum TerrainDecorationDto {
+  NoneDto,
+  Tree1Dto,
+  Tree2Dto,
+  Tree3Dto,
+  TreeRoundedDto,
+  TreeBigDto,
+  LogDto,
+  StumpDto,
+  StoneDto,
+  StoneGrayDto,
+  StoneGrayBigDto,
+  WaterDecoDto,
+  MailboxRedDto,
+  MailboxBlueDto,
+  MailBoxGrayDto,
+  BlankSignDto,
+  BarrelDto,
+  SkullDecoDto,
+  BoneDto,
+  RuinsDto,
+  TorchDto,
+  CandleDto,
+  ShieldDto,
+  PitDto,
+  LanternOrangeDto,
+  LanternBlueDto,
+  BenchDto
+};
+enum DoorTypeDto {
+  VillageEntryDto,
+  CavernEntryDto,
+  CavernExitDto,
+  FarmExitDto,
+  StairsDto
+};
+// enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN };
 enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN, COMMUNITY_CENTER };
 
 // TODO: revisar para que sea acorde a SDL
@@ -231,13 +265,13 @@ struct PlantDto {
 };
 
 struct TileDto {
-  TerrainTypeDto type;
-  TerrainDecorationDto decoration;
-  bool transitable;
-  bool arable;
-  bool isDoor;
+  TerrainTypeDto type{};
+  TerrainDecorationDto decoration{};
+  bool transitable{false};
+  bool arable{false};
+  bool isDoor{false};
   DoorTypeDto doorType = VillageEntryDto;
-  bool tilled;
+  bool tilled{false};
 };
 
 struct InteractDto {
@@ -256,7 +290,7 @@ struct BuildingDto {
 
 struct InventorySlotDto {
   int count = 0;
-  ItemTypeDto item;
+  ItemTypeDto item{};
   CropQualityDto quality{};
 };
 
@@ -267,7 +301,7 @@ struct GiftOfferDto {
 
 struct PendingGiftDto {
   int giverId = 0;
-  InventorySlotDto gift;
+  InventorySlotDto gift{};
 };
 
 struct GiftResponseDto {
@@ -293,8 +327,8 @@ struct PlayerDto {
 
   ToolTypeDto actualTool{};
 
-  std::list<InventoryDto> inventory;
-  PendingGiftDto pendingGift;
+  InventoryDto inventory;
+  PendingGiftDto pendingGift{};
 };
 
 struct MineralDto {
@@ -304,7 +338,7 @@ struct MineralDto {
 struct CropDto {
   CropTypeDto type{};
   CropGrowthDto growth{};
-  bool needsWater;
+  bool needsWater{false};
 };
 
 struct EnemyDto {
@@ -338,7 +372,7 @@ struct BedDto {
   bool sleeping = false;
 };
 
-struct DoorDto{
+struct DoorDto {
   DoorTypeDto type;
 };
 
@@ -386,6 +420,7 @@ struct SectorStateDto {
   bool waitingNewDayConfirmation = false;
   std::vector<PlayerLocationDto> playerLocations;
   std::vector<SetStateDto> sets;
+  bool gameFinished = false;
 };
 
 struct WorldMapDto {

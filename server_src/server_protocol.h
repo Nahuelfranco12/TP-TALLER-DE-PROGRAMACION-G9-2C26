@@ -23,7 +23,6 @@ private:
   void send_building(const BuildingDto &building);
 
   PlayerOutfitDto receive_outfit();
-  InventorySlotDto receive_slot(); // se usa para recibir regalos
   void send_outfit(const PlayerOutfitDto &outfit);
 
 public:

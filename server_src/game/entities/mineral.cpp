@@ -30,6 +30,4 @@ void Mineral::pickaxeEffect(Sector &sector, Position minerPosition) {
     sector.spawnHordeNear(minerPosition);
 }
 
-bool Mineral::breaks() const { 
-  return std::rand() % 100 < breakChance; 
-}
+bool Mineral::breaks() const { return std::rand() % 100 < breakChance; }

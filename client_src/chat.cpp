@@ -25,11 +25,13 @@ Chat::Chat(SDL2pp::Renderer &renderer)
 
 void Chat::agregar_linea(const std::string &texto, SDL_Color color) {
   for (const std::string &renglon : partir_en_renglones(texto))
+    // cppcheck-suppress useStlAlgorithm
     lineas.emplace_back(renderer, fuente.RenderUTF8_Blended(renglon, color));
   while (lineas.size() > MAX_LINEAS)
     lineas.erase(lineas.begin());
 }
-std::vector<std::string> Chat::partir_en_renglones(const std::string &texto) const {
+std::vector<std::string>
+Chat::partir_en_renglones(const std::string &texto) const {
   std::vector<std::string> renglones;
   std::string renglon;
   size_t inicio = 0;
@@ -41,8 +43,10 @@ std::vector<std::string> Chat::partir_en_renglones(const std::string &texto) con
     std::string palabra = texto.substr(inicio, espacio - inicio);
     inicio = espacio + 1;
 
-    std::string con_palabra = renglon.empty() ? palabra : renglon + " " + palabra;
-    if (fuente.GetSizeUTF8(con_palabra).GetX() > ANCHO_TEXTO && !renglon.empty()) {
+    std::string con_palabra =
+        renglon.empty() ? palabra : renglon + " " + palabra;
+    if (fuente.GetSizeUTF8(con_palabra).GetX() > ANCHO_TEXTO &&
+        !renglon.empty()) {
       renglones.push_back(renglon);
       renglon = palabra;
     } else {

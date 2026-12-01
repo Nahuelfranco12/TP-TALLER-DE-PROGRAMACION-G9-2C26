@@ -17,7 +17,7 @@ Match::Match(const std::string &map_path, PartidaGuardada initial_save,
 }
 
 bool Match::join(int client_id, Queue<WorldState> &to_send_queue) {
-  if(static_cast<size_t>(clients.size()) >= max_players)
+  if (static_cast<size_t>(clients.size()) >= max_players)
     return false;
   clients.add_client(client_id, to_send_queue);
   return true;

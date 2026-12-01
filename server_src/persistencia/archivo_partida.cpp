@@ -179,11 +179,12 @@ CofreGuardado cofreDe(const toml::table &tabla, const std::string &donde) {
 }
 
 AnimalGuardado animalDe(const toml::table &tabla, const std::string &donde) {
-  return AnimalGuardado{leerId<AnimalType>(tabla, CLAVE_PARTIDA_TIPO, donde),
-                        leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
-                        leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde),
-                        leerValor<bool>(tabla, CLAVE_PARTIDA_LISTO, donde),
-                        leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_PROGRESO, donde)};
+  return AnimalGuardado{
+      leerId<AnimalType>(tabla, CLAVE_PARTIDA_TIPO, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde),
+      leerValor<bool>(tabla, CLAVE_PARTIDA_LISTO, donde),
+      leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_PROGRESO, donde)};
 }
 
 DecoracionGuardada decoracionDe(const toml::table &tabla,
@@ -197,7 +198,8 @@ DecoracionGuardada decoracionDe(const toml::table &tabla,
 CamaGuardada camaDe(const toml::table &tabla, const std::string &donde) {
   return CamaGuardada{
       leerValor<std::string>(tabla, CLAVE_PARTIDA_DUENIO, donde),
-      static_cast<IdSector>(leerEntero<int>(tabla, CLAVE_PARTIDA_SECTOR, donde)),
+      static_cast<IdSector>(
+          leerEntero<int>(tabla, CLAVE_PARTIDA_SECTOR, donde)),
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde)};
 }
@@ -319,9 +321,9 @@ std::vector<PartidaGuardada> listarPartidas() {
       continue;
     try {
       partidas.push_back(cargarPartida(carpeta.path().string()));
-    } catch (const std::runtime_error &error) {
+    } catch (const std::runtime_error &e) {
       std::cerr << ERROR_PARTIDA_IGNORADA << carpeta.path().string()
-                << SEPARADOR_DETALLE_PARTIDA << error.what() << std::endl;
+                << SEPARADOR_DETALLE_PARTIDA << e.what() << std::endl;
     }
   }
   std::sort(partidas.begin(), partidas.end(), comparadorPartidas);

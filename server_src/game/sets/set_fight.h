@@ -29,6 +29,7 @@ public:
   SetFight();
 
   bool complete(GoalTypes goal, size_t count) override;
+  void cheatComplete() override;
   bool isComplete() const override { return completed; }
   bool isRewardApplied() const { return rewardApplied; }
   void markRewardApplied() { rewardApplied = true; }

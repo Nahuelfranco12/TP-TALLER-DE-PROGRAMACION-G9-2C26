@@ -4,6 +4,8 @@
 #include "item.h"
 #include "placeable.h"
 
+#include <memory>
+
 class DecorationItem : public Item, public Placeable {
 private:
   FurnitureType decorationType;

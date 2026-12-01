@@ -54,6 +54,7 @@ public:
   void send_growth_cheat();
   void send_end_day_cheat();
   void send_enemies_damage_cheat();
+  void send_complete_sets_cheat();
 
   // Protocolo de menú
   void send_create_match(const std::string &name, const std::string &map_path);

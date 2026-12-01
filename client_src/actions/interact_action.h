@@ -1,8 +1,8 @@
 #ifndef INTERACT_ACTION_H
 #define INTERACT_ACTION_H
 
-#include "client_action.h"
 #include "../../common_src/game_dtos.h"
+#include "client_action.h"
 
 class InteractAction : public ClientAction {
 private:

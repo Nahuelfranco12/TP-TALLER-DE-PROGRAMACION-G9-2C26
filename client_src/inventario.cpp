@@ -1,7 +1,7 @@
 #include "inventario.h"
 
-#include <string>
 #include <algorithm>
+#include <string>
 
 #include "constantes_sdl.h"
 
@@ -25,14 +25,14 @@ Rect icono_cultivo(int columna, int fila) {
 
 int columna_de_cosecha(CropQualityDto calidad) {
   switch (calidad) {
-    case CropQualityDto::EXCELENT:
-      return ICONO_COSECHA_PLATA_COLUMNA;
-    case CropQualityDto::INCREDIBLE:
-      return ICONO_COSECHA_ORO_COLUMNA;
-    case CropQualityDto::PERFECT:
-      return ICONO_COSECHA_IRIDIO_COLUMNA;
-    default:
-      return ICONO_COSECHA_COLUMNA;
+  case CropQualityDto::EXCELENT:
+    return ICONO_COSECHA_PLATA_COLUMNA;
+  case CropQualityDto::INCREDIBLE:
+    return ICONO_COSECHA_ORO_COLUMNA;
+  case CropQualityDto::PERFECT:
+    return ICONO_COSECHA_IRIDIO_COLUMNA;
+  default:
+    return ICONO_COSECHA_COLUMNA;
   }
 }
 } // namespace
@@ -42,10 +42,10 @@ Inventario::Inventario(Renderer &renderer)
       cultivos(renderer, RUTA_ICONOS_CULTIVOS), huevo(renderer, RUTA_HUEVO),
       leche(renderer, RUTA_LECHE), cofre(renderer, RUTA_COFRE),
       interior(renderer, RUTA_INTERIOR), vaca(renderer, RUTA_VACA),
-      gallina(renderer, RUTA_GALLINA),
-      objetos(renderer, RUTA_OBJETOS_MAPA), caja(renderer, RUTA_CAJA),
-      barril(renderer, RUTA_BARRIL), maceta(renderer, RUTA_MACETA),
-      girasol(renderer, RUTA_GIRASOL), aljibe(renderer, RUTA_ALJIBE),
+      gallina(renderer, RUTA_GALLINA), objetos(renderer, RUTA_OBJETOS_MAPA),
+      caja(renderer, RUTA_CAJA), barril(renderer, RUTA_BARRIL),
+      maceta(renderer, RUTA_MACETA), girasol(renderer, RUTA_GIRASOL),
+      aljibe(renderer, RUTA_ALJIBE),
       fuente(RUTA_FUENTE_JUEGO, INVENTARIO_TAMANIO_LETRA), seleccionado(0) {
   for (int i = 0; i < DIGITOS_DECIMALES; i++) {
     digitos.emplace_back(renderer,
@@ -128,7 +128,8 @@ void Inventario::dibujar_icono(Renderer &renderer, Texture &textura,
   int ancho = origen.w * INVENTARIO_LADO_ICONO / lado_mayor;
   int alto = origen.h * INVENTARIO_LADO_ICONO / lado_mayor;
   Rect destino(casillero.x + (INVENTARIO_LADO_CASILLERO - ancho) / 2,
-               casillero.y + (INVENTARIO_LADO_CASILLERO - alto) / 2, ancho, alto);
+               casillero.y + (INVENTARIO_LADO_CASILLERO - alto) / 2, ancho,
+               alto);
   renderer.Copy(textura, Rect(origen), destino);
 }
 
@@ -201,30 +202,34 @@ void Inventario::dibujar_item(Renderer &renderer,
     break;
 
   case ItemTypeDto::CROP_STRAWBERRY:
-    dibujar_icono(
-        renderer, cultivos,
-        icono_cultivo(columna_de_cosecha(casillero.quality), ICONO_CULTIVO_FILA_FRUTILLA),
-        lugar);
+    dibujar_icono(renderer, cultivos,
+                  icono_cultivo(columna_de_cosecha(casillero.quality),
+                                ICONO_CULTIVO_FILA_FRUTILLA),
+                  lugar);
     break;
   case ItemTypeDto::CROP_GREEN_ONION:
-    dibujar_icono(
-        renderer, cultivos,
-        icono_cultivo(columna_de_cosecha(casillero.quality), ICONO_CULTIVO_FILA_CEBOLLA),
-        lugar);
+    dibujar_icono(renderer, cultivos,
+                  icono_cultivo(columna_de_cosecha(casillero.quality),
+                                ICONO_CULTIVO_FILA_CEBOLLA),
+                  lugar);
     break;
   case ItemTypeDto::CROP_POTATO:
     dibujar_icono(renderer, cultivos,
-                  icono_cultivo(columna_de_cosecha(casillero.quality), ICONO_CULTIVO_FILA_PAPA),
+                  icono_cultivo(columna_de_cosecha(casillero.quality),
+                                ICONO_CULTIVO_FILA_PAPA),
                   lugar);
     break;
   case ItemTypeDto::CROP_PUMPKIN:
-    dibujar_icono(
-        renderer, cultivos,
-        icono_cultivo(columna_de_cosecha(casillero.quality), ICONO_CULTIVO_FILA_CALABAZA),
-        lugar);
+    dibujar_icono(renderer, cultivos,
+                  icono_cultivo(columna_de_cosecha(casillero.quality),
+                                ICONO_CULTIVO_FILA_CALABAZA),
+                  lugar);
     break;
   case ItemTypeDto::CHEST:
-    dibujar_icono(renderer, cofre, Rect(SPRITE_COFRE_X, SPRITE_COFRE_CERRADO_Y, SPRITE_COFRE_LADO, SPRITE_COFRE_LADO), lugar);
+    dibujar_icono(renderer, cofre,
+                  Rect(SPRITE_COFRE_X, SPRITE_COFRE_CERRADO_Y,
+                       SPRITE_COFRE_LADO, SPRITE_COFRE_LADO),
+                  lugar);
     break;
   case ItemTypeDto::ANIMAL_COW:
     dibujar_icono(renderer, vaca,
@@ -349,7 +354,8 @@ int Inventario::contar(ItemTypeDto item, bool solo_calidad_alta) const {
       continue;
     }
     if (solo_calidad_alta) {
-      bool es_alta = casillero.quality == CropQualityDto::INCREDIBLE || casillero.quality == CropQualityDto::PERFECT;
+      bool es_alta = casillero.quality == CropQualityDto::INCREDIBLE ||
+                     casillero.quality == CropQualityDto::PERFECT;
       if (!es_alta) {
         continue;
       }

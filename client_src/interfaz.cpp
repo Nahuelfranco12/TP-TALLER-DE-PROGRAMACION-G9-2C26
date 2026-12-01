@@ -28,15 +28,19 @@ Interfaz::Interfaz(SDL2pp::Renderer &renderer,
       texto_menos(renderer,
                   fuente.RenderUTF8_Blended(TEXTO_JUEGO_MENOS, BLANCO)),
       texto_mas(renderer, fuente.RenderUTF8_Blended(TEXTO_JUEGO_MAS, BLANCO)),
-      texto_pasos(renderer, fuente.RenderUTF8_Blended(TEXTO_JUEGO_PASOS, BLANCO)),
+      texto_pasos(renderer,
+                  fuente.RenderUTF8_Blended(TEXTO_JUEGO_PASOS, BLANCO)),
       boton_musica(HUD_MARGEN, HUD_MARGEN, HUD_ANCHO_BOTON_MUSICA,
                    HUD_ALTO_BOTON),
       boton_menos(HUD_BOTON_MENOS_X, HUD_MARGEN, HUD_ALTO_BOTON,
                   HUD_ALTO_BOTON),
       boton_mas(HUD_BOTON_MAS_X, HUD_MARGEN, HUD_ALTO_BOTON, HUD_ALTO_BOTON),
-      boton_pasos(HUD_MARGEN, HUD_FILA_PASOS_Y, HUD_ANCHO_BOTON_MUSICA, HUD_ALTO_BOTON),
-      boton_menos_pasos(HUD_BOTON_MENOS_X, HUD_FILA_PASOS_Y, HUD_ALTO_BOTON, HUD_ALTO_BOTON),
-      boton_mas_pasos(HUD_BOTON_MAS_X, HUD_FILA_PASOS_Y, HUD_ALTO_BOTON, HUD_ALTO_BOTON),
+      boton_pasos(HUD_MARGEN, HUD_FILA_PASOS_Y, HUD_ANCHO_BOTON_MUSICA,
+                  HUD_ALTO_BOTON),
+      boton_menos_pasos(HUD_BOTON_MENOS_X, HUD_FILA_PASOS_Y, HUD_ALTO_BOTON,
+                        HUD_ALTO_BOTON),
+      boton_mas_pasos(HUD_BOTON_MAS_X, HUD_FILA_PASOS_Y, HUD_ALTO_BOTON,
+                      HUD_ALTO_BOTON),
       codigo(codigo_partida),
       texto_boton_codigo(renderer, fuente.RenderUTF8_Blended(
                                        TEXTO_JUEGO_BOTON_CODIGO, BLANCO)),
@@ -58,9 +62,8 @@ Interfaz::Interfaz(SDL2pp::Renderer &renderer,
                     fuente.RenderUTF8_Blended(TEXTO_JUEGO_FIN_DIA, BLANCO)),
       texto_esperando(renderer,
                       fuente.RenderUTF8_Blended(TEXTO_JUEGO_ESPERANDO, BLANCO)),
-      texto_continuar(renderer,
-                      fuente.RenderUTF8_Blended(TEXTO_JUEGO_CONTINUAR, BLANCO)) {}
-      
+      texto_continuar(
+          renderer, fuente.RenderUTF8_Blended(TEXTO_JUEGO_CONTINUAR, BLANCO)) {}
 
 bool Interfaz::click(int x, int y, Audio &audio) {
   if (boton_codigo.Contains(x, y)) {
@@ -127,7 +130,8 @@ void Interfaz::dibujar(SDL2pp::Renderer &renderer, const Audio &audio) {
     renderer.FillRect(rayita);
   }
 
-  int encendidas_pasos = audio.obtener_volumen_pasos() / AUDIO_INCREMENTO_VOLUMEN;
+  int encendidas_pasos =
+      audio.obtener_volumen_pasos() / AUDIO_INCREMENTO_VOLUMEN;
   for (int i = 0; i < HUD_RAYITAS_VOLUMEN; i++) {
     Rect rayita(HUD_RAYITA_X + i * HUD_RAYITA_PASO, HUD_RAYITA_PASOS_Y,
                 HUD_RAYITA_ANCHO, HUD_RAYITA_ALTO);
@@ -186,9 +190,7 @@ void Interfaz::actualizar_monedas(Renderer &renderer, size_t nuevas_monedas) {
       SDL2pp::Texture(renderer, fuente.RenderUTF8_Blended(texto, BLANCO));
 }
 
-size_t Interfaz::obtener_monedas() const {
-  return monedas;
-}
+size_t Interfaz::obtener_monedas() const { return monedas; }
 
 void Interfaz::dibujar_noche(Renderer &renderer) const {
   int minutos_del_dia =
@@ -281,9 +283,7 @@ void Interfaz::actualizar_fin_dia(bool esperando) {
   fin_de_dia = esperando;
 }
 
-bool Interfaz::hay_fin_de_dia() const {
-  return fin_de_dia;
-}
+bool Interfaz::hay_fin_de_dia() const { return fin_de_dia; }
 
 bool Interfaz::click_fin_dia(int x, int y) {
   if (!fin_de_dia || confirme_dia) {
@@ -310,7 +310,7 @@ void Interfaz::dibujar_fin_dia(Renderer &renderer) {
   renderer.FillRect(Rect(0, 0, ancho_ventana, alto_ventana));
 
   // Caja
-    Rect caja((ancho_ventana - FIN_DIA_ANCHO) / 2,
+  Rect caja((ancho_ventana - FIN_DIA_ANCHO) / 2,
             (alto_ventana - FIN_DIA_ALTO) / 2, FIN_DIA_ANCHO, FIN_DIA_ALTO);
   const SDL2pp::Color fondo = COLOR_CAJA_REGALO;
   const SDL2pp::Color borde = COLOR_BOTON_BORDE;
@@ -320,7 +320,7 @@ void Interfaz::dibujar_fin_dia(Renderer &renderer) {
   renderer.DrawRect(caja);
 
   // Titulo
-    renderer.Copy(texto_fin_dia, NullOpt,
+  renderer.Copy(texto_fin_dia, NullOpt,
                 Rect(caja.x + (FIN_DIA_ANCHO - texto_fin_dia.GetWidth()) / 2,
                      caja.y + FIN_DIA_MARGEN_TITULO, texto_fin_dia.GetWidth(),
                      texto_fin_dia.GetHeight()));
@@ -329,10 +329,10 @@ void Interfaz::dibujar_fin_dia(Renderer &renderer) {
   if (confirme_dia) {
     // Ya di el OK: muestro que espero a los demás (sin botón)
     boton_continuar = Rect();
-    renderer.Copy(texto_esperando, NullOpt,
-                  Rect(caja.x + (FIN_DIA_ANCHO - texto_esperando.GetWidth()) / 2,
-                       y_abajo, texto_esperando.GetWidth(),
-                       texto_esperando.GetHeight()));
+    renderer.Copy(
+        texto_esperando, NullOpt,
+        Rect(caja.x + (FIN_DIA_ANCHO - texto_esperando.GetWidth()) / 2, y_abajo,
+             texto_esperando.GetWidth(), texto_esperando.GetHeight()));
   } else {
     boton_continuar = Rect(caja.x + (FIN_DIA_ANCHO - FIN_DIA_ANCHO_BOTON) / 2,
                            y_abajo, FIN_DIA_ANCHO_BOTON, HUD_ALTO_BOTON);

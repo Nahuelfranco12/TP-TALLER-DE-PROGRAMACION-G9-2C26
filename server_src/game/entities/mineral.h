@@ -19,10 +19,11 @@ private:
   int hordeChance;
 
 public:
-  Mineral(Position position, MineralTypes mineralType,
-          double spawnFrequency, size_t pickaxeHits, int breakChance, int hordeChance)
+  Mineral(Position position, MineralTypes mineralType, double spawnFrequency,
+          size_t pickaxeHits, int breakChance, int hordeChance)
       : Entity(position, EntityTypes::MINERAL), Hittable(pickaxeHits),
-        mineralType(mineralType), spawnFrequency(spawnFrequency), breakChance(breakChance), hordeChance(hordeChance) {}
+        mineralType(mineralType), spawnFrequency(spawnFrequency),
+        breakChance(breakChance), hordeChance(hordeChance) {}
 
   MineralTypes getMineralType() const { return mineralType; }
   double getSpawnFrequency() const { return spawnFrequency; }

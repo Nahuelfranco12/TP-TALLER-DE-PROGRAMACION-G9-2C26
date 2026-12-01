@@ -141,7 +141,8 @@ double Personaje::angulo_caida() const {
   if (!muerto) {
     return 0.0;
   }
-  long avance = std::min(vueltas_muriendo, static_cast<long>(PERSONAJE_DURACION_MORIR));
+  long avance =
+      std::min(vueltas_muriendo, static_cast<long>(PERSONAJE_DURACION_MORIR));
   double angulo = PERSONAJE_ANGULO_CAIDA * avance / PERSONAJE_DURACION_MORIR;
   if (mirando == IZQUIERDA) {
     return -angulo;
@@ -167,11 +168,12 @@ Direccion Personaje::obtener_direccion() const { return mirando; }
 int Personaje::obtener_tile_y() const { return tile_y; }
 
 void Personaje::dibujar(Renderer &renderer, int camara_x, int camara_y) {
-  long vueltas_por_cuadro = PERSONAJE_VUELTAS_POR_CUADRO * vueltas_por_paso() / PERSONAJE_VUELTAS_POR_PASO;
+  long vueltas_por_cuadro = PERSONAJE_VUELTAS_POR_CUADRO * vueltas_por_paso() /
+                            PERSONAJE_VUELTAS_POR_PASO;
   int columna = 0;
   if (vueltas_restantes_paso > 0) {
-    long paso = (vueltas_caminando / vueltas_por_cuadro) %
-                PERSONAJE_CUADROS_CAMINAR;
+    long paso =
+        (vueltas_caminando / vueltas_por_cuadro) % PERSONAJE_CUADROS_CAMINAR;
     columna = PASOS_ANIMACION[paso];
   }
 
@@ -204,26 +206,28 @@ void Personaje::dibujar(Renderer &renderer, int camara_x, int camara_y) {
     rebote = 0;
   }
 
-//   int x = tile_x * TAMANIO_TILE - camara_x;
-//   int y = tile_y * TAMANIO_TILE - TAMANIO_TILE - camara_y;
-//   dibujar_capas(renderer, x, y, TAMANIO_TILE, columna, fila_cuerpo, mirando,
-//                 rebote, angulo_caida());
-//   if (!muerto) {
-//     dibujar_herramienta(renderer, x, y, TAMANIO_TILE);
-//   }
-//
-//   int barra_x = x + TAMANIO_TILE / 2 - BARRA_ANCHO / 2;
+  //   int x = tile_x * TAMANIO_TILE - camara_x;
+  //   int y = tile_y * TAMANIO_TILE - TAMANIO_TILE - camara_y;
+  //   dibujar_capas(renderer, x, y, TAMANIO_TILE, columna, fila_cuerpo,
+  //   mirando,
+  //                 rebote, angulo_caida());
+  //   if (!muerto) {
+  //     dibujar_herramienta(renderer, x, y, TAMANIO_TILE);
+  //   }
+  //
+  //   int barra_x = x + TAMANIO_TILE / 2 - BARRA_ANCHO / 2;
 
-//esta version es con el personaje mas chico
-	int x = tile_x * TAMANIO_TILE + TAMANIO_TILE / 2 - LADO_PERSONAJE / 2 - camara_x;
-	int y = (tile_y + 1) * TAMANIO_TILE - 2 * LADO_PERSONAJE - camara_y;
-	dibujar_capas(renderer, x, y, LADO_PERSONAJE, columna, fila_cuerpo, mirando,
-	              rebote, angulo_caida());
-	if (!muerto) {
-	  dibujar_herramienta(renderer, x, y, LADO_PERSONAJE);
-	}
+  // esta version es con el personaje mas chico
+  int x =
+      tile_x * TAMANIO_TILE + TAMANIO_TILE / 2 - LADO_PERSONAJE / 2 - camara_x;
+  int y = (tile_y + 1) * TAMANIO_TILE - 2 * LADO_PERSONAJE - camara_y;
+  dibujar_capas(renderer, x, y, LADO_PERSONAJE, columna, fila_cuerpo, mirando,
+                rebote, angulo_caida());
+  if (!muerto) {
+    dibujar_herramienta(renderer, x, y, LADO_PERSONAJE);
+  }
 
-	int barra_x = x + LADO_PERSONAJE / 2 - BARRA_ANCHO / 2;
+  int barra_x = x + LADO_PERSONAJE / 2 - BARRA_ANCHO / 2;
   int barra_energia_y = y - BARRA_ALTO - BARRA_SEPARACION;
   int barra_vida_y = barra_energia_y - BARRA_ALTO - BARRA_SEPARACION;
   const SDL2pp::Color color_vida = COLOR_BARRA_VIDA;
@@ -262,7 +266,8 @@ void Personaje::dibujar_capas(Renderer &renderer, int x, int y, int lado,
     return SDL2pp::Point(pies_x - lugar.x, pies_y - lugar.y);
   };
 
-  const Uint8 sin_tinte[3] = {COLOR_SIN_TINTE, COLOR_SIN_TINTE, COLOR_SIN_TINTE};
+  const Uint8 sin_tinte[3] = {COLOR_SIN_TINTE, COLOR_SIN_TINTE,
+                              COLOR_SIN_TINTE};
 
   int desplazamiento = rebote * lado / PIXELES_POR_TILE;
 
@@ -283,7 +288,8 @@ void Personaje::dibujar_capas(Renderer &renderer, int x, int y, int lado,
   Rect origen_pantalon(pantalon_x, pantalon_y, SPRITE_PERSONAJE_ANCHO,
                        SPRITE_PERSONAJE_ALTO);
   pintar(pantalones, COLORES[color_pantalon]);
-  renderer.Copy(pantalones, origen_pantalon, destino, angulo, giro(destino), flip);
+  renderer.Copy(pantalones, origen_pantalon, destino, angulo, giro(destino),
+                flip);
 
   // Remera
   int fila_remera = SPRITE_REMERA_FILA_ABAJO;
@@ -306,7 +312,8 @@ void Personaje::dibujar_capas(Renderer &renderer, int x, int y, int lado,
                           desplazamiento,
                       lado_remera, lado_remera);
   pintar(remeras, sin_tinte);
-  renderer.Copy(remeras, origen_remera, destino_remera, angulo, giro(destino_remera));
+  renderer.Copy(remeras, origen_remera, destino_remera, angulo,
+                giro(destino_remera));
 
   // Brazos
   Rect origen_brazos(SPRITE_BRAZOS_X + columna * SPRITE_PERSONAJE_ANCHO,
@@ -322,7 +329,8 @@ void Personaje::dibujar_capas(Renderer &renderer, int x, int y, int lado,
                    SPRITE_PERSONAJE_ALTO);
   Rect destino_pelo(x, y + desplazamiento, ancho, alto);
   pintar(pelos, COLORES[color_pelo]);
-  renderer.Copy(pelos, origen_pelo, destino_pelo, angulo, giro(destino_pelo), flip);
+  renderer.Copy(pelos, origen_pelo, destino_pelo, angulo, giro(destino_pelo),
+                flip);
 
   // Sombrero
   if (sombrero >= 0) {
@@ -347,7 +355,8 @@ void Personaje::dibujar_capas(Renderer &renderer, int x, int y, int lado,
                               desplazamiento,
                           lado_sombrero, lado_sombrero);
     pintar(sombreros, sin_tinte);
-    renderer.Copy(sombreros, origen_sombrero, destino_sombrero, angulo, giro(destino_sombrero));
+    renderer.Copy(sombreros, origen_sombrero, destino_sombrero, angulo,
+                  giro(destino_sombrero));
   }
 }
 
@@ -375,7 +384,7 @@ void Personaje::dibujar_herramienta(Renderer &renderer, int x, int y,
 }
 
 void Personaje::dibujar_barra(Renderer &renderer, int barra_x, int barra_y,
-                              double valor, const SDL2pp::Color &color) const {
+                              double valor, const SDL2pp::Color &color) {
   int lleno = static_cast<int>(BARRA_ANCHO * valor / BARRA_VALOR_MAXIMO);
   lleno = std::clamp(lleno, 0, BARRA_ANCHO);
 

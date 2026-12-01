@@ -41,9 +41,9 @@ private:
                             const SDL2pp::Rect &origen,
                             const SDL2pp::Rect &casillero);
   void dibujar_icono_proporcional(SDL2pp::Renderer &renderer,
-                                SDL2pp::Texture &textura,
-                                const SDL_Rect &origen,
-                                const SDL2pp::Rect &lugar);
+                                  SDL2pp::Texture &textura,
+                                  const SDL_Rect &origen,
+                                  const SDL2pp::Rect &lugar);
   void dibujar_item(SDL2pp::Renderer &renderer,
                     const InventorySlotDto &casillero,
                     const SDL2pp::Rect &lugar);

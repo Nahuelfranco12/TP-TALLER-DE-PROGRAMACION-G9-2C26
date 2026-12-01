@@ -1,10 +1,10 @@
 #ifndef LOBBY_H
 #define LOBBY_H
 
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <mutex>
-#include <filesystem>
 #include <random>
 #include <string>
 #include <vector>
@@ -34,8 +34,10 @@ public:
   bool resume_match(const std::string &code);
   std::vector<MatchInfoDto> list_matches();
   std::vector<MapInfoDto> list_maps();
-  std::vector<SavedMatchInfoDto> list_saved_matches(const std::string &player_name);
-  Match *join_match(const std::string &code, int client_id, Queue<WorldState> &to_send_queue);
+  std::vector<SavedMatchInfoDto> static list_saved_matches(
+      const std::string &player_name);
+  Match *join_match(const std::string &code, int client_id,
+                    Queue<WorldState> &to_send_queue);
 };
 
 #endif

@@ -1,15 +1,18 @@
 #ifndef ORC_H_
 #define ORC_H_
 
-#include <cstdlib>
-#include "enemy.h"
 #include "../../inventory/mineral_item.h"
+#include "enemy.h"
+
+#include <cstdlib>
+#include <memory>
 
 class Orc : public Enemy {
 private:
   int groupId = -1;
+
 public:
-  Orc(Position position, EnemyStats orcStats)
+  Orc(Position position, const EnemyStats &orcStats)
       : Enemy(EnemyType::ORC, position, orcStats) {}
 
   std::unique_ptr<Item> dropItem() const override {

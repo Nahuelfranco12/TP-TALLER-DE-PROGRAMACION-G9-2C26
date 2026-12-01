@@ -9,7 +9,7 @@ private:
   int playerId;
 
 public:
-  CheatEnemiesDamageCommand(int playerId) : playerId(playerId) {}
+  explicit CheatEnemiesDamageCommand(int playerId) : playerId(playerId) {}
 
   void execute(World &world) override;
 };

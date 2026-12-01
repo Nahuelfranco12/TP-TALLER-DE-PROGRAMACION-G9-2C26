@@ -4,23 +4,23 @@
 #include <cstddef>
 #include <map>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
-#include <optional>
 
 #include "../../world_state.h"
+#include "../building.h"
 #include "../decision.h"
-#include "../entities/door.h"
-#include "../entities/entity.h"
-#include "../entities/enemies/trap.h"
-#include "../entities/player.h"
 #include "../entities/bed.h"
 #include "../entities/chest.h"
+#include "../entities/door.h"
+#include "../entities/enemies/trap.h"
+#include "../entities/entity.h"
+#include "../entities/player.h"
 #include "../game_constants.h"
 #include "../move_result.h"
 #include "../position.h"
 #include "../terrain.h"
-#include "../building.h"
 
 class Sector {
 protected:
@@ -35,8 +35,8 @@ protected:
 
 public:
   Sector(size_t width, size_t height, IdSector id, const Terrain &baseTerrain,
-         std::map<Position, TerrainDecoration> decorations = {},
-         std::vector<Building> buildings = {})
+         const std::map<Position, TerrainDecoration> &decorations = {},
+         const std::vector<Building> &buildings = {})
       : width(width), height(height), id(id),
         tiles(width, std::vector<Terrain>(height, baseTerrain)) {
     for (const auto &[position, decoration] : decorations) {
@@ -86,8 +86,8 @@ public:
   size_t playerCount() const;
 
   void tick();
-  virtual void reset(){};
-  virtual void endDay(){};
+  virtual void reset() {}
+  virtual void endDay() {}
 
   bool till(Position pos);
   bool isTilled(Position pos) const;
@@ -115,15 +115,15 @@ public:
   virtual void spawnHordeNear(Position) {}
 
   /*
-  * Beds
-  */
+   * Beds
+   */
   Bed *findBedOf(int ownerId);
   bool findFreeNextTo(Position center, Position &result) const;
   void releaseBeds();
 
   /*
-  * Chests
-  */
+   * Chests
+   */
   Chest *findChestOpenedBy(int playerId);
   void closeChestsOf(int playerId);
 

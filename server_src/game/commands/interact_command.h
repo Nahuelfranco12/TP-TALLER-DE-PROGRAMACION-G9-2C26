@@ -1,8 +1,8 @@
 #ifndef INTERACT_COMMAND_H_
 #define INTERACT_COMMAND_H_
 
-#include "../position.h"
 #include "../command.h"
+#include "../position.h"
 
 class InteractCommand : public Command {
 private:

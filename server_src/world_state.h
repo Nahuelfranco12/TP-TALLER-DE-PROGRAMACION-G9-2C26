@@ -7,13 +7,14 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 struct ItemState {
-  ItemType type;
-  int subtype; // MineralTypes/AnimalTypes/SeedTypes casteado, 0 en caso
-               // contrario
-  int count;
+  ItemType type{};
+  int subtype{0}; // MineralTypes/AnimalTypes/SeedTypes casteado, 0 en caso
+                  // contrario
+  int count{0};
   CropQuality quality{};
 };
 
@@ -27,23 +28,23 @@ struct InventoryState {
 };
 
 struct TerrainState {
-  TerrainType type;
-  TerrainDecoration decoration;
-  bool transitable;
-  bool arable;
-  bool isDoor;
+  TerrainType type{};
+  TerrainDecoration decoration{};
+  bool transitable{false};
+  bool arable{false};
+  bool isDoor{false};
   DoorType doorType = VillageEntry;
   bool tilled = false;
 };
 
 struct BuildingState {
-  BuildingType type;
+  BuildingType type{};
   Position topLeft;
-  size_t width;
-  size_t height;
+  size_t width{0};
+  size_t height{0};
   Position door;
-  IdSector interior;
-  int ownerId;
+  IdSector interior{};
+  int ownerId{0};
 };
 
 struct CropState {
@@ -57,12 +58,12 @@ struct CropState {
   double luck{};
 
   CropGrowth growth{};
-  bool needsWater;
+  bool needsWater{false};
 };
 
 struct MineralState {
   MineralTypes type{};
-  size_t remainingHits;
+  size_t remainingHits{0};
 };
 
 struct AnimalState {
@@ -92,7 +93,7 @@ struct EnemyState {
 };
 
 struct BedState {
-  bool sleeping;
+  bool sleeping{false};
   int ownerId = INVALID_PLAYER_ID;
 };
 
@@ -111,7 +112,7 @@ struct EntityState {
   EnemyState enemy{};     // en caso de ser enemigo
   BedState bed{};
   DoorState door{};
-  MerchantState merchant{}; // en caso de ser comerciante.
+  MerchantState merchant{};   // en caso de ser comerciante.
   FurnitureState furniture{}; // en caso de ser mueble
   ChestState chest{};         // en caso de ser cofre
 
@@ -126,9 +127,9 @@ struct PlayerOutfitState {
 };
 
 struct ChatMessageState {
-  int fromId;
+  int fromId{0};
   std::string fromName;
-  int toId;
+  int toId{0};
   std::string text;
 };
 
@@ -156,8 +157,8 @@ struct SetGoalState {
 };
 
 struct SetState {
-  int type;
-  bool completed;
+  int type{0};
+  bool completed{false};
   std::vector<SetGoalState> goals;
 };
 
@@ -186,6 +187,7 @@ struct WorldState {
   std::vector<ChatMessageState> chat;
   bool waitingNewDayConfirmation = false;
   std::vector<SetState> sets;
+  bool gameFinished = false;
 };
 
 #endif // WORLD_STATE_H_

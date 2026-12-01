@@ -11,7 +11,7 @@ void PlantCommand::execute(World &world) {
     return;
 
   Seed seed(PRICE_SEED, this->crop);
-  if(player->getInventory().countOf(seed) == 0)
+  if (player->getInventory().countOf(seed) == 0)
     return;
 
   if (!player->position.isAdjacentTo(this->target))
@@ -30,9 +30,9 @@ void PlantCommand::execute(World &world) {
   if (!player->spendEnergy(ENERGY_COST_PLANT))
     return;
 
-  std::unique_ptr<Entity> crop =
+  std::unique_ptr<Entity> cropEntity =
       std::make_unique<Crop>(this->target, this->crop);
 
-  if (sector->tryAddEntity(crop, this->target))
+  if (sector->tryAddEntity(cropEntity, this->target))
     player->getInventory().remove(seed, 1);
 }

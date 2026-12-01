@@ -173,7 +173,7 @@ void Caverna::seguir_movimiento(Enemigo &enemigo,
       });
   if (mismo != anteriores.end()) {
     enemigo.animacion = mismo->animacion;
-    SpritesEnemigo *sprites = sprites_de(enemigo.tipo);
+    const SpritesEnemigo *sprites = sprites_de(enemigo.tipo);
     if (sprites != nullptr) {
       if (mismo->vivo && !enemigo.vivo) {
         enemigo.animacion.morir(sprites->duracion_muerte());
@@ -219,7 +219,7 @@ SpritesEnemigo *Caverna::sprites_de(TipoEnemigo tipo) {
 
 void Caverna::golpear(int tile_x, int tile_y) {
   for (Enemigo &enemigo : lista_enemigos) {
-    SpritesEnemigo *sprites = sprites_de(enemigo.tipo);
+    const SpritesEnemigo *sprites = sprites_de(enemigo.tipo);
     if (sprites == nullptr || !enemigo.vivo || enemigo.tile_x != tile_x ||
         enemigo.tile_y != tile_y) {
       continue;
@@ -230,7 +230,7 @@ void Caverna::golpear(int tile_x, int tile_y) {
 
 void Caverna::golpearon_a(int tile_x, int tile_y) {
   for (Enemigo &enemigo : lista_enemigos) {
-    SpritesEnemigo *sprites = sprites_de(enemigo.tipo);
+    const SpritesEnemigo *sprites = sprites_de(enemigo.tipo);
     int distancia =
         std::abs(enemigo.tile_x - tile_x) + std::abs(enemigo.tile_y - tile_y);
     if (sprites == nullptr || !enemigo.vivo ||

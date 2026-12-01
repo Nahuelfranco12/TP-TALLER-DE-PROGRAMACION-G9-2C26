@@ -10,6 +10,3 @@ bool FarmSector::hasRoomFor(AnimalType type) const {
   size_t limit = type == AnimalType::COW ? FARM_MAX_COWS : FARM_MAX_CHICKENS;
   return count < limit;
 }
-
-
-

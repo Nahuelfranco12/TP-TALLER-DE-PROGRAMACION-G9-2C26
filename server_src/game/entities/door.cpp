@@ -5,11 +5,10 @@
 
 #include "../sectors/sector.h"
 
-bool Door::moveEntity(std::unique_ptr<Entity>& entity,
-                       Position& destinePosition) {
+bool Door::moveEntity(std::unique_ptr<Entity> &entity, Position &outDestine) {
   if (this->destineSector.canMoveTo(this->destinePosition) &&
       this->destineSector.tryAddEntity(entity, this->destinePosition)) {
-    destinePosition = this->destinePosition;
+    outDestine = this->destinePosition;
     return true;
   }
 
@@ -20,6 +19,6 @@ bool Door::moveEntity(std::unique_ptr<Entity>& entity,
   if (!this->destineSector.tryAddEntity(entity, freePosition))
     return false;
 
-  destinePosition = freePosition;
+  outDestine = freePosition;
   return true;
 }

@@ -107,9 +107,7 @@ void ClientProtocol::send_chest_move_dto(const ChestMoveDto &dto) {
   protocol.send_u8(dto.toChest ? 1 : 0);
 }
 
-void ClientProtocol::send_confirm_day() {
-  protocol.send_u8(OP_CONFIRM_DAY);
-}
+void ClientProtocol::send_confirm_day() { protocol.send_u8(OP_CONFIRM_DAY); }
 
 void ClientProtocol::send_redeem_set_dto(const RedeemSetDto &dto) {
   protocol.send_u8(OP_REDEEM_SET);
@@ -131,6 +129,10 @@ void ClientProtocol::send_end_day_cheat() {
 
 void ClientProtocol::send_enemies_damage_cheat() {
   protocol.send_u8(OP_CHEAT_ENEMIES_DAMAGE);
+}
+
+void ClientProtocol::send_complete_sets_cheat() {
+  protocol.send_u8(OP_CHEAT_COMPLETE_SETS);
 }
 
 int ClientProtocol::receive_player_id() {
@@ -357,6 +359,8 @@ SectorStateDto ClientProtocol::receive_sector_state() {
     state.sets.push_back(setDto);
   }
 
+  state.gameFinished = protocol.receive_u8() == 1;
+
   return state;
 }
 
@@ -389,7 +393,8 @@ std::vector<std::vector<TileDto>> ClientProtocol::receive_tiles() {
     for (int y = 0; y < rows; y++) {
       TileDto &tile = tiles[x][y];
       tile.type = static_cast<TerrainTypeDto>(protocol.receive_u8());
-      tile.decoration = static_cast<TerrainDecorationDto>(protocol.receive_u8());
+      tile.decoration =
+          static_cast<TerrainDecorationDto>(protocol.receive_u8());
       tile.transitable = protocol.receive_u8() == 1;
       tile.arable = protocol.receive_u8() == 1;
       tile.isDoor = protocol.receive_u8() == 1;
@@ -411,11 +416,7 @@ PlayerDto ClientProtocol::receive_player() {
   player.energy = protocol.receive_u32();
   player.coins = protocol.receive_u32();
   player.actualTool = static_cast<ToolTypeDto>(protocol.receive_u8());
-
-  int inventory_count = protocol.receive_u8();
-  for (int i = 0; i < inventory_count; i++) {
-    player.inventory.push_back(receive_inventory());
-  }
+  player.inventory = receive_inventory();
   player.pendingGift.giverId = protocol.receive_u16();
   player.pendingGift.gift = receive_slot();
   return player;

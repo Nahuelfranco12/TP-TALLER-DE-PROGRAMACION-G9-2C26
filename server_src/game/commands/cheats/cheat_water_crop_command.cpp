@@ -24,7 +24,7 @@ void CheatWaterCropCommand::execute(World &world) {
     break;
   }
 
-  Sector *sector = player->getActualSector();
+  const Sector *sector = player->getActualSector();
   if (!sector)
     return;
 

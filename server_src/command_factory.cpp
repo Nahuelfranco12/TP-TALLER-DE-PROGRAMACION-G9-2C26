@@ -56,8 +56,10 @@ std::unique_ptr<Command> CommandFactory::create(int player_id,
   return std::make_unique<AttackCommand>(player_id, dto.direction);
 }
 
-std::unique_ptr<Command> CommandFactory::create(int player_id, const PlaceDto &dto) {
-  return std::make_unique<PlaceCommand>(player_id, dto.slotIndex, dto.direction);
+std::unique_ptr<Command> CommandFactory::create(int player_id,
+                                                const PlaceDto &dto) {
+  return std::make_unique<PlaceCommand>(player_id, dto.slotIndex,
+                                        dto.direction);
 }
 
 std::unique_ptr<Command>
@@ -99,17 +101,22 @@ std::unique_ptr<Command> CommandFactory::create(int player_id,
   return std::make_unique<UnknownCommand>(player_id, word);
 }
 
-std::unique_ptr<Command> CommandFactory::create(int player_id, const InteractDto &dto) {
-  return std::make_unique<InteractCommand>(player_id, Position(dto.target.x, dto.target.y));
+std::unique_ptr<Command> CommandFactory::create(int player_id,
+                                                const InteractDto &dto) {
+  return std::make_unique<InteractCommand>(
+      player_id, Position(dto.target.x, dto.target.y));
 }
 
-std::unique_ptr<Command> CommandFactory::create(int player_id, const ChestMoveDto &dto) {
-  return std::make_unique<ChestMoveCommand>(player_id, dto.slotIndex, dto.toChest);
+std::unique_ptr<Command> CommandFactory::create(int player_id,
+                                                const ChestMoveDto &dto) {
+  return std::make_unique<ChestMoveCommand>(player_id, dto.slotIndex,
+                                            dto.toChest);
 }
 
-std::unique_ptr<Command> CommandFactory::create(int player_id, const RedeemSetDto &dto) {
-  return std::make_unique<RedeemSetCommand>(player_id, dto.setIndex, dto.slotIndex,
-                                            dto.amount);
+std::unique_ptr<Command> CommandFactory::create(int player_id,
+                                                const RedeemSetDto &dto) {
+  return std::make_unique<RedeemSetCommand>(player_id, dto.setIndex,
+                                            dto.slotIndex, dto.amount);
 }
 
 std::unique_ptr<Command> CommandFactory::create_cheat_growth(int player_id) {
@@ -120,8 +127,14 @@ std::unique_ptr<Command> CommandFactory::create_cheat_end_day(int player_id) {
   return std::make_unique<CheatEndDayCommand>(player_id);
 }
 
-std::unique_ptr<Command> CommandFactory::create_cheat_enemies_damage(int player_id) {
+std::unique_ptr<Command>
+CommandFactory::create_cheat_enemies_damage(int player_id) {
   return std::make_unique<CheatEnemiesDamageCommand>(player_id);
+}
+
+std::unique_ptr<Command>
+CommandFactory::create_cheat_complete_sets(int player_id) {
+  return std::make_unique<CheatCompleteSetsCommand>(player_id);
 }
 
 std::unique_ptr<Command>
@@ -134,6 +147,6 @@ CommandFactory::create_join(int player_id, const std::string &name,
   return std::make_unique<JoinCommand>(player_id, name, game_outfit);
 }
 
-std::unique_ptr<Command> CommandFactory::create_confirm_day() {
-  return std::make_unique<ConfirmDayCommand>();
+std::unique_ptr<Command> CommandFactory::create_confirm_day(int player_id) {
+  return std::make_unique<ConfirmDayCommand>(player_id);
 }

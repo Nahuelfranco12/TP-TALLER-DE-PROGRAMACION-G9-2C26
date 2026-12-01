@@ -87,7 +87,7 @@ public:
   void actualizar_fin_dia(bool esperando);
 
   bool hay_fin_de_dia() const;
-  
+
   bool click_fin_dia(int x, int y);
 
   void dibujar_fin_dia(SDL2pp::Renderer &renderer);

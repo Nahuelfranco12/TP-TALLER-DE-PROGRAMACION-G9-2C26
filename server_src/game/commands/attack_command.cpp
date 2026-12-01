@@ -40,11 +40,10 @@ void AttackCommand::execute(World &world) {
     return;
 
   EnemyType enemyType = enemy->getEnemyType();
-  IdSector sectorId = sector->getId();
 
   int orcGroupId = -1;
   if (enemyType == EnemyType::ORC) {
-    Orc *orc = dynamic_cast<Orc *>(enemy);
+    const Orc *orc = dynamic_cast<Orc *>(enemy);
     if (orc)
       orcGroupId = orc->getGroupId();
   }
@@ -63,7 +62,7 @@ void AttackCommand::execute(World &world) {
     if (fightSet) {
       switch (enemyType) {
       case EnemyType::SKELETON:
-        fightSet->recordSkeletonKill(sectorId);
+        fightSet->recordSkeletonKill(sector->getId());
         break;
       case EnemyType::VAMPIRE_MALE:
       case EnemyType::VAMPIRE_FEMALE:
@@ -77,7 +76,8 @@ void AttackCommand::execute(World &world) {
         break;
       }
 
-      if (!wasComplete && fightSet->isComplete() && !fightSet->isRewardApplied()) {
+      if (!wasComplete && fightSet->isComplete() &&
+          !fightSet->isRewardApplied()) {
         world.applySetReward(SetType::FIGHT);
         fightSet->markRewardApplied();
       }

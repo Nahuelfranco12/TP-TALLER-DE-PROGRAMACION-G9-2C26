@@ -4,6 +4,8 @@
 #include "../command.h"
 #include "../game_constants.h"
 
+#include <string>
+
 class JoinCommand : public Command {
 private:
   int playerId;

@@ -5,9 +5,9 @@
 
 class ConfirmDayAction : public ClientAction {
 public:
-    ConfirmDayAction();
+  ConfirmDayAction();
 
-    void send_by(ClientProtocol &protocol) const override;
+  void send_by(ClientProtocol &protocol) const override;
 };
 
 #endif

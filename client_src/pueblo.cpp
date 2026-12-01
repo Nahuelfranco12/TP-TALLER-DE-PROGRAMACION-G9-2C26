@@ -84,7 +84,7 @@ Pueblo::Pueblo(Renderer &renderer)
     : edificios(renderer, RUTA_EDIFICIOS_PUEBLO),
       edificio_centro(renderer, RUTA_EDIFICIO_CENTRO_COMUNITARIO),
       fuente(RUTA_FUENTE_JUEGO, TIENDA_TAMANIO_LETRA), vueltas(0),
-      tienda_abierta(TIENDA_CERRADA) {
+      tienda_abierta(TIENDA_CERRADA), vueltas_en_tienda(0) {
 
   for (const ModeloNpc &modelo : MODELOS_NPCS) {
     // cppcheck-suppress useStlAlgorithm
@@ -97,7 +97,8 @@ Pueblo::Pueblo(Renderer &renderer)
   }
   for (const char *texto : TEXTOS_BOTONES) {
     // cppcheck-suppress useStlAlgorithm
-    texto_botones.emplace_back(renderer, fuente.RenderUTF8_Blended(texto, BLANCO));
+    texto_botones.emplace_back(renderer,
+                               fuente.RenderUTF8_Blended(texto, BLANCO));
   }
   botones.resize(TIENDA_CANTIDAD_BOTONES);
   for (const char *archivo : FONDOS_TIENDAS) {
@@ -109,7 +110,7 @@ Pueblo::Pueblo(Renderer &renderer)
 void Pueblo::animar(long vueltas_pasadas) { vueltas += vueltas_pasadas; }
 
 void Pueblo::dibujar_edificio(Renderer &renderer, const Edificio &edificio,
-                            int camara_x, int camara_y, int lado) {
+                              int camara_x, int camara_y, int lado) {
   Texture *textura = &edificios;
   SDL_Rect modelo = EDIFICIO_CENTRO;
   if (edificio.modelo == PUEBLO_MODELO_CENTRO) {
@@ -122,7 +123,8 @@ void Pueblo::dibujar_edificio(Renderer &renderer, const Edificio &edificio,
   int alto = modelo.h * ancho / modelo.w;
   int x = edificio.tile_x * lado - camara_x;
   int pie = (edificio.tile_y + edificio.alto) * lado - camara_y;
-  renderer.Copy(*textura, Rect(modelo.x, modelo.y, modelo.w, modelo.h), Rect(x, pie - alto, ancho, alto));
+  renderer.Copy(*textura, Rect(modelo.x, modelo.y, modelo.w, modelo.h),
+                Rect(x, pie - alto, ancho, alto));
 }
 
 void Pueblo::dibujar_npc_en(Renderer &renderer, int modelo, int centro_x,
@@ -162,11 +164,13 @@ void Pueblo::actualizar(const std::map<GamePositionDto, EntityDto> &entidades) {
   for (const auto &[posicion, entidad] : entidades) {
     int modelo = TIENDA_CERRADA;
     if (modelo_de_npc(entidad.type, modelo))
-      lista_npcs.push_back({static_cast<int>(posicion.x), static_cast<int>(posicion.y), modelo});
+      lista_npcs.push_back(
+          {static_cast<int>(posicion.x), static_cast<int>(posicion.y), modelo});
   }
 }
 
-void Pueblo::actualizar_edificios(const std::vector<BuildingDto> &del_servidor) {
+void Pueblo::actualizar_edificios(
+    const std::vector<BuildingDto> &del_servidor) {
   lista_edificios.clear();
   for (const BuildingDto &edificio : del_servidor) {
     int modelo = TIENDA_CERRADA;
@@ -179,7 +183,8 @@ void Pueblo::actualizar_edificios(const std::vector<BuildingDto> &del_servidor) 
   }
 }
 
-bool Pueblo::click_npc(int x, int y, int camara_x, int camara_y, GamePositionDto &posicion) {
+bool Pueblo::click_npc(int x, int y, int camara_x, int camara_y,
+                       GamePositionDto &posicion) {
   int tile_x = tile_de_pixel(x + camara_x);
   int tile_y = tile_de_pixel(y + camara_y);
 
@@ -188,7 +193,8 @@ bool Pueblo::click_npc(int x, int y, int camara_x, int camara_y, GamePositionDto
                     (npc.tile_y == tile_y || npc.tile_y - 1 == tile_y);
     if (lo_toque) {
       tienda_abierta = npc.modelo;
-      posicion = {static_cast<size_t>(npc.tile_x), static_cast<size_t>(npc.tile_y)};
+      posicion = {static_cast<size_t>(npc.tile_x),
+                  static_cast<size_t>(npc.tile_y)};
       return true;
     }
   }

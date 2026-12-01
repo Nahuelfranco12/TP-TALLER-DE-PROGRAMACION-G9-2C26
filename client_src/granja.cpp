@@ -12,23 +12,23 @@ const SDL_Rect MODELOS_CASAS[] = SPRITE_MODELOS_CASAS;
 
 bool modelo_de_cabana(BuildingTypeDto tipo, int &modelo) {
   switch (tipo) {
-    case BuildingTypeDto::CABIN_PLAYER_1:
-      modelo = 0;
-      return true;
-    case BuildingTypeDto::CABIN_PLAYER_2:
-      modelo = 1;
-      return true;
-    case BuildingTypeDto::CABIN_PLAYER_3:
-      modelo = 2;
-      return true;
-    case BuildingTypeDto::CABIN_PLAYER_4:
-      modelo = 3;
-      return true;
-    case BuildingTypeDto::CABIN_PLAYER_5:
-      modelo = 4;
-      return true;
-    default:
-      return false;
+  case BuildingTypeDto::CABIN_PLAYER_1:
+    modelo = 0;
+    return true;
+  case BuildingTypeDto::CABIN_PLAYER_2:
+    modelo = 1;
+    return true;
+  case BuildingTypeDto::CABIN_PLAYER_3:
+    modelo = 2;
+    return true;
+  case BuildingTypeDto::CABIN_PLAYER_4:
+    modelo = 3;
+    return true;
+  case BuildingTypeDto::CABIN_PLAYER_5:
+    modelo = 4;
+    return true;
+  default:
+    return false;
   }
 }
 const int ULTIMA_ETAPA[] = CULTIVO_ULTIMA_ETAPA;
@@ -83,7 +83,8 @@ Granja::Granja(Renderer &renderer)
       gallina(renderer, RUTA_GALLINA), cultivos(renderer, RUTA_CULTIVOS),
       suelo(renderer, RUTA_TILESET_GRANJA), huevo(renderer, RUTA_HUEVO),
       leche(renderer, RUTA_LECHE), cofre(renderer, RUTA_COFRE),
-      interior(renderer, RUTA_INTERIOR), exclamacion(renderer, RUTA_EXCLAMACION),
+      interior(renderer, RUTA_INTERIOR),
+      exclamacion(renderer, RUTA_EXCLAMACION),
       objetos(renderer, RUTA_OBJETOS_MAPA), caja(renderer, RUTA_CAJA),
       barril(renderer, RUTA_BARRIL), maceta(renderer, RUTA_MACETA),
       girasol(renderer, RUTA_GIRASOL), aljibe(renderer, RUTA_ALJIBE),
@@ -98,7 +99,8 @@ void Granja::dibujar_casa(Renderer &renderer, const Casa &casa, int camara_x,
   int alto = modelo.h * ancho / modelo.w;
   int x = casa.tile_x * lado - camara_x;
   int pie = (casa.tile_y + casa.alto) * lado - camara_y;
-  renderer.Copy(casas, Rect(modelo.x, modelo.y, modelo.w, modelo.h), Rect(x, pie - alto, ancho, alto));
+  renderer.Copy(casas, Rect(modelo.x, modelo.y, modelo.w, modelo.h),
+                Rect(x, pie - alto, ancho, alto));
 }
 
 void Granja::dibujar_cultivo(Renderer &renderer, const Cultivo &cultivo,
@@ -218,7 +220,7 @@ void Granja::actualizar(const std::map<GamePositionDto, EntityDto> &entidades) {
       lista_muebles.push_back({entidad.type, x, y, entidad.chest.openedByMe});
     } else {
       Sprite sprite;
-      if(sprite_de(entidad.type, sprite))
+      if (sprite_de(entidad.type, sprite))
         lista_muebles.push_back({entidad.type, x, y, false});
     }
   }
@@ -239,15 +241,16 @@ void Granja::dibujar_producto(SDL2pp::Renderer &renderer,
   renderer.Copy(producto, NullOpt, destino);
 }
 
-void Granja::actualizar_edificios(const std::vector<BuildingDto> &del_servidor) {
+void Granja::actualizar_edificios(
+    const std::vector<BuildingDto> &del_servidor) {
   lista_casas.clear();
   for (const BuildingDto &edificio : del_servidor) {
     int modelo = 0;
     if (modelo_de_cabana(edificio.type, modelo)) {
       lista_casas.push_back({static_cast<int>(edificio.topLeft.x),
-                            static_cast<int>(edificio.topLeft.y),
-                            static_cast<int>(edificio.width),
-                            static_cast<int>(edificio.height), modelo});
+                             static_cast<int>(edificio.topLeft.y),
+                             static_cast<int>(edificio.width),
+                             static_cast<int>(edificio.height), modelo});
     }
   }
 }

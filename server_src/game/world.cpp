@@ -5,8 +5,8 @@
 #include "entities/chicken.h"
 #include "entities/cow.h"
 #include "entities/enemies/enemies_factory.h"
-#include "entities/mineral.h"
 #include "entities/merchants_factory.h"
+#include "entities/mineral.h"
 #include "inventory/item_factory.h"
 
 bool World::addSector(std::unique_ptr<Sector> sector) {
@@ -28,20 +28,21 @@ bool World::addDoor(IdSector idSectorOrigin, IdSector idSectorDestine,
   Sector &sectorOrigin = *sectorOriginIt->second;
   Sector &sectorDestine = *sectorDestineIt->second;
 
-    bool doorOrigin = sectorOrigin.addDoor(
+  bool doorOrigin = sectorOrigin.addDoor(
       std::make_unique<Door>(typeOrigin, posOrigin, idSectorDestine,
-                 sectorDestine, posDestine),
+                             sectorDestine, posDestine),
       posOrigin);
-    bool doorDestine = sectorDestine.addDoor(
+  bool doorDestine = sectorDestine.addDoor(
       std::make_unique<Door>(typeDestine, posDestine, idSectorOrigin,
-                 sectorOrigin, posOrigin),
+                             sectorOrigin, posOrigin),
       posDestine);
 
   return doorOrigin && doorDestine;
 }
 
 void World::createCabins() {
-  auto *farm = dynamic_cast<FarmSector *>(this->getSector(IdSector::FARM));
+  const auto *farm =
+      dynamic_cast<FarmSector *>(this->getSector(IdSector::FARM));
   if (!farm)
     return;
 
@@ -68,8 +69,8 @@ void World::addPlayer(int id, const std::string &name, PlayerOutfit outfit,
   if (!sector.findFreePosition(startPos))
     return;
 
-  std::unique_ptr<Entity> player = std::make_unique<Player>(
-      startPos, id, name, &sector, outfit);
+  std::unique_ptr<Entity> player =
+      std::make_unique<Player>(startPos, id, name, &sector, outfit);
   Player *playerPtr = dynamic_cast<Player *>(player.get());
 
   if (!sector.tryAddEntity(player, startPos))
@@ -87,10 +88,12 @@ void World::removePlayer(int id) {
       sector->removeEntity(player->position);
     }
   }
+  dayConfirmations.erase(id);
   this->players.erase(id);
 }
 
-bool World::spawnAnimal(IdSector sectorId, Position pos, AnimalType type, size_t progress) {
+bool World::spawnAnimal(IdSector sectorId, Position pos, AnimalType type,
+                        size_t progress) {
   auto it = this->sectors.find(sectorId);
   if (it == this->sectors.end())
     return false;
@@ -184,20 +187,30 @@ void World::growthCheatAll() {
     sector->growthCheatAll();
 }
 
+void World::cheatCompleteAllSets() {
+  for (const auto &set : sets) {
+    bool wasComplete = set->isComplete();
+    set->cheatComplete();
+    if (!wasComplete && rewardedSets.count(set->type()) == 0)
+      applySetReward(set->type());
+  }
+  moneySetRewardPending = false;
+  moneySetRewardActive = true;
+  gameFinished = true;
+}
+
 bool World::allPlayersDoneForTheDay() const {
   if (players.empty())
     return false;
 
   for (const auto &[playerId, player] : players) {
-    if(!player->isDoneForTheDay())
+    if (!player->isDoneForTheDay())
       return false;
   }
   return true;
 }
 
-void World::endDayCheat() {
-  this->dayTick = TICKS_PER_DAY - 240;
-}
+void World::endDayCheat() { this->dayTick = TICKS_PER_DAY - 240; }
 
 void World::cavernCheat() {
   for (auto &[id, sectorPtr] : this->sectors) {
@@ -236,6 +249,8 @@ WorldState World::state() const {
   for (const auto &set : sets)
     state.sets.push_back(set->state());
 
+  state.gameFinished = gameFinished;
+
   return state;
 }
 
@@ -245,7 +260,71 @@ void World::recordProgress(GoalTypes goal, size_t count) {
     bool nowComplete = set->complete(goal, count);
     if (!wasComplete && nowComplete && rewardedSets.count(set->type()) == 0) {
       applySetReward(set->type());
-      rewardedSets.insert(set->type());
+    }
+  }
+}
+
+void World::checkGameFinished() {
+  if (gameFinished)
+    return;
+
+  for (const auto &set : sets) {
+    if (!set->isComplete())
+      return;
+  }
+
+  if (rewardedSets.size() < sets.size())
+    return;
+
+  gameFinished = true;
+}
+
+void World::applySetMetalReward() {
+  for (const auto &[id, player] : getPlayers()) {
+    if (player)
+      player->setCoins(static_cast<int>(player->getCoins()) +
+                       SET_METALS_RECOMPENSE_GOLD);
+  }
+}
+
+void World::applySetAnimalReward() {
+  for (const auto &[id, player] : getPlayers()) {
+    if (!player)
+      continue;
+    ItemFactory factory;
+    for (int i = 0; i < SET_ANIMALS_RECOMPENSE_COW; ++i)
+      player->getInventory().addItem(factory.create(
+          ItemType::ANIMAL, static_cast<int>(AnimalType::COW), PRICE_COW));
+    for (int i = 0; i < SET_ANIMALS_RECOMPENSE_CHICKEN; ++i)
+      player->getInventory().addItem(
+          factory.create(ItemType::ANIMAL,
+                         static_cast<int>(AnimalType::CHICKEN), PRICE_CHICKEN));
+  }
+}
+
+void World::applySetFightReward() {
+  for (const auto &[id, player] : getPlayers()) {
+    if (!player)
+      continue;
+    player->setLife(player->state().life +
+                    PLAYER_MAX_LIFE * SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT /
+                        100.0);
+    player->setEnergy(player->state().energy +
+                      PLAYER_MAX_ENERGY *
+                          SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT / 100.0);
+  }
+}
+
+void World::applySetCropReward() {
+  for (const auto &[id, player] : getPlayers()) {
+    if (!player)
+      continue;
+    ItemFactory factory;
+    for (int crop = static_cast<int>(CropTypes::STRAWBERRY);
+         crop <= static_cast<int>(CropTypes::PUMPKIN); ++crop) {
+      for (int i = 0; i < SET_CROP_RECOMPENSE_SEEDS; ++i)
+        player->getInventory().addItem(
+            factory.create(ItemType::SEED, crop, PRICE_SEED));
     }
   }
 }
@@ -253,42 +332,16 @@ void World::recordProgress(GoalTypes goal, size_t count) {
 void World::applySetReward(SetType type) {
   switch (type) {
   case SetType::METAL:
-    for (const auto &[id, player] : getPlayers()) {
-      if (player)
-        player->setCoins(static_cast<int>(player->getCoins()) + SET_METALS_RECOMPENSE_GOLD);
-    }
+    applySetMetalReward();
     break;
   case SetType::ANIMAL:
-    for (const auto &[id, player] : getPlayers()) {
-      if (!player)
-        continue;
-      ItemFactory factory;
-      for (int i = 0; i < SET_ANIMALS_RECOMPENSE_COW; ++i)
-        player->getInventory().addItem(factory.create(ItemType::ANIMAL, static_cast<int>(AnimalType::COW), PRICE_COW));
-      for (int i = 0; i < SET_ANIMALS_RECOMPENSE_CHICKEN; ++i)
-        player->getInventory().addItem(factory.create(ItemType::ANIMAL, static_cast<int>(AnimalType::CHICKEN), PRICE_CHICKEN));
-    }
+    applySetAnimalReward();
     break;
   case SetType::FIGHT:
-    for (const auto &[id, player] : getPlayers()) {
-      if (!player)
-        continue;
-      player->setLife(player->state().life + PLAYER_MAX_LIFE * SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT / 100.0);
-      player->setEnergy(player->state().energy + PLAYER_MAX_ENERGY * SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT / 100.0);
-    }
+    applySetFightReward();
     break;
   case SetType::CROP:
-    for (const auto &[id, player] : getPlayers()) {
-      if (!player)
-        continue;
-      ItemFactory factory;
-      for (int crop = static_cast<int>(CropTypes::STRAWBERRY);
-           crop <= static_cast<int>(CropTypes::PUMPKIN); ++crop) {
-        for (int i = 0; i < SET_CROP_RECOMPENSE_SEEDS; ++i)
-          player->getInventory().addItem(
-              factory.create(ItemType::SEED, crop, PRICE_SEED));
-      }
-    }
+    applySetCropReward();
     break;
   case SetType::MONEY:
     moneySetRewardPending = true;
@@ -296,16 +349,18 @@ void World::applySetReward(SetType type) {
   default:
     break;
   }
+  rewardedSets.insert(type);
+  checkGameFinished();
 }
 
 bool World::tick() {
   if (dayIsOver()) {
-    if(newDayConfirmations >= players.size()) {
+    if (dayConfirmations.size() >= players.size()) {
       moneySetRewardActive = false;
       dayTick = 0;
       dayNumber++;
       endDay();
-      newDayConfirmations = 0;
+      dayConfirmations.clear();
       if (moneySetRewardPending) {
         moneySetRewardActive = true;
         moneySetRewardPending = false;
@@ -315,7 +370,7 @@ bool World::tick() {
     return false;
   }
 
-  newDayConfirmations = 0;
+  dayConfirmations.clear();
   for (auto &[id, sector] : sectors) {
     sector->tick();
   }
@@ -324,29 +379,22 @@ bool World::tick() {
   return false;
 }
 
-Sector *World::findSectorOf(const Player *player) {
-  for (auto &[id, sector] : this->sectors)
-    if (sector->getEntity(player->position) == player)
-      return sector.get();
-  return nullptr;
-}
-
 void World::endDay() {
   Sector *farm = getSector(IdSector::FARM);
   for (auto &[playerId, player] : players) {
     bool slept = player->isSleeping();
 
     Sector *bedSector = nullptr;
-    Bed *ownBed = findBedOf(playerId, bedSector);
+    const Bed *ownBed = findBedOf(playerId, bedSector);
     if (ownBed) {
       respawnNextTo(*player, *bedSector, ownBed->position);
-    } else if (farm){
+    } else if (farm) {
       respawnNextTo(*player, *farm, Position(0, 0));
     }
 
     player->startNewDay(slept);
   }
-  for (auto &[id, sector] : sectors){
+  for (auto &[id, sector] : sectors) {
     sector->releaseBeds();
     sector->endDay();
   }
@@ -367,12 +415,13 @@ void World::respawnNextTo(Player &player, Sector &sector, Position spot) {
   Position spawn(0, 0);
   if (!sector.findFreeNextTo(spot, spawn))
     return;
-
   Sector *origin = player.getActualSector();
+  if (!origin)
+    return;
 
   // Registrar supervivencia de la calavera si se sale de un nivel de caverna
   // sin haber recibido dano.
-  if (origin && origin->getId() >= IdSector::CAVERN_LEVEL_1 &&
+  if (origin->getId() >= IdSector::CAVERN_LEVEL_1 &&
       origin->getId() <= IdSector::CAVERN_LEVEL_10 &&
       !player.tookDamageInCavern()) {
     SetFight *fightSet = nullptr;
@@ -385,7 +434,8 @@ void World::respawnNextTo(Player &player, Sector &sector, Position spot) {
     if (fightSet) {
       bool wasComplete = fightSet->isComplete();
       fightSet->recordSkullSurvival(origin->getId());
-      if (!wasComplete && fightSet->isComplete() && !fightSet->isRewardApplied()) {
+      if (!wasComplete && fightSet->isComplete() &&
+          !fightSet->isRewardApplied()) {
         applySetReward(SetType::FIGHT);
         fightSet->markRewardApplied();
       }
@@ -420,9 +470,9 @@ bool World::dayIsOver() const {
   return allPlayersDoneForTheDay() || dayTick >= TICKS_PER_DAY;
 }
 
-void World::addADayConfirmation() {
-  if(dayIsOver())
-    newDayConfirmations++;
+void World::addADayConfirmation(int playerId) {
+  if (dayIsOver())
+    dayConfirmations.insert(playerId);
 }
 
 size_t World::getCabinCount() const {

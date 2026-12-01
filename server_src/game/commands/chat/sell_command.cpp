@@ -4,7 +4,8 @@
 #include "../../entities/player.h"
 #include "../../game_constants.h"
 
-void SellCommand::trade(World &world, Player &player, const Merchant &merchant) {
+void SellCommand::trade(World &world, Player &player,
+                        const Merchant &merchant) {
   std::string productName;
   int amount = 0;
   if (!readProductAndAmount(args, productName, amount)) {
@@ -14,7 +15,8 @@ void SellCommand::trade(World &world, Player &player, const Merchant &merchant) 
 
   const Offer *offer = merchant.findPurchase(productName);
   if (!offer) {
-    reply(world, merchant, "No compro " + productName + ". Mira /consultar_catalogo");
+    reply(world, merchant,
+          "No compro " + productName + ". Mira /consultar_catalogo");
     return;
   }
 
@@ -24,7 +26,8 @@ void SellCommand::trade(World &world, Player &player, const Merchant &merchant) 
 
   int earned = 0;
   if (!player.sell(*offer->sample, unitPrice, amount, earned)) {
-    reply(world, merchant, "No tenes " + std::to_string(amount) + " " + productName);
+    reply(world, merchant,
+          "No tenes " + std::to_string(amount) + " " + productName);
     return;
   }
 

@@ -49,6 +49,7 @@ target_sources(taller_client
     actions/cheat_end_day_action.cpp
     actions/interact_action.cpp
     actions/cheat_enemies_damage_action.cpp
+    actions/cheat_complete_sets_action.cpp
     actions/confirm_day_action.cpp
     Pantallas/implementaciones/vista_responsive.cpp
     Pantallas/implementaciones/controlador_pagina.cpp
@@ -111,6 +112,7 @@ target_sources(taller_client
     actions/cheat_growth_action.h
     actions/cheat_end_day_action.h
     actions/cheat_enemies_damage_action.h
+    actions/cheat_complete_sets_action.h
     actions/interact_action.h
     actions/chest_move_action.h
     actions/redeem_set_action.h

@@ -3,10 +3,10 @@
 #include <iostream>
 #include <utility>
 
+#include "../inventory/item_factory.h"
 #include "../sectors/sector.h"
 #include "enemies/enemy.h"
 #include "mineral.h"
-#include "../inventory/item_factory.h"
 #include "server_src/game/game_constants.h"
 
 MoveResult Player::move(DirectionDto direction) {
@@ -17,9 +17,11 @@ MoveResult Player::move(DirectionDto direction) {
   if (moveCooldown > 0)
     return MoveResult(false, this->position, this->actualSector->getId());
 
-  moveCooldown = isExhausted() ? ticksPerMove * PLAYER_SLOW_FACTOR : ticksPerMove;
+  moveCooldown =
+      isExhausted() ? ticksPerMove * PLAYER_SLOW_FACTOR : ticksPerMove;
   this->actualSector->closeChestsOf(this->id);
-  return this->actualSector->move(this->position, this->position.next(direction));
+  return this->actualSector->move(this->position,
+                                  this->position.next(direction));
 }
 
 void Player::selectTool(AvailableTools tool) {
@@ -51,7 +53,7 @@ bool Player::mine(Mineral &mineral) {
     mineral.pickaxeEffect(*actualSector, position);
     if (!mineral.breaks())
       inventory.addItem(mineral.toItem());
-    //this->inventory.addItem(std::move(item));
+    // this->inventory.addItem(std::move(item));
     return true;
   }
   return false;
@@ -95,7 +97,7 @@ bool Player::isBadlyHurt() const {
 }
 
 bool Player::isExhausted() const {
-    return energy <= PLAYER_MAX_ENERGY * PLAYER_ENERGY_UMBRAL / 100;
+  return energy <= PLAYER_MAX_ENERGY * PLAYER_ENERGY_UMBRAL / 100;
 }
 
 bool Player::spendEnergy(size_t cost) {
@@ -110,14 +112,11 @@ void Player::setLife(double value) {
 }
 
 void Player::setEnergy(double value) {
-  energy = value < 0
-               ? 0
-               : (value > PLAYER_MAX_ENERGY ? PLAYER_MAX_ENERGY : value);
+  energy =
+      value < 0 ? 0 : (value > PLAYER_MAX_ENERGY ? PLAYER_MAX_ENERGY : value);
 }
 
-void Player::restoreEnergy(size_t amount) {
-  setEnergy(energy + amount);
-}
+void Player::restoreEnergy(size_t amount) { setEnergy(energy + amount); }
 
 void Player::takeDamage(double amount) {
   life -= amount;
@@ -140,8 +139,9 @@ void Player::startNewDay(bool sleptInBed) {
 int Player::buy(const Item &sample, int price, int amount) {
   ItemFactory factory;
   int bought = 0;
-  while (bought < amount && coins >= price && inventory.addItem(factory.create(sample.getType(),
-                                          sample.subtypeToInt(), price))) {
+  while (bought < amount && coins >= price &&
+         inventory.addItem(
+             factory.create(sample.getType(), sample.subtypeToInt(), price))) {
     coins -= price;
     bought++;
   }
@@ -163,7 +163,7 @@ void Player::tick() {
 }
 
 void Player::toggleRunCheat() {
-  if(ticksPerMove == PLAYER_TICKS_PER_STEP) {
+  if (ticksPerMove == PLAYER_TICKS_PER_STEP) {
     ticksPerMove = PLAYER_TICKS_PER_STEP_RUNNING;
   } else {
     ticksPerMove = PLAYER_TICKS_PER_STEP;

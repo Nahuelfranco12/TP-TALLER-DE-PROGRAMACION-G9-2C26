@@ -9,9 +9,13 @@ ServicioLobbyRed::ServicioLobbyRed(Client &client) : client(client) {}
 
 QList<MundoMock> ServicioLobbyRed::pedirMundosDisponibles() {
   QList<MundoMock> mundos;
-  for (const MapInfoDto &mapa : client.list_maps()) {
-    mundos.append({QString::fromStdString(mapa.name),
-                   QString::fromStdString(mapa.path)});
+  try {
+    for (const MapInfoDto &mapa : client.list_maps()) {
+      mundos.append({QString::fromStdString(mapa.name),
+                     QString::fromStdString(mapa.path)});
+    }
+  } catch (const std::exception &) {
+    mundos.clear();
   }
   return mundos;
 }
@@ -99,8 +103,7 @@ ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
   }
 }
 
-ResultadoLobby
-ServicioLobbyRed::verificarCodigoPartida(const QString &codigo) {
+ResultadoLobby ServicioLobbyRed::verificarCodigoPartida(const QString &codigo) {
   try {
     std::string buscado = codigo.toStdString();
     for (const MatchInfoDto &partida : client.list_matches())

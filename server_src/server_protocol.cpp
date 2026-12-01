@@ -80,6 +80,7 @@ void ServerProtocol::send_sector_state(const SectorStateDto &state) {
       protocol.send_u16(static_cast<uint16_t>(goal.target));
     }
   }
+  protocol.send_u8(state.gameFinished ? 1 : 0);
 }
 
 void ServerProtocol::send_world_map(const WorldMapDto &map) {
@@ -128,10 +129,7 @@ void ServerProtocol::send_player(const PlayerDto &player) {
   protocol.send_u32(static_cast<uint32_t>(player.energy));
   protocol.send_u32(static_cast<uint32_t>(player.coins));
   protocol.send_u8(static_cast<uint8_t>(player.actualTool));
-  protocol.send_u8(static_cast<uint8_t>(player.inventory.size()));
-  for (const InventoryDto &inventory : player.inventory) {
-    send_inventory(inventory);
-  }
+  send_inventory(player.inventory);
   protocol.send_u16(static_cast<uint16_t>(player.pendingGift.giverId));
   send_slot(player.pendingGift.gift);
 }
@@ -169,14 +167,6 @@ void ServerProtocol::send_slot(const InventorySlotDto &slot) {
   protocol.send_u8(static_cast<uint8_t>(slot.item));
   protocol.send_u8(static_cast<uint8_t>(slot.quality));
   protocol.send_u16(static_cast<uint16_t>(slot.count));
-}
-
-InventorySlotDto ServerProtocol::receive_slot() {
-  InventorySlotDto slot;
-  slot.item = static_cast<ItemTypeDto>(protocol.receive_u8());
-  slot.quality = static_cast<CropQualityDto>(protocol.receive_u8());
-  slot.count = protocol.receive_u16();
-  return slot;
 }
 
 void ServerProtocol::shutdown() {

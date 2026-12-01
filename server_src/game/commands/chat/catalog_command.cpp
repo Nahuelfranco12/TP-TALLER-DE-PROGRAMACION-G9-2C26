@@ -3,6 +3,8 @@
 #include "../../entities/merchant.h"
 #include "../../game_constants.h"
 
+#include <string>
+
 void CatalogCommand::trade(World &world, Player &, const Merchant &merchant) {
   if (merchant.getSales().empty() && merchant.getPurchases().empty()) {
     reply(world, merchant, "Por ahora no tengo nada para ofrecerte.");

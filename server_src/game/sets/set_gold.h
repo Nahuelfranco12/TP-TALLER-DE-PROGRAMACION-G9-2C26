@@ -18,6 +18,7 @@ public:
   SetGold();
 
   bool complete(GoalTypes goal, size_t count) override;
+  void cheatComplete() override;
   bool isComplete() const override { return completed; }
   SetType type() const override { return SetType::MONEY; }
   SetState state() const override;

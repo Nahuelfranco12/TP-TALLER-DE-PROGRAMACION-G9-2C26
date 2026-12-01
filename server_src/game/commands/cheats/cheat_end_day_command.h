@@ -9,7 +9,7 @@ private:
   int playerId;
 
 public:
-  CheatEndDayCommand(int playerId) : playerId(playerId) {}
+  explicit CheatEndDayCommand(int playerId) : playerId(playerId) {}
 
   void execute(World &world) override;
 };
