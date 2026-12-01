@@ -23,9 +23,8 @@ void RedeemSetCommand::execute(World &world) {
 
   const auto &sets = world.getSets();
   const auto it =
-      std::find_if(sets.begin(), sets.end(), [setType](const auto &s) {
-        return s->type() == setType;
-      });
+      std::find_if(sets.begin(), sets.end(),
+                   [setType](const auto &s) { return s->type() == setType; });
   const Set *targetSet = it == sets.end() ? nullptr : it->get();
   if (!targetSet || targetSet->isComplete())
     return;
