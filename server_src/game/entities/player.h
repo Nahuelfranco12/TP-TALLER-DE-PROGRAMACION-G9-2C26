@@ -77,11 +77,11 @@ public:
       this->coins = newCoins;
   }
 
-  void acquireCoins(size_t count) {
+  void acquireCoins(int count) {
       this->coins += count;
   }
 
-  void spendCoins(size_t count) {
+  void spendCoins(int count) {
       if (this->coins >= count)
           this->coins -= count;
       else
