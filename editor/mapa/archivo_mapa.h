@@ -5,7 +5,15 @@
 
 #include "mapa_editor.h"
 
-void escribirMapaEnArchivo(const MapaEditor &mapa, const std::string &ruta);
-MapaEditor cargarMapaDeArchivo(const std::string &ruta);
+class ArchivoMapa {
+public:
+  explicit ArchivoMapa(std::string ruta);
+
+  void escribir(const MapaEditor &mapa) const;
+  MapaEditor cargar() const;
+
+private:
+  std::string ruta;
+};
 
 #endif // ARCHIVO_MAPA_H_

@@ -25,8 +25,8 @@ ControladorMapas::ControladorMapas(QWidget &ventana, Ui::VentanaEditor &ui,
                                    DatosEditor &datos, QObject *parent)
     : ControladorPaginaEditor(ventana, ui, navegador, parent), datos(datos) {
   ui.paletaAssets->setIconSize(QSize(TAMANIO_ICONO, TAMANIO_ICONO));
-  ui.valorAnchoMapa->setRange(DIMENSION_MINIMA, DIMENSION_MAXIMA);
   ui.paletaAssets->setStyleSheet(ESTILO_PALETA);
+  ui.valorAnchoMapa->setRange(DIMENSION_MINIMA, DIMENSION_MAXIMA);
   ui.valorAltoMapa->setRange(DIMENSION_MINIMA, DIMENSION_MAXIMA);
   ui.valorNivelCaverna->setRange(PRIMER_NIVEL_CAVERNA,
                                  CANTIDAD_NIVELES_CAVERNA);
@@ -109,7 +109,7 @@ Zona ControladorMapas::zonaDePestania(QWidget *pestania) const {
 void ControladorMapas::cambiarZonaActual(Zona zona) {
   zonaActual = zona;
   cargarPaletaDeZona(zona);
-  mostrarDimensionesEnCampos(dimensionesDeZona(datos.mapa, zona));
+  mostrarDimensionesEnCampos(datos.mapa.dimensionesDe(zona));
 }
 
 void ControladorMapas::cargarPaletaDeZona(Zona zona) {
@@ -157,11 +157,11 @@ void ControladorMapas::mostrarDimensionesEnCampos(Dimensiones dimensiones) {
 void ControladorMapas::redimensionarZonaActual() {
   Dimensiones nuevas{ui.valorAnchoMapa->value(), ui.valorAltoMapa->value()};
   try {
-    redimensionarZonaDelMapa(datos.mapa, zonaActual, nuevas);
+    datos.mapa.redimensionar(zonaActual, nuevas);
   } catch (const std::invalid_argument &error) {
     QMessageBox::warning(&ventana, TITULO_ERROR_DIMENSIONES,
                          QString::fromUtf8(error.what()));
-    mostrarDimensionesEnCampos(dimensionesDeZona(datos.mapa, zonaActual));
+    mostrarDimensionesEnCampos(datos.mapa.dimensionesDe(zonaActual));
     return;
   }
   dibujarTodasLasZonas();
@@ -213,7 +213,7 @@ void ControladorMapas::validarYExportarMapa() {
     return;
 
   try {
-    escribirMapaEnArchivo(datos.mapa, ruta.toStdString());
+    ArchivoMapa(ruta.toStdString()).escribir(datos.mapa);
     QMessageBox::information(
         &ventana, TITULO_MAPA_GUARDADO,
         TEXTO_MAPA_GUARDADO + ruta + TEXTO_JUGADORES_INICIO +

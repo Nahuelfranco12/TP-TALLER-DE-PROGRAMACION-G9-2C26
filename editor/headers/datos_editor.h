@@ -7,7 +7,7 @@
 
 struct DatosEditor {
   QString rutaArchivo;
-  MapaEditor mapa = crearMapaVacio();
+  MapaEditor mapa = MapaEditor::vacio();
 };
 
 #endif // DATOS_EDITOR_H_

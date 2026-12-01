@@ -1,5 +1,6 @@
 #include "catalogo_elementos.h"
 
+#include <algorithm>
 #include <initializer_list>
 #include <vector>
 
@@ -30,11 +31,10 @@ const std::vector<InfoElemento<Terreno>> &terrenosDisponiblesEnZona(Zona zona) {
 template <typename T>
 const InfoElemento<T> *
 buscarInfoEnCatalogo(const std::vector<InfoElemento<T>> &catalogo, T tipo) {
-  for (const InfoElemento<T> &info : catalogo)
-    // cppcheck-suppress useStlAlgorithm
-    if (info.elemento == tipo)
-      return &info;
-  return nullptr;
+  auto info = std::ranges::find(catalogo, tipo, &InfoElemento<T>::elemento);
+  if (info == catalogo.end())
+    return nullptr;
+  return &*info;
 }
 } // namespace
 

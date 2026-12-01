@@ -21,6 +21,7 @@
 // Página de inicio -> controlador_inicio_editor.cpp
 #define TITULO_ABRIR "Abrir mapa"
 #define TITULO_ERROR_CARGAR "No se pudo abrir el mapa"
+#define TITULO_MAPA_CON_ERRORES "Al mapa le faltan cosas para poder exportarlo"
 
 // Página de mapas -> controlador_mapas.cpp
 #define TAMANIO_ICONO 48

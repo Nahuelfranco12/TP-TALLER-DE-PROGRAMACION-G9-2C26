@@ -1,7 +1,7 @@
 #ifndef CONSTANTES_MAPA_H_
 #define CONSTANTES_MAPA_H_
 
-// Niveles de caverna -> mapa_editor.cpp, archivo_mapa.cpp,
+// Niveles de caverna -> mapa_editor.cpp, formato_toml_mapa.cpp,
 // validacion_mapas.cpp, controlador_mapas.cpp
 #define CANTIDAD_NIVELES_CAVERNA 10
 #define PRIMER_NIVEL_CAVERNA 1
@@ -31,7 +31,7 @@
 #define TEXTO_POZO "Pozo"
 
 // Celdas que ocupa cada elemento (ancho x alto) ->
-// mapa_editor.cpp
+// definiciones_elementos.cpp
 #define TAMANIO_OCUPADO_ASSET_NORMAL 1
 #define TAMANIO_OCUPADO_CABANIA_ANCHO 3
 #define TAMANIO_OCUPADO_CABANIA_ALTO 4
@@ -61,7 +61,7 @@
 #define VALIDACION_TEXTO_SEPARADOR ": "
 #define VALIDACION_TEXTO_FALTA "falta "
 #define VALIDACION_TEXTO_NIVEL ", nivel "
-#define VALIDACION_TEXTO_CABANIAS_INICIO "tenes que colocar al menos "
+#define VALIDACION_TEXTO_CABANIAS_INICIO "tenés que colocar al menos "
 #define VALIDACION_TEXTO_CABANIAS_FIN " cabañas"
 #define VALIDACION_TEXTO_ERROR_NOMBRE "No le pusiste nombre al mundo!"
 #define VALIDACION_TEXTO_ESCALERA_PARED                                        \
@@ -69,7 +69,7 @@
 #define VALIDACION_TEXTO_SOBRA "no puede haber "
 #define VALIDACION_SEPARADOR_ERRORES "\n"
 
-// Archivo TOML: versión y claves -> archivo_mapa.cpp
+// Archivo TOML: versión y claves -> formato_toml_mapa.cpp
 #define VERSION_ARCHIVO_MAPA 1
 #define CLAVE_VERSION "version"
 #define CLAVE_NOMBRE "nombre"
@@ -84,7 +84,8 @@
 #define CLAVE_X "x"
 #define CLAVE_Y "y"
 
-// Archivo TOML: errores al escribir y leer -> archivo_mapa.cpp
+// Archivo TOML: errores al escribir y leer -> archivo_mapa.cpp,
+// formato_toml_mapa.cpp
 #define TEXTO_ERROR_ESCRIBIR "No se pudo escribir el archivo: "
 #define TEXTO_ERROR_LEER "No se pudo leer el archivo: "
 #define TEXTO_ERROR_VERSION "Version de archivo no soportada."
@@ -99,16 +100,16 @@
 #define FIN_ARCHIVO_MAPA "\n"
 
 // Archivo TOML: errores de campos -> lectura_toml.h, lectura_toml.cpp,
-// archivo_mapa.cpp
+// formato_toml_mapa.cpp
 #define TEXTO_ERROR_CAMPO "Falta un dato o es invalido: "
 #define TEXTO_ERROR_RANGO "Valor fuera de rango en "
 #define SEPARADOR_CAMPO_MAPA "."
 
-// Archivo TOML: errores de ids -> ids_mapa.h
+// Archivo TOML: errores de ids -> definiciones_elementos.h
 #define TEXTO_ERROR_SIN_ID "Hay un elemento sin identificador en el archivo"
 #define TEXTO_ERROR_TIPO "Elemento desconocido: "
 
-// Archivo TOML: ids de la granja -> ids_mapa.cpp
+// Archivo TOML: ids de la granja -> definiciones_elementos.cpp
 #define ID_CABANIA1 "Cabania1"
 #define ID_CABANIA2 "Cabania2"
 #define ID_CABANIA3 "Cabania3"
@@ -128,7 +129,7 @@
 #define ID_BUZON_ROJO "BuzonRojo"
 #define ID_CARTEL_VACIO "CartelVacio"
 
-// Archivo TOML: ids de la caverna -> ids_mapa.cpp
+// Archivo TOML: ids de la caverna -> definiciones_elementos.cpp
 #define ID_ESCALERA "Escalera"
 #define ID_SALIDA_CAVERNA "SalidaCaverna"
 #define ID_BARRIL "Barril"
@@ -140,7 +141,7 @@
 #define ID_ESCUDO "Escudo"
 #define ID_POZO "Pozo"
 
-// Archivo TOML: ids del pueblo -> ids_mapa.cpp
+// Archivo TOML: ids del pueblo -> definiciones_elementos.cpp
 #define ID_NPC_MARNIE "NpcMarnie"
 #define ID_NPC_CLINT "NpcClint"
 #define ID_NPC_PIERRE "NpcPierre"
