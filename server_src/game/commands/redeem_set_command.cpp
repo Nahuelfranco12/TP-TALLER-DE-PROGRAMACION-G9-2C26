@@ -7,6 +7,8 @@
 #include "../sets/set.h"
 #include "../world.h"
 
+#include <algorithm>
+
 void RedeemSetCommand::execute(World &world) {
   Player *player = world.getPlayer(this->playerId);
   if (!player)
@@ -19,14 +21,12 @@ void RedeemSetCommand::execute(World &world) {
   if (setType == SetType::FIGHT)
     return; // se completa a medida que matas enemigos
 
-  const Set *targetSet = nullptr;
-  for (const auto &set : world.getSets()) {
-    // cppcheck-suppress useStlAlgorithm
-    if (set->type() == setType) {
-      targetSet = set.get();
-      break;
-    }
-  }
+  const auto &sets = world.getSets();
+  const auto it =
+      std::find_if(sets.begin(), sets.end(), [setType](const auto &s) {
+        return s->type() == setType;
+      });
+  const Set *targetSet = it == sets.end() ? nullptr : it->get();
   if (!targetSet || targetSet->isComplete())
     return;
 

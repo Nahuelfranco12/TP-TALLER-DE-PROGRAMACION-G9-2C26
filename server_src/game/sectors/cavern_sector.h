@@ -59,11 +59,9 @@ public:
                std::move(decorations), std::move(buildings)),
         config(config), reservedPositions(std::move(reservedPositions)),
         enemiesFactory() {
-    // cppcheck-suppress virtualCallInConstructor
     initEntities();
   }
 
-  // cppcheck-suppress virtualCallInConstructor
   bool tryAddEntity(std::unique_ptr<Entity> &entity, Position pos) override;
 
   void reset() override;

@@ -101,7 +101,7 @@ void RestauradorPartida::restaurarCofre(const CofreGuardado &guardado) {
 
 void RestauradorPartida::restaurarAnimal(const AnimalGuardado &guardado) {
   Position posicion(guardado.x, guardado.y);
-  Sector *granja = sectorParaRestaurar(IdSector::FARM, posicion);
+  const Sector *granja = sectorParaRestaurar(IdSector::FARM, posicion);
   if (granja == nullptr)
     return;
   if (!mundo.spawnAnimal(IdSector::FARM, posicion, guardado.tipo,

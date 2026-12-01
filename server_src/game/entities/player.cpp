@@ -33,13 +33,11 @@ void Player::selectTool(AvailableTools tool) {
 
 Tool *Player::getSelectedTool() { return this->actualTool; }
 
-// cppcheck-suppress constParameterReference
 bool Player::mine(Mineral &mineral) {
   if (isUnconscious())
     return false;
   if (!this->position.isAdjacentTo(mineral.position))
     return false;
-  // cppcheck-suppress constVariablePointer
   if (this->actualTool == nullptr ||
       this->actualTool->toolType != AvailableTools::PICKAXE)
     return false;
@@ -53,7 +51,6 @@ bool Player::mine(Mineral &mineral) {
     mineral.pickaxeEffect(*actualSector, position);
     if (!mineral.breaks())
       inventory.addItem(mineral.toItem());
-    // this->inventory.addItem(std::move(item));
     return true;
   }
   return false;

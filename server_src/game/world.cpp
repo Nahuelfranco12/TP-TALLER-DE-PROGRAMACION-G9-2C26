@@ -293,12 +293,12 @@ bool World::applySetAnimalReward() {
     ItemFactory factory;
     for (int i = 0; i < SET_ANIMALS_RECOMPENSE_COW; ++i)
       if (!player->getInventory().addItem(factory.create(
-          ItemType::ANIMAL, static_cast<int>(AnimalType::COW), PRICE_COW)))
+              ItemType::ANIMAL, static_cast<int>(AnimalType::COW), PRICE_COW)))
         return false;
     for (int i = 0; i < SET_ANIMALS_RECOMPENSE_CHICKEN; ++i)
-      if(!player->getInventory().addItem(
-          factory.create(ItemType::ANIMAL,
-                         static_cast<int>(AnimalType::CHICKEN), PRICE_CHICKEN)))
+      if (!player->getInventory().addItem(factory.create(
+              ItemType::ANIMAL, static_cast<int>(AnimalType::CHICKEN),
+              PRICE_CHICKEN)))
         return false;
   }
   return true;
@@ -327,8 +327,8 @@ bool World::applySetCropReward() {
          crop <= static_cast<int>(CropTypes::PUMPKIN); ++crop) {
       for (int i = 0; i < SET_CROP_RECOMPENSE_SEEDS; ++i)
         if (!player->getInventory().addItem(
-            factory.create(ItemType::SEED, crop, PRICE_SEED)))
-            return false;
+                factory.create(ItemType::SEED, crop, PRICE_SEED)))
+          return false;
     }
   }
 
@@ -340,15 +340,20 @@ bool World::applySetReward(SetType type) {
   switch (type) {
   case SetType::METAL:
     rewarded = applySetMetalReward();
+    break;
   case SetType::ANIMAL:
     rewarded = applySetAnimalReward();
+    break;
   case SetType::FIGHT:
     rewarded = applySetFightReward();
+    break;
   case SetType::CROP:
     rewarded = applySetCropReward();
+    break;
   case SetType::MONEY:
     moneySetRewardPending = true;
     rewarded = true;
+    break;
   default:
     break;
   }
