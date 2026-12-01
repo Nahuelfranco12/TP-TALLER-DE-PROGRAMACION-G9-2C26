@@ -44,7 +44,8 @@ void CollectCommand::execute(World &world) {
   bool should_remove = collectable->removeOnCollect();
 
   auto product = collectable->collect();
-  player->getInventory().addItem(std::move(product));
+  if (!player->getInventory().addItem(std::move(product)))
+    return;
 
   if (should_remove) {
     sector->removeEntity(target);

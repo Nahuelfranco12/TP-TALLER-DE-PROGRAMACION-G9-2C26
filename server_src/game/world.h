@@ -46,10 +46,10 @@ private:
   bool dayIsOver() const;
   void checkGameFinished();
 
-  void applySetFightReward();
-  void applySetMetalReward();
-  void applySetCropReward();
-  void applySetAnimalReward();
+  bool applySetFightReward();
+  bool applySetMetalReward();
+  bool applySetCropReward();
+  bool applySetAnimalReward();
 
 public:
   explicit World(const std::string &name, const std::string &code,
@@ -122,7 +122,7 @@ public:
   WorldState state() const;
   const std::vector<std::unique_ptr<Set>> &getSets() const { return sets; }
   void recordProgress(GoalTypes goal, size_t count);
-  void applySetReward(SetType type);
+  bool applySetReward(SetType type);
   std::set<SetType> rewardedSets;
 
   bool isMoneySetRewardActive() const { return moneySetRewardActive; }

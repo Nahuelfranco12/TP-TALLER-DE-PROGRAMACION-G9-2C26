@@ -279,30 +279,32 @@ void World::checkGameFinished() {
   gameFinished = true;
 }
 
-void World::applySetMetalReward() {
-  for (const auto &[id, player] : getPlayers()) {
+bool World::applySetMetalReward() {
+  for (const auto &[id, player] : getPlayers())
     if (player)
-      player->setCoins(static_cast<int>(player->getCoins()) +
-                       SET_METALS_RECOMPENSE_GOLD);
-  }
+      player->acquireCoins(SET_METALS_RECOMPENSE_GOLD);
+  return true;
 }
 
-void World::applySetAnimalReward() {
+bool World::applySetAnimalReward() {
   for (const auto &[id, player] : getPlayers()) {
     if (!player)
       continue;
     ItemFactory factory;
     for (int i = 0; i < SET_ANIMALS_RECOMPENSE_COW; ++i)
-      player->getInventory().addItem(factory.create(
-          ItemType::ANIMAL, static_cast<int>(AnimalType::COW), PRICE_COW));
+      if (!player->getInventory().addItem(factory.create(
+          ItemType::ANIMAL, static_cast<int>(AnimalType::COW), PRICE_COW)))
+        return false;
     for (int i = 0; i < SET_ANIMALS_RECOMPENSE_CHICKEN; ++i)
-      player->getInventory().addItem(
+      if(!player->getInventory().addItem(
           factory.create(ItemType::ANIMAL,
-                         static_cast<int>(AnimalType::CHICKEN), PRICE_CHICKEN));
+                         static_cast<int>(AnimalType::CHICKEN), PRICE_CHICKEN)))
+        return false;
   }
+  return true;
 }
 
-void World::applySetFightReward() {
+bool World::applySetFightReward() {
   for (const auto &[id, player] : getPlayers()) {
     if (!player)
       continue;
@@ -313,9 +315,10 @@ void World::applySetFightReward() {
                       PLAYER_MAX_ENERGY *
                           SET_FIGHT_RECOMPENSE_LIFE_ENERGY_PERCENT / 100.0);
   }
+  return true;
 }
 
-void World::applySetCropReward() {
+bool World::applySetCropReward() {
   for (const auto &[id, player] : getPlayers()) {
     if (!player)
       continue;
@@ -323,34 +326,37 @@ void World::applySetCropReward() {
     for (int crop = static_cast<int>(CropTypes::STRAWBERRY);
          crop <= static_cast<int>(CropTypes::PUMPKIN); ++crop) {
       for (int i = 0; i < SET_CROP_RECOMPENSE_SEEDS; ++i)
-        player->getInventory().addItem(
-            factory.create(ItemType::SEED, crop, PRICE_SEED));
+        if (!player->getInventory().addItem(
+            factory.create(ItemType::SEED, crop, PRICE_SEED)))
+            return false;
     }
   }
+
+  return true;
 }
 
-void World::applySetReward(SetType type) {
+bool World::applySetReward(SetType type) {
+  bool rewarded = true;
   switch (type) {
   case SetType::METAL:
-    applySetMetalReward();
-    break;
+    rewarded = applySetMetalReward();
   case SetType::ANIMAL:
-    applySetAnimalReward();
-    break;
+    rewarded = applySetAnimalReward();
   case SetType::FIGHT:
-    applySetFightReward();
-    break;
+    rewarded = applySetFightReward();
   case SetType::CROP:
-    applySetCropReward();
-    break;
+    rewarded = applySetCropReward();
   case SetType::MONEY:
     moneySetRewardPending = true;
-    break;
+    rewarded = true;
   default:
     break;
   }
-  rewardedSets.insert(type);
+  if (rewarded)
+    rewardedSets.insert(type);
   checkGameFinished();
+
+  return rewarded;
 }
 
 bool World::tick() {
