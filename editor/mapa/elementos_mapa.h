@@ -1,5 +1,5 @@
-#ifndef ELEMENTOS_H_
-#define ELEMENTOS_H_
+#ifndef ELEMENTOS_MAPA_H_
+#define ELEMENTOS_MAPA_H_
 
 enum class Zona { Granja, Caverna, Pueblo };
 
@@ -58,4 +58,4 @@ enum class ElementosPueblo {
   CasaRobin
 };
 
-#endif // ELEMENTOS_H_
+#endif // ELEMENTOS_MAPA_H_

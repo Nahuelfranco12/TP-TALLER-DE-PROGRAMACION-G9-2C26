@@ -34,6 +34,8 @@
 #define TITULO_MAPA_GUARDADO "Mapa guardado"
 #define TEXTO_MAPA_GUARDADO "El mapa se guardó en:\n"
 #define TITULO_ERROR_GUARDAR "No se pudo guardar"
+#define TEXTO_JUGADORES_INICIO "\n\nEste mapa admite hasta "
+#define TEXTO_JUGADORES_FIN " jugadores (uno por cabaña)."
 
 // Grilla -> vista_zona.h, vista_zona.cpp
 #define TAMANIO_CELDA_MAPA 24

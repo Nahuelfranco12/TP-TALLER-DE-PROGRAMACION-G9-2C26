@@ -7,7 +7,6 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
-#include <QStringList>
 #include <QToolTip>
 #include <exception>
 #include <stdexcept>
@@ -36,15 +35,15 @@ ControladorMapas::ControladorMapas(QWidget &ventana, Ui::VentanaEditor &ui,
   connect(ui.botonVolverMapas, &QPushButton::clicked, this,
           &ControladorMapas::volverAlInicio);
   connect(ui.botonAplicarMapas, &QPushButton::clicked, this,
-          [this]() { redimensionarZonaActual(); });
+          &ControladorMapas::redimensionarZonaActual);
   connect(ui.pestaniaMapas, &QTabWidget::currentChanged, this,
           &ControladorMapas::alCambiarPestania);
   connect(ui.valorNivelCaverna, &QSpinBox::valueChanged, this,
-          [this](int nivel) { cambiarNivelCaverna(nivel); });
+          &ControladorMapas::cambiarNivelCaverna);
   connect(&navegador, &NavegadorPaginas::seAbrioPagina, this,
           &ControladorMapas::alAbrirPagina);
   connect(ui.botonExportarMapas, &QPushButton::clicked, this,
-          [this]() { validarYExportarMapa(); });
+          &ControladorMapas::validarYExportarMapa);
 
   ui.vistaGranja->setAccionAlClickearCelda(
       [this](int x, int y, Qt::MouseButton boton) {
@@ -201,28 +200,34 @@ void ControladorMapas::colocarElementoSeleccionadoEnCelda(MapaZona<T> &zona,
 }
 
 void ControladorMapas::validarYExportarMapa() {
-  std::vector<std::string> errores = erroresParaExportar(datos.mapa);
-  if (!errores.empty()) {
-    QStringList lineas;
-    for (const auto &error : errores)
-      lineas.append(QString::fromStdString(error));
-    QMessageBox::warning(&ventana, TITULO_MAPA_INVALIDO, lineas.join('\n'));
+  ValidadorMapa validador(datos.mapa);
+  if (!validador.esValido()) {
+    QMessageBox::warning(&ventana, TITULO_MAPA_INVALIDO,
+                         QString::fromStdString(validador.textoErrores()));
     return;
   }
 
-  QString ruta = QFileDialog::getSaveFileName(
-      &ventana, TITULO_GUARDAR, crearYObtenerCarpetaMapas(), FILTRO_MAPAS);
+  QString ruta = pedirRutaDeGuardado();
   if (ruta.isEmpty())
     return;
-  if (!ruta.endsWith(EXTENSION_MAPA))
-    ruta += EXTENSION_MAPA;
 
   try {
     escribirMapaEnArchivo(datos.mapa, ruta.toStdString());
-    QMessageBox::information(&ventana, TITULO_MAPA_GUARDADO,
-                             TEXTO_MAPA_GUARDADO + ruta);
+    QMessageBox::information(
+        &ventana, TITULO_MAPA_GUARDADO,
+        TEXTO_MAPA_GUARDADO + ruta + TEXTO_JUGADORES_INICIO +
+            QString::number(validador.jugadoresMaximos()) +
+            TEXTO_JUGADORES_FIN);
   } catch (const std::exception &error) {
     QMessageBox::warning(&ventana, TITULO_ERROR_GUARDAR,
                          QString::fromUtf8(error.what()));
   }
+}
+
+QString ControladorMapas::pedirRutaDeGuardado() {
+  QString ruta = QFileDialog::getSaveFileName(
+      &ventana, TITULO_GUARDAR, crearYObtenerCarpetaMapas(), FILTRO_MAPAS);
+  if (!ruta.isEmpty() && !ruta.endsWith(EXTENSION_MAPA))
+    ruta += EXTENSION_MAPA;
+  return ruta;
 }

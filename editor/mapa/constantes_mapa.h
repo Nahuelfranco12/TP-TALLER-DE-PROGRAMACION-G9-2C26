@@ -67,6 +67,7 @@
 #define VALIDACION_TEXTO_ESCALERA_PARED                                        \
   "la escalera tiene que estar en la pared de arriba, sin tocar las esquinas"
 #define VALIDACION_TEXTO_SOBRA "no puede haber "
+#define VALIDACION_SEPARADOR_ERRORES "\n"
 
 // Archivo TOML: versión y claves -> archivo_mapa.cpp
 #define VERSION_ARCHIVO_MAPA 1
