@@ -214,11 +214,11 @@ void ControladorMapas::validarYExportarMapa() {
 
   try {
     ArchivoMapa(ruta.toStdString()).escribir(datos.mapa);
-    QMessageBox::information(
-        &ventana, TITULO_MAPA_GUARDADO,
-        TEXTO_MAPA_GUARDADO + ruta + TEXTO_JUGADORES_INICIO +
-            QString::number(validador.jugadoresMaximos()) +
-            TEXTO_JUGADORES_FIN);
+    QMessageBox::information(&ventana, TITULO_MAPA_GUARDADO,
+                             TEXTO_MAPA_GUARDADO + ruta +
+                                 TEXTO_JUGADORES_INICIO +
+                                 QString::number(validador.jugadoresMaximos()) +
+                                 TEXTO_JUGADORES_FIN);
   } catch (const std::exception &error) {
     QMessageBox::warning(&ventana, TITULO_ERROR_GUARDAR,
                          QString::fromUtf8(error.what()));

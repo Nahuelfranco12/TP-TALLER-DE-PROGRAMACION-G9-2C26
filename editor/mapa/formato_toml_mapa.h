@@ -21,7 +21,7 @@ private:
   cavernaComoToml(const std::vector<MapaZona<ElementosCaverna>> &niveles);
 
   static Dimensiones leerDimensiones(const toml::table &tabla,
-                                    const std::string &donde);
+                                     const std::string &donde);
   template <typename T>
   static void leerYColocarObjetos(const toml::table &tabla, MapaZona<T> &zona,
                                   const std::string &donde);

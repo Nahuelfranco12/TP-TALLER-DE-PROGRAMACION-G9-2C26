@@ -31,7 +31,11 @@
 #define TEXTO_ELEGIR_ELEMENTO "Elegí un elemento de la paleta"
 #define TEXTO_NO_SE_PUEDE_COLOCAR "No entra ahí o pisa otro objeto"
 #define TITULO_ERROR_DIMENSIONES "No se pudo redimensionar la zona"
-#define ESTILO_PALETA "QListWidget#paletaAssets { background-color: #3b2010; color: white; " "border: 2px solid #6b4020; }" "QListWidget#paletaAssets::item:selected { background-color: #5c341a; " "color: #f1b356; }"
+#define ESTILO_PALETA                                                          \
+  "QListWidget#paletaAssets { background-color: #3b2010; color: white; "       \
+  "border: 2px solid #6b4020; }"                                               \
+  "QListWidget#paletaAssets::item:selected { background-color: #5c341a; "      \
+  "color: #f1b356; }"
 
 // Exportar -> controlador_mapas.cpp
 #define TITULO_MAPA_INVALIDO "El mapa no esta completo"

@@ -52,9 +52,8 @@ ServicioLobbyRed::pedirMundosDisponibles(QList<DatosMundo> &mundos) {
   return ResultadoLobby{true, QString()};
 }
 
-ResultadoLobby
-ServicioLobbyRed::pedirPartidasGuardadas(const QString &nombreJugador,
-                                         QList<DatosPartidaGuardada> &partidas) {
+ResultadoLobby ServicioLobbyRed::pedirPartidasGuardadas(
+    const QString &nombreJugador, QList<DatosPartidaGuardada> &partidas) {
   partidas.clear();
   partidasGuardadas.clear();
   codigosGuardados.clear();

@@ -44,8 +44,7 @@ int ValidadorMapa::jugadoresMaximos() const { return contarCabanias(); }
 
 int ValidadorMapa::contarCabanias() const {
   return static_cast<int>(std::ranges::count_if(
-      mapa.granja.objetos(),
-      [](const ObjetoColocado<ElementosGranja> &objeto) {
+      mapa.granja.objetos(), [](const ObjetoColocado<ElementosGranja> &objeto) {
         return esCabania(objeto.tipo);
       }));
 }

@@ -13,6 +13,7 @@
 #include "pueblo.h"
 #include "ventana_cofre.h"
 
+#include "../editor/headers/constantes_qt.h"
 #include "Pantallas/PantallaFinDeJuego/pantallafinjuego.h"
 #include "constantes_pantallas.h"
 #include "interfaz.h"
@@ -21,7 +22,6 @@
 #include "personaje.h"
 #include "servicio_lobby_red.h"
 #include "tasa_constante.h"
-#include "../editor/headers/constantes_qt.h"
 #include <algorithm>
 
 #include <QApplication>

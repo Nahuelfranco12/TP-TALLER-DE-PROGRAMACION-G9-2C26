@@ -44,8 +44,8 @@ void RestauradorPartida::restaurarJugador(
   cargarItems(jugador.getInventory(), guardado.inventario);
 }
 
-void RestauradorPartida::restaurarCama(
-    Player &jugador, const std::vector<CamaGuardada> &camas) {
+void RestauradorPartida::restaurarCama(Player &jugador,
+                                       const std::vector<CamaGuardada> &camas) {
   auto cama =
       std::ranges::find(camas, jugador.getName(), &CamaGuardada::duenio);
   if (cama == camas.end())
@@ -200,7 +200,6 @@ void RestauradorPartida::ubicarJugadorJuntoA(Player &jugador, Sector &destino,
   origen->tryAddEntity(entidad, jugador.position);
 }
 
-bool RestauradorPartida::estaDentroDe(const Sector &sector,
-                                      Position posicion) {
+bool RestauradorPartida::estaDentroDe(const Sector &sector, Position posicion) {
   return posicion.x < sector.getWidth() && posicion.y < sector.getHeight();
 }

@@ -14,8 +14,8 @@ ExtractorPartida::ExtractorPartida(const World &mundo)
     : mundo(mundo), estado(mundo.state()) {}
 
 template <typename T, typename Clave>
-void ExtractorPartida::reemplazarOAgregar(std::vector<T> &elementos,
-                                          T elemento, Clave T::*clave) {
+void ExtractorPartida::reemplazarOAgregar(std::vector<T> &elementos, T elemento,
+                                          Clave T::*clave) {
   auto existente = std::ranges::find(elementos, elemento.*clave, clave);
   if (existente != elementos.end())
     *existente = std::move(elemento);
@@ -72,11 +72,10 @@ void ExtractorPartida::actualizarCamas(std::vector<CamaGuardada> &camas) const {
   };
   auto camaDe = [&jugadores](const SectorState &sector,
                              const EntityState &entidad) {
-    return CamaGuardada{jugadores.at(entidad.bed.ownerId)->getName(),
-                        sector.id, entidad.position.x, entidad.position.y};
+    return CamaGuardada{jugadores.at(entidad.bed.ownerId)->getName(), sector.id,
+                        entidad.position.x, entidad.position.y};
   };
-  for (CamaGuardada &cama :
-       recolectar<CamaGuardada>(esCamaConDuenio, camaDe))
+  for (CamaGuardada &cama : recolectar<CamaGuardada>(esCamaConDuenio, camaDe))
     reemplazarOAgregar(camas, std::move(cama), &CamaGuardada::duenio);
 }
 
@@ -87,10 +86,11 @@ std::vector<CultivoGuardado> ExtractorPartida::cultivos() const {
       },
       [](const SectorState &, const EntityState &entidad) {
         const CropState &cultivo = entidad.crop;
-        return CultivoGuardado{
-            cultivo.type,        entidad.position.x,   entidad.position.y,
-            cultivo.growthTicks, cultivo.sinceWatered, cultivo.thirstyTicks,
-            cultivo.readyTicks,  cultivo.extraHarvestsLeft, cultivo.luck};
+        return CultivoGuardado{cultivo.type,         entidad.position.x,
+                               entidad.position.y,   cultivo.growthTicks,
+                               cultivo.sinceWatered, cultivo.thirstyTicks,
+                               cultivo.readyTicks,   cultivo.extraHarvestsLeft,
+                               cultivo.luck};
       });
 }
 
@@ -178,10 +178,12 @@ std::vector<CeldaGuardada> ExtractorPartida::aradasDe(const Sector &granja) {
 
 JugadorGuardado ExtractorPartida::jugadorDe(const Player &jugador) {
   PlayerState estadoJugador = jugador.state();
-  return JugadorGuardado{
-      jugador.getName(), outfitDe(estadoJugador.outfit), estadoJugador.life,
-      estadoJugador.energy, estadoJugador.coins,
-      ConversorItems::guardablesDe(estadoJugador.inventory)};
+  return JugadorGuardado{jugador.getName(),
+                         outfitDe(estadoJugador.outfit),
+                         estadoJugador.life,
+                         estadoJugador.energy,
+                         estadoJugador.coins,
+                         ConversorItems::guardablesDe(estadoJugador.inventory)};
 }
 
 OutfitGuardado ExtractorPartida::outfitDe(const PlayerOutfitState &outfit) {

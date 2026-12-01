@@ -128,8 +128,8 @@ const TablaIds<SetType> &tablaIds(SetType) {
 namespace {
 template <typename T> bool buscarMeta(const std::string &id, IdMeta &meta) {
   const TablaIds<T> &tabla = tablaIds(T{});
-  auto encontrado = std::ranges::find_if(
-      tabla, [&id](const std::pair<T, const char *> &par) {
+  auto encontrado =
+      std::ranges::find_if(tabla, [&id](const std::pair<T, const char *> &par) {
         return id == par.second;
       });
   if (encontrado == tabla.end())

@@ -235,9 +235,8 @@ AnimalGuardado FormatoTomlPartida::animalDe(const toml::table &tabla,
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_PROGRESO, donde)};
 }
 
-DecoracionGuardada
-FormatoTomlPartida::decoracionDe(const toml::table &tabla,
-                                 const std::string &donde) {
+DecoracionGuardada FormatoTomlPartida::decoracionDe(const toml::table &tabla,
+                                                    const std::string &donde) {
   return DecoracionGuardada{
       leerId<IdSector>(tabla, CLAVE_PARTIDA_SECTOR, donde),
       leerId<FurnitureType>(tabla, CLAVE_PARTIDA_TIPO, donde),

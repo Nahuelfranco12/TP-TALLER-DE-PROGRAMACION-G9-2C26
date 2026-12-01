@@ -121,7 +121,6 @@
 #define ERROR_LOBBY_RETOMAR "No se pudo retomar la partida."
 #define ERROR_LOBBY_SIN_MUNDOS                                                 \
   "No hay mundos disponibles. Podés crear uno con el editor."
-#define ERROR_LOBBY_SIN_PARTIDAS                                               \
-  "No hay partidas guardadas para ese personaje."
+#define ERROR_LOBBY_SIN_PARTIDAS "No hay partidas guardadas para ese personaje."
 
 #endif // CONSTANTES_PANTALLAS_H_
