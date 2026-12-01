@@ -31,7 +31,6 @@ ControladorNuevaPartida::ControladorNuevaPartida(
 }
 
 void ControladorNuevaPartida::alAbrirPagina(QWidget *pagina) {
-  // TODO: revisar ya que saque la condicion && !mundosCargados
   if (pagina == ui.pageNuevaPartida)
     pedirYMostrarMundos();
 }
@@ -51,16 +50,13 @@ void ControladorNuevaPartida::actualizarEstadoBotonAvanzar() {
 
 void ControladorNuevaPartida::pedirYMostrarMundos() {
   QList<DatosTarjeta> tarjetas;
-  for (const MundoMock &mundo : servicio.pedirMundosDisponibles()) {
+  for (const DatosMundo &mundo : servicio.pedirMundosDisponibles()) {
     tarjetas.append(DatosTarjeta{mundo.rutaMapa, QPixmap(), mundo.nombreMundo,
                                  QString(), QString(), TEXTO_ELEGIR_MUNDO});
   }
   listaMundos->cargarTarjetas(tarjetas);
-  if (tarjetas.isEmpty()) {
+  if (tarjetas.isEmpty())
     QMessageBox::warning(&ventana, TITULO_ERROR_MUNDOS, ERROR_LOBBY_MUNDOS);
-    return;
-  }
-  mundosCargados = true;
 }
 
 void ControladorNuevaPartida::reiniciarPagina() {

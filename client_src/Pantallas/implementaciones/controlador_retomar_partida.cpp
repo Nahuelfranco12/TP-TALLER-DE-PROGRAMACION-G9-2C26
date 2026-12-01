@@ -59,7 +59,7 @@ void ControladorRetomarPartida::actualizarEstadoBotonAvanzar() {
 
 void ControladorRetomarPartida::pedirYMostrarPartidas() {
   QList<DatosTarjeta> tarjetas;
-  for (const PartidaGuardada &partida :
+  for (const DatosPartidaGuardada &partida :
        servicio.pedirPartidasGuardadas(nombreBuscado)) {
     QString modo = TEXTO_SINGLEPLAYER;
     if (partida.esMultiplayer)

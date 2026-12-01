@@ -1,35 +1,39 @@
 #include "servicio_lobby_red.h"
 #include "constantes_pantallas.h"
-//#include "partidas_estaticas.h"
 
 #include <QString>
 #include <exception>
 
 ServicioLobbyRed::ServicioLobbyRed(Client &client) : client(client) {}
 
-QList<MundoMock> ServicioLobbyRed::pedirMundosDisponibles() {
-  QList<MundoMock> mundos;
+QList<DatosMundo> ServicioLobbyRed::pedirMundosDisponibles() {
+  QList<DatosMundo> mundos;
+  if (conexionRota)
+    return mundos;
   try {
     for (const MapInfoDto &mapa : client.list_maps()) {
       mundos.append({QString::fromStdString(mapa.name),
                      QString::fromStdString(mapa.path)});
     }
-  } catch (const std::exception &) {
+  } catch (const std::exception &error) {
+    marcarConexionRota(error);
     mundos.clear();
   }
   return mundos;
 }
 
-QList<PartidaGuardada>
+QList<DatosPartidaGuardada>
 ServicioLobbyRed::pedirPartidasGuardadas(const QString &nombreJugador) {
   partidasGuardadas.clear();
   codigosGuardados.clear();
+  if (conexionRota)
+    return partidasGuardadas;
   try {
     std::vector<SavedMatchInfoDto> partidas =
         client.list_saved_matches(nombreJugador.toStdString());
     for (const SavedMatchInfoDto &partida : partidas) {
       for (const SavedCharacterDto &guardado : partida.characters) {
-        PartidaGuardada tarjeta;
+        DatosPartidaGuardada tarjeta;
         tarjeta.id = QString::number(partidasGuardadas.size());
         tarjeta.nombrePartida = QString::fromStdString(partida.name);
         tarjeta.personaje.nombre = QString::fromStdString(guardado.name);
@@ -44,7 +48,8 @@ ServicioLobbyRed::pedirPartidasGuardadas(const QString &nombreJugador) {
         codigosGuardados.push_back(partida.code);
       }
     }
-  } catch (const std::exception &) {
+  } catch (const std::exception &error) {
+    marcarConexionRota(error);
     partidasGuardadas.clear();
     codigosGuardados.clear();
   }
@@ -52,6 +57,8 @@ ServicioLobbyRed::pedirPartidasGuardadas(const QString &nombreJugador) {
 }
 
 ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
+  if (conexionRota)
+    return ResultadoLobby{false, ERROR_LOBBY_CONEXION_ROTA};
   try {
     std::string codigoAUnirse;
     DatosPersonaje personajeElegido = datos.personaje;
@@ -99,11 +106,13 @@ ResultadoLobby ServicioLobbyRed::entrarAJugar(const DatosPartida &datos) {
     personaje = personajeElegido;
     return ResultadoLobby{true, QString()};
   } catch (const std::exception &error) {
-    return ResultadoLobby{false, QString(ERROR_LOBBY_CONEXION) + error.what()};
+    return marcarConexionRota(error);
   }
 }
 
 ResultadoLobby ServicioLobbyRed::verificarCodigoPartida(const QString &codigo) {
+  if (conexionRota)
+    return ResultadoLobby{false, ERROR_LOBBY_CONEXION_ROTA};
   try {
     std::string buscado = codigo.toStdString();
     for (const MatchInfoDto &partida : client.list_matches())
@@ -111,7 +120,7 @@ ResultadoLobby ServicioLobbyRed::verificarCodigoPartida(const QString &codigo) {
         return ResultadoLobby{true, QString()};
     return ResultadoLobby{false, ERROR_LOBBY_CODIGO};
   } catch (const std::exception &error) {
-    return ResultadoLobby{false, QString(ERROR_LOBBY_CONEXION) + error.what()};
+    return marcarConexionRota(error);
   }
 }
 
@@ -123,4 +132,10 @@ const std::string &ServicioLobbyRed::codigoPartidaActual() const {
 
 const DatosPersonaje &ServicioLobbyRed::personajeEnPartida() const {
   return personaje;
+}
+
+ResultadoLobby
+ServicioLobbyRed::marcarConexionRota(const std::exception &error) {
+  conexionRota = true;
+  return ResultadoLobby{false, QString(ERROR_LOBBY_CONEXION) + error.what()};
 }

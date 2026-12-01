@@ -1,6 +1,7 @@
 #ifndef SERVICIO_LOBBY_RED_H_
 #define SERVICIO_LOBBY_RED_H_
 
+#include <exception>
 #include <string>
 #include <vector>
 
@@ -13,8 +14,8 @@ class ServicioLobbyRed : public ServicioLobby {
 public:
   explicit ServicioLobbyRed(Client &client);
 
-  QList<MundoMock> pedirMundosDisponibles() override;
-  QList<PartidaGuardada>
+  QList<DatosMundo> pedirMundosDisponibles() override;
+  QList<DatosPartidaGuardada>
   pedirPartidasGuardadas(const QString &nombreJugador) override;
   ResultadoLobby entrarAJugar(const DatosPartida &datos) override;
   ResultadoLobby verificarCodigoPartida(const QString &codigo) override;
@@ -26,10 +27,13 @@ public:
 private:
   Client &client;
   bool enPartida = false;
+  bool conexionRota = false;
   std::string codigoPartida;
   DatosPersonaje personaje;
-  QList<PartidaGuardada> partidasGuardadas;
+  QList<DatosPartidaGuardada> partidasGuardadas;
   std::vector<std::string> codigosGuardados;
+
+  ResultadoLobby marcarConexionRota(const std::exception &error);
 };
 
 #endif // SERVICIO_LOBBY_RED_H_

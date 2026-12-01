@@ -7,8 +7,8 @@
 class ServicioLobby {
 public:
   virtual ~ServicioLobby() = default;
-  virtual QList<MundoMock> pedirMundosDisponibles() = 0;
-  virtual QList<PartidaGuardada>
+  virtual QList<DatosMundo> pedirMundosDisponibles() = 0;
+  virtual QList<DatosPartidaGuardada>
   pedirPartidasGuardadas(const QString &nombreJugador) = 0;
   virtual ResultadoLobby entrarAJugar(const DatosPartida &datos) = 0;
   virtual ResultadoLobby verificarCodigoPartida(const QString &codigo) = 0;

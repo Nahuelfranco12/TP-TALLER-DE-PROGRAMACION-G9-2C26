@@ -84,7 +84,7 @@
 #define TEXTO_SINGLEPLAYER "Singleplayer"
 #define TEXTO_SELECCIONAR "Seleccionar"
 
-// Tarjetas de mundos y partidas -> tarjeta_item.cpp
+// Tarjetas de mundos y partidas -> tarjeta_seleccionable.cpp
 #define ALTO_TARJETA 80
 #define TAMANIO_IMAGEN_TARJETA 64
 #define ESTILO_TARJETA_TITULO                                                  \
@@ -110,7 +110,7 @@
 #define TITULO_ERROR_JUGAR "No se pudo entrar"
 #define TITULO_ERROR_MUNDOS "No se pudieron cargar los mundos"
 #define ERROR_LOBBY_CODIGO "Hubo un error al entrar a la partida."
-#define ERROR_LOBBY_NO_DISPONIBLE "Esta opción todavía no está disponible."
+#define ERROR_LOBBY_CONEXION_ROTA "Se perdió la conexión con el servidor. Cerrá el juego y volvé a abrirlo."
 #define ERROR_LOBBY_CONEXION "Se perdió la conexión con el servidor: "
 #define ERROR_LOBBY_CREAR "No se pudo crear la partida."
 #define ERROR_LOBBY_ENTRAR_CREADA "Se creó la partida, pero no se pudo entrar."
