@@ -57,7 +57,8 @@ SetState SetCrop::state() const {
   result.type = static_cast<int>(SetType::CROP);
   result.completed = completed;
   for (const auto &[cropType, goal] : goals) {
-    result.goals.push_back({static_cast<int>(cropType), goal.current, goal.target});
+    result.goals.push_back(
+        {static_cast<int>(cropType), goal.current, goal.target});
   }
   return result;
 }

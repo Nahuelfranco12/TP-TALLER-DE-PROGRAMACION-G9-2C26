@@ -78,8 +78,8 @@ void AttackCommand::execute(World &world) {
 
       if (!wasComplete && fightSet->isComplete() &&
           !fightSet->isRewardApplied()) {
-        world.applySetReward(SetType::FIGHT);
-        fightSet->markRewardApplied();
+        if (world.applySetReward(SetType::FIGHT))
+            fightSet->markRewardApplied();
       }
     }
   }

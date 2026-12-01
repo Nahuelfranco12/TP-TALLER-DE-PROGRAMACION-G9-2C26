@@ -40,7 +40,7 @@ void RedeemSetCommand::execute(World &world) {
       redeemAmount = static_cast<int>(player->getCoins());
     if (redeemAmount <= 0)
       return;
-    player->setCoins(static_cast<int>(player->getCoins()) - redeemAmount);
+    player->spendCoins(redeemAmount);
     world.recordProgress(GoalTypes(MoneyType::GOLD), redeemAmount);
     return;
   }

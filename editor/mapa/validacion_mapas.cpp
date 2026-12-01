@@ -1,5 +1,6 @@
 #include "validacion_mapas.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <utility>
@@ -7,56 +8,60 @@
 
 #include "constantes_mapa.h"
 #include "elementos_mapa.h"
-#include "mapa_editor.h"
 
-namespace {
-template <typename T> int contarObjetosDeTipo(const MapaZona<T> &zona, T tipo) {
-  int cantidad = 0;
-  for (const ObjetoColocado<T> &objeto : zona.objetos())
-    if (objeto.tipo == tipo)
-      // cppcheck-suppress useStlAlgorithm
-      ++cantidad;
-  return cantidad;
+ValidadorMapa::ValidadorMapa(const MapaEditor &mapa) : mapa(mapa) {}
+
+template <typename T>
+int ValidadorMapa::contarObjetosDeTipo(const MapaZona<T> &zona, T tipo) {
+  return static_cast<int>(
+      std::ranges::count(zona.objetos(), tipo, &ObjetoColocado<T>::tipo));
 }
 
-int contarCabanias(const MapaZona<ElementosGranja> &granja) {
-  int cantidad = 0;
-  for (const ObjetoColocado<ElementosGranja> &objeto : granja.objetos())
-    if (esCabania(objeto.tipo))
-      // cppcheck-suppress useStlAlgorithm
-      ++cantidad;
-  return cantidad;
+std::vector<std::string> ValidadorMapa::errores() const {
+  std::vector<std::string> encontrados;
+  if (mapa.nombre.empty())
+    encontrados.push_back(VALIDACION_TEXTO_ERROR_NOMBRE);
+  validarGranja(encontrados);
+  validarPueblo(encontrados);
+  for (std::size_t i = 0; i < mapa.nivelesCaverna.size(); ++i)
+    validarNivelCaverna(i, encontrados);
+  return encontrados;
 }
 
-std::string mensajeConLugar(const std::string &lugar,
-                            const std::string &mensaje) {
-  return lugar + VALIDACION_TEXTO_SEPARADOR + mensaje;
+bool ValidadorMapa::esValido() const { return errores().empty(); }
+
+std::string ValidadorMapa::textoErrores() const {
+  std::string texto;
+  for (const std::string &error : errores()) {
+    if (!texto.empty())
+      texto += VALIDACION_SEPARADOR_ERRORES;
+    texto += error;
+  }
+  return texto;
 }
 
-std::string mensajeFalta(const std::string &lugar, const char *nombre) {
-  return mensajeConLugar(lugar, std::string(VALIDACION_TEXTO_FALTA) + nombre);
+int ValidadorMapa::jugadoresMaximos() const { return contarCabanias(); }
+
+int ValidadorMapa::contarCabanias() const {
+  return static_cast<int>(std::ranges::count_if(
+      mapa.granja.objetos(), [](const ObjetoColocado<ElementosGranja> &objeto) {
+        return esCabania(objeto.tipo);
+      }));
 }
 
-std::string mensajeSobra(const std::string &zona, const std::string &elemento) {
-  return zona + VALIDACION_TEXTO_SEPARADOR + VALIDACION_TEXTO_SOBRA + elemento;
-}
-
-void validarGranja(const MapaZona<ElementosGranja> &granja,
-                   std::vector<std::string> &errores) {
-  int cabanias = contarCabanias(granja);
-  if (cabanias < VALIDACION_CABANIAS_MINIMAS)
+void ValidadorMapa::validarGranja(std::vector<std::string> &errores) const {
+  if (contarCabanias() < VALIDACION_CABANIAS_MINIMAS)
     errores.push_back(
         mensajeConLugar(VALIDACION_TEXTO_ZONA_GRANJA,
                         VALIDACION_TEXTO_CABANIAS_INICIO +
                             std::to_string(VALIDACION_CABANIAS_MINIMAS) +
                             VALIDACION_TEXTO_CABANIAS_FIN));
-  if (contarObjetosDeTipo(granja, ElementosGranja::SalidaPueblo) == 0)
+  if (contarObjetosDeTipo(mapa.granja, ElementosGranja::SalidaPueblo) == 0)
     errores.push_back(
         mensajeFalta(VALIDACION_TEXTO_ZONA_GRANJA, TEXTO_SALIDA_PUEBLO));
 }
 
-void validarPueblo(const MapaZona<ElementosPueblo> &pueblo,
-                   std::vector<std::string> &errores) {
+void ValidadorMapa::validarPueblo(std::vector<std::string> &errores) const {
   static const std::vector<std::pair<ElementosPueblo, const char *>>
       obligatorios = {
           {ElementosPueblo::NpcMarnie, TEXTO_MARNIE},
@@ -71,12 +76,47 @@ void validarPueblo(const MapaZona<ElementosPueblo> &pueblo,
           {ElementosPueblo::SalidaGranja, TEXTO_SALIDA_GRANJA},
           {ElementosPueblo::EntradaMina, TEXTO_ENTRADA_MINA}};
   for (const auto &[tipo, nombre] : obligatorios)
-    if (contarObjetosDeTipo(pueblo, tipo) == 0)
+    if (contarObjetosDeTipo(mapa.pueblo, tipo) == 0)
       errores.push_back(mensajeFalta(VALIDACION_TEXTO_ZONA_PUEBLO, nombre));
 }
 
-bool estaEnLaParedDeArriba(const MapaZona<ElementosCaverna> &nivel,
-                           const ObjetoColocado<ElementosCaverna> &objeto) {
+void ValidadorMapa::validarNivelCaverna(
+    std::size_t indice, std::vector<std::string> &errores) const {
+  const MapaZona<ElementosCaverna> &nivel = mapa.nivelesCaverna[indice];
+  std::string lugar = std::string(VALIDACION_TEXTO_ZONA_CAVERNA) +
+                      VALIDACION_TEXTO_NIVEL +
+                      std::to_string(indice + PRIMER_NIVEL_CAVERNA);
+  bool esPrimero = indice == 0;
+  bool esUltimo = indice + 1 == mapa.nivelesCaverna.size();
+  bool hayPozo = contarObjetosDeTipo(nivel, ElementosCaverna::Pozo) > 0;
+  bool hayEscalera = contarObjetosDeTipo(nivel, ElementosCaverna::Escalera) > 0;
+
+  if (contarObjetosDeTipo(nivel, ElementosCaverna::SalidaCaverna) == 0)
+    errores.push_back(mensajeFalta(lugar, TEXTO_SALIDA_CAVERNA));
+
+  if (!esUltimo && !hayPozo)
+    errores.push_back(mensajeFalta(lugar, TEXTO_POZO));
+  if (esUltimo && hayPozo)
+    errores.push_back(mensajeSobra(lugar, TEXTO_POZO));
+
+  if (!esPrimero && !hayEscalera)
+    errores.push_back(mensajeFalta(lugar, TEXTO_ESCALERA));
+  if (esPrimero && hayEscalera)
+    errores.push_back(mensajeSobra(lugar, TEXTO_ESCALERA));
+
+  bool escaleraMalUbicada = std::ranges::any_of(
+      nivel.objetos(),
+      [&nivel](const ObjetoColocado<ElementosCaverna> &objeto) {
+        return objeto.tipo == ElementosCaverna::Escalera &&
+               !estaEnLaParedDeArriba(nivel, objeto);
+      });
+  if (escaleraMalUbicada)
+    errores.push_back(mensajeConLugar(lugar, VALIDACION_TEXTO_ESCALERA_PARED));
+}
+
+bool ValidadorMapa::estaEnLaParedDeArriba(
+    const MapaZona<ElementosCaverna> &nivel,
+    const ObjetoColocado<ElementosCaverna> &objeto) {
   TamanioEnCeldas tamanio = tamanioEnCeldasDe(objeto.tipo);
   bool enLaFilaDeArriba = objeto.y == 0;
   bool lejosDelExtremoIzquierdo = objeto.x > 0;
@@ -84,45 +124,17 @@ bool estaEnLaParedDeArriba(const MapaZona<ElementosCaverna> &nivel,
   return enLaFilaDeArriba && lejosDelExtremoIzquierdo && lejosDelExtremoDerecho;
 }
 
-void validarCaverna(const std::vector<MapaZona<ElementosCaverna>> &niveles,
-                    std::vector<std::string> &errores) {
-  for (std::size_t i = 0; i < niveles.size(); ++i) {
-    std::string nivel = std::string(VALIDACION_TEXTO_ZONA_CAVERNA) +
-                        VALIDACION_TEXTO_NIVEL +
-                        std::to_string(i + PRIMER_NIVEL_CAVERNA);
-    bool esPrimero = i == 0, esUltimo = i + 1 == niveles.size();
-    bool hayPozo = contarObjetosDeTipo(niveles[i], ElementosCaverna::Pozo) > 0;
-    bool hayEscalera =
-        contarObjetosDeTipo(niveles[i], ElementosCaverna::Escalera) > 0;
-
-    if (contarObjetosDeTipo(niveles[i], ElementosCaverna::SalidaCaverna) == 0)
-      errores.push_back(mensajeFalta(nivel, TEXTO_SALIDA_CAVERNA));
-
-    if (!esUltimo && !hayPozo)
-      errores.push_back(mensajeFalta(nivel, TEXTO_POZO));
-    if (esUltimo && hayPozo)
-      errores.push_back(mensajeSobra(nivel, TEXTO_POZO));
-
-    if (!esPrimero && !hayEscalera)
-      errores.push_back(mensajeFalta(nivel, TEXTO_ESCALERA));
-    if (esPrimero && hayEscalera)
-      errores.push_back(mensajeSobra(nivel, TEXTO_ESCALERA));
-
-    for (const ObjetoColocado<ElementosCaverna> &objeto : niveles[i].objetos())
-      if (objeto.tipo == ElementosCaverna::Escalera &&
-          !estaEnLaParedDeArriba(niveles[i], objeto))
-        errores.push_back(
-            mensajeConLugar(nivel, VALIDACION_TEXTO_ESCALERA_PARED));
-  }
+std::string ValidadorMapa::mensajeConLugar(const std::string &lugar,
+                                           const std::string &mensaje) {
+  return lugar + VALIDACION_TEXTO_SEPARADOR + mensaje;
 }
-} // namespace
 
-std::vector<std::string> erroresParaExportar(const MapaEditor &mapa) {
-  std::vector<std::string> errores;
-  if (mapa.nombre.empty())
-    errores.push_back(VALIDACION_TEXTO_ERROR_NOMBRE);
-  validarGranja(mapa.granja, errores);
-  validarPueblo(mapa.pueblo, errores);
-  validarCaverna(mapa.nivelesCaverna, errores);
-  return errores;
+std::string ValidadorMapa::mensajeFalta(const std::string &lugar,
+                                        const char *nombre) {
+  return mensajeConLugar(lugar, std::string(VALIDACION_TEXTO_FALTA) + nombre);
+}
+
+std::string ValidadorMapa::mensajeSobra(const std::string &lugar,
+                                        const std::string &elemento) {
+  return mensajeConLugar(lugar, VALIDACION_TEXTO_SOBRA + elemento);
 }

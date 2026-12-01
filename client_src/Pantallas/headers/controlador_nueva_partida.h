@@ -23,7 +23,6 @@ private:
   void pedirYMostrarMundos();
   void alAbrirPagina(QWidget *pagina);
   void avanzarACustomizarPersonaje();
-  bool mundosCargados = false;
 };
 
 #endif // CONTROLADOR_NUEVA_PARTIDA_H_

@@ -77,6 +77,17 @@ public:
       this->coins = newCoins;
   }
 
+  void acquireCoins(size_t count) {
+      this->coins += count;
+  }
+
+  void spendCoins(size_t count) {
+      if (this->coins >= count)
+          this->coins -= count;
+      else
+          this->coins = 0;
+  }
+
   MoveResult move(DirectionDto direction);
   void toggleRunCheat();
   bool mine(Mineral &mineral);

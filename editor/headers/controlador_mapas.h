@@ -44,6 +44,7 @@ private:
                                           int x, int y);
 
   void validarYExportarMapa();
+  QString pedirRutaDeGuardado();
 
   void volverAlInicio();
   void alCambiarPestania(int indice);
