@@ -15,7 +15,6 @@
 #define CLAVE_PARTIDA_DIA "dia"
 #define CLAVE_PARTIDA_MULTIPLAYER "multiplayer"
 #define CLAVE_PARTIDA_JUGADORES "jugadores"
-#define CLAVE_PARTIDA_INDICE "indice"
 #define CLAVE_PARTIDA_OUTFIT "outfit"
 #define CLAVE_PARTIDA_GORRO "gorro"
 #define CLAVE_PARTIDA_PELO "pelo"
@@ -109,6 +108,7 @@
 #define ID_ITEM_ALJIBE "aljibe"
 
 // Adaptador del mundo -> adaptador_partida.cpp
+#define DIA_INICIAL_PARTIDA 1
 #define MINIMO_JUGADORES_MULTIPLAYER 2
 #define ERROR_ADAPTADOR_SIN_GRANJA "La partida no tiene granja"
 #define ERROR_ADAPTADOR_ITEM_SIN_SUBTIPO "Hay un ítem sin subtipo para guardar"
@@ -121,5 +121,6 @@
 #define ERROR_ADAPTADOR_ITEM_SIN_PRECIO "Item sin precio"
 #define ERROR_ADAPTADOR_CULTIVO_OCUPADO                                        \
   "No se pudo restaurar un cultivo: la celda está ocupada"
+  #define ERROR_ADAPTADOR_INVENTARIO_LLENO "El inventario está lleno; se descartan ítems desde: "
 
 #endif // CONSTANTES_PERSISTENCIA_H_

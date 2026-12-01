@@ -21,6 +21,10 @@
 
 #include "client_queues.h"
 
+#define GAMELOOP_ERROR_TICK "Error en el tick del gameloop: "
+#define GAMELOOP_ERROR_RESTORE "No se pudo restaurar al jugador "
+#define GAMELOOP_ERROR_SEPARATOR ": "
+
 class Gameloop : public Thread {
 private:
   Queue<std::unique_ptr<Command>> &received_queue;
@@ -33,6 +37,8 @@ private:
   void process_commands();
   void save_match();
   void restore_new_players();
+  void restore_player(Player &player);
+  void run_tick();
 
 public:
   Gameloop(Queue<std::unique_ptr<Command>> &received_queue,

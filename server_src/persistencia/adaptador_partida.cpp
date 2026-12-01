@@ -1,7 +1,7 @@
 #include "adaptador_partida.h"
 
-#include <algorithm>
 #include <cstddef>
+#include <iostream>
 #include <map>
 #include <memory>
 #include <stdexcept>
@@ -18,7 +18,6 @@
 #include "../game/inventory/item_factory.h"
 #include "constantes_persistencia.h"
 #include "ids_partida.h"
-#include "server_src/persistencia/partida_guardada.h"
 
 namespace {
 ItemSubtype subtipoDe(const ItemState &item) {
@@ -94,7 +93,6 @@ OutfitGuardado outfitGuardadoDe(const PlayerOutfitState &outfit) {
 JugadorGuardado jugadorGuardadoDe(const Player &jugador) {
   PlayerState estado = jugador.state();
   return JugadorGuardado{jugador.getName(),
-                         // static_cast<std::size_t>(estado.id),
                          outfitGuardadoDe(estado.outfit), estado.life,
                          estado.energy, estado.coins,
                          itemsGuardablesDe(estado.inventory)};
@@ -103,7 +101,6 @@ JugadorGuardado jugadorGuardadoDe(const Player &jugador) {
 void actualizarJugador(std::vector<JugadorGuardado> &jugadores,
                        JugadorGuardado jugador) {
   for (JugadorGuardado &guardado : jugadores) {
-    // cppcheck-suppress useStlAlgorithm
     if (guardado.nombre == jugador.nombre) {
       guardado = std::move(jugador);
       return;
@@ -265,7 +262,11 @@ void cargarItems(Inventory &inventario,
                  const std::vector<ItemGuardado> &items) {
   for (const ItemGuardado &item : items)
     for (int i = 0; i < item.cantidad; ++i)
-      inventario.addItem(crearItem(item));
+      if (!inventario.addItem(crearItem(item))) {
+        std::cerr << ERROR_ADAPTADOR_INVENTARIO_LLENO
+                  << idDe(ClaveItem{item.tipo, item.subtipo}) << '\n';
+        return;
+      }
 }
 
 void restaurarCofre(Sector &granja, const CofreGuardado &guardado) {

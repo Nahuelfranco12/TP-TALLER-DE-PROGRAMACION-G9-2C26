@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "persistencia/archivo_partida.h"
+#include "persistencia/constantes_persistencia.h"
 
 Lobby::Lobby(const std::filesystem::path &maps_directory)
     : maps_directory(maps_directory), maps(load_maps(maps_directory)) {}
@@ -66,6 +67,7 @@ std::string Lobby::create_match(const std::string &name,
   PartidaGuardada initial_save;
   initial_save.nombre = name;
   initial_save.codigo = code;
+  initial_save.dia = DIA_INICIAL_PARTIDA;
   try {
     copiarMapa(selected_map->path, folder);
     escribirPartida(initial_save, folder);
@@ -75,7 +77,6 @@ std::string Lobby::create_match(const std::string &name,
   } catch (const std::exception &exception) {
     std::cerr << "No se pudo crear la partida con el mapa '" << map_path
               << "': " << exception.what() << '\n';
-    // Do not leave a half-created save behind.
     std::error_code error;
     std::filesystem::remove_all(folder, error);
     return {};
