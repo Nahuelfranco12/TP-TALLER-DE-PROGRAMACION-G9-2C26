@@ -26,6 +26,13 @@ bool SetGold::complete(GoalTypes goal, size_t count) {
   if (completed)
     return true;
 
+  MoneyType goalType;
+  try {
+    goalType = std::get<MoneyType>(goal);
+  } catch (const std::bad_variant_access &) {
+    return false;
+  }
+
   auto it = goals.find(MoneyType::GOLD);
   if (it == goals.end())
     return false;
