@@ -44,6 +44,14 @@ run-client: build-client
 run-editor: build-editor
 	./build/editor/editor
 
+valgrind-tests: compile-debug
+	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
+	  --error-exitcode=99 ./build/taller_tests
+
+valgrind-server: build-server
+	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
+	  ./build/taller_server $(PORT)
+
 all: clean run-tests
 
 clean:
