@@ -55,6 +55,7 @@ void RestauradorPartida::restaurarCama(
   if (sector == nullptr || !ubicarCama(*sector, posicion, jugador.getId()))
     return;
   jugador.getInventory().remove(BedItem(jugador.getId()), 1);
+  ubicarJugadorJuntoA(jugador, *sector, posicion);
 }
 
 Sector *RestauradorPartida::sectorParaRestaurar(IdSector id,
@@ -181,6 +182,22 @@ bool RestauradorPartida::ubicarCama(Sector &sector, Position posicion,
   }
   std::unique_ptr<Entity> cama = std::make_unique<Bed>(posicion, duenio);
   return sector.tryAddEntity(cama, posicion);
+}
+
+void RestauradorPartida::ubicarJugadorJuntoA(Player &jugador, Sector &destino,
+                                             Position lugar) {
+  Sector *origen = jugador.getActualSector();
+  Position libre(0, 0);
+  if (origen == nullptr || !destino.findFreeNextTo(lugar, libre))
+    return;
+  std::unique_ptr<Entity> entidad = origen->removeEntity(jugador.position);
+  if (!entidad)
+    return;
+  if (destino.tryAddEntity(entidad, libre)) {
+    jugador.setActualSector(&destino);
+    return;
+  }
+  origen->tryAddEntity(entidad, jugador.position);
 }
 
 bool RestauradorPartida::estaDentroDe(const Sector &sector,

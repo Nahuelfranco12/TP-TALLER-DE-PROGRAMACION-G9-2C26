@@ -33,6 +33,8 @@ private:
 
   static void restaurarSet(Set &set, const SetGuardado &guardado);
   static bool ubicarCama(Sector &sector, Position posicion, int duenio);
+  static void ubicarJugadorJuntoA(Player &jugador, Sector &destino,
+                                  Position lugar);
   static bool estaDentroDe(const Sector &sector, Position posicion);
 };
 
