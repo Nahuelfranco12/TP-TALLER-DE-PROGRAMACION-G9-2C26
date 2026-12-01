@@ -38,6 +38,14 @@ ItemSubtype subtipoDe(const ItemState &item) {
   throw std::logic_error(ERROR_ADAPTADOR_ITEM_SIN_SUBTIPO);
 }
 
+bool estaDentroDe(const Sector &sector, Position posicion) {
+  return posicion.x < sector.getWidth() && posicion.y < sector.getHeight();
+}
+
+bool estaDentroDe(const SectorState &sector, Position posicion) {
+  return posicion.x < sector.width && posicion.y < sector.height;
+}
+
 void actualizarCama(std::vector<CamaGuardada> &camas, CamaGuardada cama) {
   for (CamaGuardada &guardada : camas) {
     // cppcheck-suppress useStlAlgorithm
@@ -55,7 +63,8 @@ void actualizarCamas(std::vector<CamaGuardada> &camas, const World &mundo,
   for (const SectorState &sector : estado.sectors)
     for (const EntityState &entidad : sector.entities) {
       if (entidad.type != EntityTypes::FURNITURE ||
-          entidad.furniture.type != FurnitureType::BED)
+          entidad.furniture.type != FurnitureType::BED ||
+          !estaDentroDe(sector, entidad.position))
         continue;
       auto duenio = jugadores.find(entidad.bed.ownerId);
       if (duenio == jugadores.end())
@@ -101,6 +110,7 @@ JugadorGuardado jugadorGuardadoDe(const Player &jugador) {
 void actualizarJugador(std::vector<JugadorGuardado> &jugadores,
                        JugadorGuardado jugador) {
   for (JugadorGuardado &guardado : jugadores) {
+    // cppcheck-suppress useStlAlgorithm
     if (guardado.nombre == jugador.nombre) {
       guardado = std::move(jugador);
       return;
@@ -131,18 +141,17 @@ bool esCofre(const EntityState &entidad) {
          entidad.furniture.type == FurnitureType::CHEST;
 }
 
-CofreGuardado cofreGuardadoDe(const EntityState &entidad) {
-  return CofreGuardado{entidad.position.x, entidad.position.y,
+CofreGuardado cofreGuardadoDe(IdSector sector, const EntityState &entidad) {
+  return CofreGuardado{sector, entidad.position.x, entidad.position.y,
                        itemsGuardablesDe(entidad.chest.inventory)};
 }
 
 std::vector<CofreGuardado> cofresDe(const WorldState &estado) {
   std::vector<CofreGuardado> cofres;
   for (const SectorState &sector : estado.sectors)
-    if (sector.id == IdSector::FARM)
-      for (const EntityState &entidad : sector.entities)
-        if (esCofre(entidad))
-          cofres.push_back(cofreGuardadoDe(entidad));
+    for (const EntityState &entidad : sector.entities)
+      if (esCofre(entidad) && estaDentroDe(sector, entidad.position))
+        cofres.push_back(cofreGuardadoDe(sector.id, entidad));
   return cofres;
 }
 
@@ -152,18 +161,18 @@ bool esDecoracion(const EntityState &entidad) {
          entidad.furniture.type != FurnitureType::BED;
 }
 
-DecoracionGuardada decoracionGuardadaDe(const EntityState &entidad) {
-  return DecoracionGuardada{entidad.furniture.type, entidad.position.x,
-                            entidad.position.y};
+DecoracionGuardada decoracionGuardadaDe(IdSector sector,
+                                        const EntityState &entidad) {
+  return DecoracionGuardada{sector, entidad.furniture.type,
+                            entidad.position.x, entidad.position.y};
 }
 
 std::vector<DecoracionGuardada> decoracionesDe(const WorldState &estado) {
   std::vector<DecoracionGuardada> decoraciones;
   for (const SectorState &sector : estado.sectors)
-    if (sector.id == IdSector::FARM)
-      for (const EntityState &entidad : sector.entities)
-        if (esDecoracion(entidad))
-          decoraciones.push_back(decoracionGuardadaDe(entidad));
+    for (const EntityState &entidad : sector.entities)
+      if (esDecoracion(entidad) && estaDentroDe(sector, entidad.position))
+        decoraciones.push_back(decoracionGuardadaDe(sector.id, entidad));
   return decoraciones;
 }
 
@@ -178,7 +187,8 @@ std::vector<AnimalGuardado> animalesDe(const WorldState &estado) {
   for (const SectorState &sector : estado.sectors)
     if (sector.id == IdSector::FARM)
       for (const EntityState &entidad : sector.entities)
-        if (entidad.type == EntityTypes::ANIMAL)
+        if (entidad.type == EntityTypes::ANIMAL &&
+            estaDentroDe(sector, entidad.position))
           animales.push_back(animalGuardadoDe(entidad));
   return animales;
 }
@@ -188,7 +198,8 @@ std::vector<CultivoGuardado> cultivosDe(const WorldState &estado) {
   for (const SectorState &sector : estado.sectors)
     if (sector.id == IdSector::FARM)
       for (const EntityState &entidad : sector.entities)
-        if (entidad.type == EntityTypes::CROP)
+        if (entidad.type == EntityTypes::CROP &&
+            estaDentroDe(sector, entidad.position))
           cultivos.push_back(cultivoGuardadoDe(entidad));
   return cultivos;
 }
@@ -269,49 +280,70 @@ void cargarItems(Inventory &inventario,
       }
 }
 
-void restaurarCofre(Sector &granja, const CofreGuardado &guardado) {
+Sector *sectorParaRestaurar(World &mundo, IdSector id, Position posicion) {
+  Sector *sector = mundo.getSector(id);
+  if (sector != nullptr && estaDentroDe(*sector, posicion))
+    return sector;
+  std::cerr << ERROR_ADAPTADOR_FUERA_DEL_MAPA << idDe(id) << '\n';
+  return nullptr;
+}
+
+void restaurarArada(World &mundo, const CeldaGuardada &celda) {
+  Position posicion(celda.x, celda.y);
+  Sector *granja = sectorParaRestaurar(mundo, IdSector::FARM, posicion);
+  if (granja != nullptr)
+    granja->till(posicion);
+}
+
+void restaurarCofre(World &mundo, const CofreGuardado &guardado) {
   Position posicion(guardado.x, guardado.y);
+  Sector *sector = sectorParaRestaurar(mundo, guardado.sector, posicion);
+  if (sector == nullptr)
+    return;
   std::unique_ptr<Chest> cofre = std::make_unique<Chest>(posicion);
   cargarItems(cofre->getInventory(), guardado.inventario);
   std::unique_ptr<Entity> entidad = std::move(cofre);
-  if (!granja.tryAddEntity(entidad, posicion))
+  if (!sector->tryAddEntity(entidad, posicion))
     throw std::runtime_error(ERROR_ADAPTADOR_COFRE_OCUPADO);
 }
 
-void restaurarDecoracion(Sector &granja, const DecoracionGuardada &guardada) {
+void restaurarDecoracion(World &mundo, const DecoracionGuardada &guardada) {
   Position posicion(guardada.x, guardada.y);
+  Sector *sector = sectorParaRestaurar(mundo, guardada.sector, posicion);
+  if (sector == nullptr)
+    return;
   std::unique_ptr<Entity> decoracion =
       std::make_unique<Decoration>(posicion, guardada.tipo);
-  if (!granja.tryAddEntity(decoracion, posicion))
+  if (!sector->tryAddEntity(decoracion, posicion))
     throw std::runtime_error(ERROR_ADAPTADOR_DECORACION_OCUPADA);
 }
 
-void restaurarCultivo(Sector &granja, const CultivoGuardado &guardado) {
+void restaurarCultivo(World &mundo, const CultivoGuardado &guardado) {
   Position posicion(guardado.x, guardado.y);
+  Sector *granja = sectorParaRestaurar(mundo, IdSector::FARM, posicion);
+  if (granja == nullptr)
+    return;
   std::unique_ptr<Entity> cultivo = std::make_unique<Crop>(
       posicion, guardado.tipo, guardado.crecimiento, guardado.desdeRiego,
       guardado.conSed, guardado.maduro, guardado.cosechasExtra,
       guardado.suerte);
-  if (!granja.tryAddEntity(cultivo, posicion))
+  if (!granja->tryAddEntity(cultivo, posicion))
     throw std::runtime_error(ERROR_ADAPTADOR_CULTIVO_OCUPADO);
 }
 
-void restaurarAnimal(World &mundo, const Sector &granja,
-                     const AnimalGuardado &guardado) {
+void restaurarAnimal(World &mundo, const AnimalGuardado &guardado) {
   Position posicion(guardado.x, guardado.y);
+  Sector *granja = sectorParaRestaurar(mundo, IdSector::FARM, posicion);
+  if (granja == nullptr)
+    return;
   if (!mundo.spawnAnimal(IdSector::FARM, posicion, guardado.tipo,
                          guardado.progreso))
     throw std::runtime_error(ERROR_ADAPTADOR_ANIMAL_OCUPADO);
   if (!guardado.listo)
     return;
-  Entity *entidad = granja.getEntity(posicion);
-  IGrowthCheat *animal = dynamic_cast<IGrowthCheat *>(entidad);
+  IGrowthCheat *animal = dynamic_cast<IGrowthCheat *>(granja->getEntity(posicion));
   if (animal != nullptr)
     animal->growthCheat();
-}
-
-bool estaDentroDe(const Sector &sector, Position posicion) {
-  return posicion.x < sector.getWidth() && posicion.y < sector.getHeight();
 }
 
 } // namespace
@@ -351,20 +383,19 @@ void restaurarJugador(Player &jugador, const JugadorGuardado &guardado) {
 }
 
 void restaurarPartida(World &mundo, const PartidaGuardada &partida) {
-  Sector *granja = mundo.getSector(IdSector::FARM);
-  if (granja == nullptr)
+  if (mundo.getSector(IdSector::FARM) == nullptr)
     throw std::logic_error(ERROR_ADAPTADOR_SIN_GRANJA);
   mundo.setDayNumber(partida.dia);
   for (const CeldaGuardada &celda : partida.granja.aradas)
-    granja->till(Position(celda.x, celda.y));
+    restaurarArada(mundo, celda);
   for (const CultivoGuardado &cultivo : partida.granja.cultivos)
-    restaurarCultivo(*granja, cultivo);
+    restaurarCultivo(mundo, cultivo);
   for (const CofreGuardado &cofre : partida.granja.cofres)
-    restaurarCofre(*granja, cofre);
+    restaurarCofre(mundo, cofre);
   for (const AnimalGuardado &animal : partida.granja.animales)
-    restaurarAnimal(mundo, *granja, animal);
+    restaurarAnimal(mundo, animal);
   for (const DecoracionGuardada &decoracion : partida.granja.decoraciones)
-    restaurarDecoracion(*granja, decoracion);
+    restaurarDecoracion(mundo, decoracion);
 }
 
 void restaurarCama(World &mundo, Player &jugador,
@@ -372,9 +403,9 @@ void restaurarCama(World &mundo, Player &jugador,
   for (const CamaGuardada &cama : partida.camas) {
     if (cama.duenio != jugador.getName())
       continue;
-    Sector *sector = mundo.getSector(cama.sector);
     Position posicion(cama.x, cama.y);
-    if (sector == nullptr || !estaDentroDe(*sector, posicion))
+    Sector *sector = sectorParaRestaurar(mundo, cama.sector, posicion);
+    if (sector == nullptr)
       return;
     Bed *existente = dynamic_cast<Bed *>(sector->getEntity(posicion));
     if (existente) {

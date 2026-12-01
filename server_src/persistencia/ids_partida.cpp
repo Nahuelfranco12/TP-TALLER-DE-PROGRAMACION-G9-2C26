@@ -76,3 +76,26 @@ const TablaIds<ClaveItem> &tablaIds(ClaveItem) {
       {{ItemType::FURNITURE, FurnitureType::WELL}, ID_ITEM_ALJIBE}};
   return tabla;
 }
+
+const TablaIds<IdSector> &tablaIds(IdSector) {
+  static const TablaIds<IdSector> tabla = {
+      {IdSector::FARM, ID_SECTOR_GRANJA},
+      {IdSector::VILLAGE, ID_SECTOR_PUEBLO},
+      {IdSector::CAVERN_LEVEL_1, ID_SECTOR_CAVERNA_1},
+      {IdSector::CAVERN_LEVEL_2, ID_SECTOR_CAVERNA_2},
+      {IdSector::CAVERN_LEVEL_3, ID_SECTOR_CAVERNA_3},
+      {IdSector::CAVERN_LEVEL_4, ID_SECTOR_CAVERNA_4},
+      {IdSector::CAVERN_LEVEL_5, ID_SECTOR_CAVERNA_5},
+      {IdSector::CAVERN_LEVEL_6, ID_SECTOR_CAVERNA_6},
+      {IdSector::CAVERN_LEVEL_7, ID_SECTOR_CAVERNA_7},
+      {IdSector::CAVERN_LEVEL_8, ID_SECTOR_CAVERNA_8},
+      {IdSector::CAVERN_LEVEL_9, ID_SECTOR_CAVERNA_9},
+      {IdSector::CAVERN_LEVEL_10, ID_SECTOR_CAVERNA_10},
+      {IdSector::CABIN_PLAYER_1, ID_SECTOR_CABANIA_1},
+      {IdSector::CABIN_PLAYER_2, ID_SECTOR_CABANIA_2},
+      {IdSector::CABIN_PLAYER_3, ID_SECTOR_CABANIA_3},
+      {IdSector::CABIN_PLAYER_4, ID_SECTOR_CABANIA_4},
+      {IdSector::CABIN_PLAYER_5, ID_SECTOR_CABANIA_5},
+      {IdSector::COMMUNITY_CENTER, ID_SECTOR_CENTRO_COMUNITARIO}};
+  return tabla;
+}

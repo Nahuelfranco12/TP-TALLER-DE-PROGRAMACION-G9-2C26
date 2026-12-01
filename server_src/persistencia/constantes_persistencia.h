@@ -8,7 +8,7 @@
 #define EXTENSION_ARCHIVO_TEMPORAL ".tmp"
 
 // Archivo TOML: versión y claves -> archivo_partida.cpp
-#define VERSION_ARCHIVO_PARTIDA 1
+#define VERSION_ARCHIVO_PARTIDA 2
 #define CLAVE_PARTIDA_VERSION "version"
 #define CLAVE_PARTIDA_NOMBRE "nombre"
 #define CLAVE_PARTIDA_CODIGO "codigo"
@@ -62,6 +62,14 @@
 #define SEPARADOR_INDICE_PARTIDA " "
 #define PRIMER_ELEMENTO_PARTIDA 1
 
+// Archivo TOML: rango de la ropa (enums de common_src/game_dtos.h) ->
+// archivo_partida.cpp
+#define CANTIDAD_GORROS (BOWTIE_HAT + 1)
+#define CANTIDAD_PELOS (EMO_HAIR + 1)
+#define CANTIDAD_REMERAS (GREE_SHIRT + 1)
+#define CANTIDAD_PANTALONES (FARMER_SHORT_PANTS + 1)
+#define ROPA_POR_DEFECTO 0
+
 // Archivo TOML: errores de ids -> ids_partida.h
 #define ERROR_PARTIDA_SIN_ID "Hay un elemento sin identificador en la partida"
 #define ERROR_PARTIDA_TIPO "Elemento desconocido: "
@@ -84,6 +92,24 @@
 #define ID_MINERAL_PLATA "Plata"
 #define ID_MINERAL_LAPISLAZULI "Lapislazuli"
 #define ID_MINERAL_CARBON "Carbon"
+#define ID_SECTOR_GRANJA "Granja"
+#define ID_SECTOR_PUEBLO "Pueblo"
+#define ID_SECTOR_CAVERNA_1 "Caverna1"
+#define ID_SECTOR_CAVERNA_2 "Caverna2"
+#define ID_SECTOR_CAVERNA_3 "Caverna3"
+#define ID_SECTOR_CAVERNA_4 "Caverna4"
+#define ID_SECTOR_CAVERNA_5 "Caverna5"
+#define ID_SECTOR_CAVERNA_6 "Caverna6"
+#define ID_SECTOR_CAVERNA_7 "Caverna7"
+#define ID_SECTOR_CAVERNA_8 "Caverna8"
+#define ID_SECTOR_CAVERNA_9 "Caverna9"
+#define ID_SECTOR_CAVERNA_10 "Caverna10"
+#define ID_SECTOR_CABANIA_1 "Cabania1"
+#define ID_SECTOR_CABANIA_2 "Cabania2"
+#define ID_SECTOR_CABANIA_3 "Cabania3"
+#define ID_SECTOR_CABANIA_4 "Cabania4"
+#define ID_SECTOR_CABANIA_5 "Cabania5"
+#define ID_SECTOR_CENTRO_COMUNITARIO "CentroComunitario"
 
 // Archivo TOML: ids de ítems del inventario -> ids_partida.cpp
 #define ID_ITEM_SEMILLA_FRUTILLA "SemillaFrutilla"
@@ -122,5 +148,6 @@
 #define ERROR_ADAPTADOR_CULTIVO_OCUPADO                                        \
   "No se pudo restaurar un cultivo: la celda está ocupada"
   #define ERROR_ADAPTADOR_INVENTARIO_LLENO "El inventario está lleno; se descartan ítems desde: "
+  #define ERROR_ADAPTADOR_FUERA_DEL_MAPA "Se descarta un elemento guardado fuera del mapa en el sector "
 
 #endif // CONSTANTES_PERSISTENCIA_H_

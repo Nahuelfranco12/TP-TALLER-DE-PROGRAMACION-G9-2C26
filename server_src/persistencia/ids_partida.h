@@ -23,6 +23,7 @@ const TablaIds<AnimalType> &tablaIds(AnimalType);
 const TablaIds<FurnitureType> &tablaIds(FurnitureType);
 const TablaIds<CropQuality> &tablaIds(CropQuality);
 const TablaIds<ClaveItem> &tablaIds(ClaveItem);
+const TablaIds<IdSector> &tablaIds(IdSector);
 
 template <typename T> const char *idDe(const T &tipo) {
   for (const auto &[elemento, id] : tablaIds(T{}))

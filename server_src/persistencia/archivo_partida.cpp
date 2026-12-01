@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "constantes_persistencia.h"
+#include "../../common_src/game_dtos.h"
 #include "ids_partida.h"
 #include "lectura_toml.h"
 
@@ -71,6 +72,7 @@ toml::table tablaCultivo(const CultivoGuardado &cultivo) {
 
 toml::table tablaCofre(const CofreGuardado &cofre) {
   return toml::table{
+      {CLAVE_PARTIDA_SECTOR, idDe(cofre.sector)},
       {CLAVE_PARTIDA_X, entero(cofre.x)},
       {CLAVE_PARTIDA_Y, entero(cofre.y)},
       {CLAVE_PARTIDA_INVENTARIO, arrayDe(cofre.inventario, tablaItem)}};
@@ -87,7 +89,8 @@ toml::table tablaAnimal(const AnimalGuardado &animal) {
 }
 
 toml::table tablaDecoracion(const DecoracionGuardada &decoracion) {
-  toml::table tabla{{CLAVE_PARTIDA_TIPO, idDe(decoracion.tipo)},
+  toml::table tabla{{CLAVE_PARTIDA_SECTOR, idDe(decoracion.sector)},
+                    {CLAVE_PARTIDA_TIPO, idDe(decoracion.tipo)},
                     {CLAVE_PARTIDA_X, entero(decoracion.x)},
                     {CLAVE_PARTIDA_Y, entero(decoracion.y)}};
   tabla.is_inline(true);
@@ -96,7 +99,7 @@ toml::table tablaDecoracion(const DecoracionGuardada &decoracion) {
 
 toml::table tablaCama(const CamaGuardada &cama) {
   toml::table tabla{{CLAVE_PARTIDA_DUENIO, cama.duenio},
-                    {CLAVE_PARTIDA_SECTOR, static_cast<int>(cama.sector)},
+                    {CLAVE_PARTIDA_SECTOR, idDe(cama.sector)},
                     {CLAVE_PARTIDA_X, entero(cama.x)},
                     {CLAVE_PARTIDA_Y, entero(cama.y)}};
   tabla.is_inline(true);
@@ -136,13 +139,22 @@ T leerId(const toml::table &tabla, const char *clave,
   return elementoDesdeId<T>(leerValor<std::string>(tabla, clave, donde));
 }
 
+int leerRopa(const toml::table &tabla, const char *clave,
+             const std::string &donde, int cantidad) {
+  int indice = leerEntero<int>(tabla, clave, donde);
+  if (indice < 0 || indice >= cantidad)
+    return ROPA_POR_DEFECTO;
+  return indice;
+}
+
 OutfitGuardado outfitDe(const toml::table &jugador, const std::string &donde) {
   const toml::table &tabla = leerSubtabla(jugador, CLAVE_PARTIDA_OUTFIT, donde);
   std::string lugar = rutaDelCampo(donde, CLAVE_PARTIDA_OUTFIT);
-  return OutfitGuardado{leerEntero<int>(tabla, CLAVE_PARTIDA_GORRO, lugar),
-                        leerEntero<int>(tabla, CLAVE_PARTIDA_PELO, lugar),
-                        leerEntero<int>(tabla, CLAVE_PARTIDA_REMERA, lugar),
-                        leerEntero<int>(tabla, CLAVE_PARTIDA_PANTALON, lugar)};
+  return OutfitGuardado{
+      leerRopa(tabla, CLAVE_PARTIDA_GORRO, lugar, CANTIDAD_GORROS),
+      leerRopa(tabla, CLAVE_PARTIDA_PELO, lugar, CANTIDAD_PELOS),
+      leerRopa(tabla, CLAVE_PARTIDA_REMERA, lugar, CANTIDAD_REMERAS),
+      leerRopa(tabla, CLAVE_PARTIDA_PANTALON, lugar, CANTIDAD_PANTALONES)};
 }
 
 ItemGuardado itemDe(const toml::table &tabla, const std::string &donde) {
@@ -172,6 +184,7 @@ CultivoGuardado cultivoDe(const toml::table &tabla, const std::string &donde) {
 
 CofreGuardado cofreDe(const toml::table &tabla, const std::string &donde) {
   return CofreGuardado{
+      leerId<IdSector>(tabla, CLAVE_PARTIDA_SECTOR, donde),
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde),
       leerLista(tabla, CLAVE_PARTIDA_INVENTARIO, donde, itemDe)};
@@ -189,6 +202,7 @@ AnimalGuardado animalDe(const toml::table &tabla, const std::string &donde) {
 DecoracionGuardada decoracionDe(const toml::table &tabla,
                                 const std::string &donde) {
   return DecoracionGuardada{
+      leerId<IdSector>(tabla, CLAVE_PARTIDA_SECTOR, donde),
       leerId<FurnitureType>(tabla, CLAVE_PARTIDA_TIPO, donde),
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde)};
@@ -197,8 +211,7 @@ DecoracionGuardada decoracionDe(const toml::table &tabla,
 CamaGuardada camaDe(const toml::table &tabla, const std::string &donde) {
   return CamaGuardada{
       leerValor<std::string>(tabla, CLAVE_PARTIDA_DUENIO, donde),
-      static_cast<IdSector>(
-          leerEntero<int>(tabla, CLAVE_PARTIDA_SECTOR, donde)),
+      leerId<IdSector>(tabla, CLAVE_PARTIDA_SECTOR, donde),
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_X, donde),
       leerEntero<std::size_t>(tabla, CLAVE_PARTIDA_Y, donde)};
 }

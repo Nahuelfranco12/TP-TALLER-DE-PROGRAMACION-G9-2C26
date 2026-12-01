@@ -60,6 +60,7 @@ struct CultivoGuardado {
 };
 
 struct CofreGuardado {
+  IdSector sector{};
   std::size_t x{};
   std::size_t y{};
   std::vector<ItemGuardado> inventario;
@@ -78,6 +79,7 @@ struct AnimalGuardado {
 };
 
 struct DecoracionGuardada {
+  IdSector sector{};
   FurnitureType tipo{};
   std::size_t x{};
   std::size_t y{};
