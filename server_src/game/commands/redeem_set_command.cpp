@@ -32,9 +32,14 @@ void RedeemSetCommand::execute(World &world) {
   Inventory &inventory = player->getInventory();
 
   if (setType == SetType::MONEY) {
+    // Como mucho se dona lo que falta para la meta
+    const SetState setState = targetSet->state();
+    int missing = 0;
+    for (const SetGoalState &goal : setState.goals)
+      missing += static_cast<int>(goal.target - goal.current);
     int redeemAmount = this->amount;
-    if (redeemAmount <= 0)
-      redeemAmount = static_cast<int>(player->getCoins());
+    if (redeemAmount <= 0 || redeemAmount > missing)
+      redeemAmount = missing;
     if (redeemAmount > static_cast<int>(player->getCoins()))
       redeemAmount = static_cast<int>(player->getCoins());
     if (redeemAmount <= 0)
