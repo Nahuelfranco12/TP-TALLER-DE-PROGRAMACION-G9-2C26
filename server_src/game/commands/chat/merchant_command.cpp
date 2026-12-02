@@ -4,6 +4,8 @@
 #include "../../entities/merchant.h"
 #include "../../world.h"
 
+#include <algorithm>
+
 void MerchantCommand::execute(World &world) {
   Player *player = world.getPlayer(playerId);
   if (!player)
@@ -44,11 +46,11 @@ bool MerchantCommand::readProductAndAmount(const std::string &args,
   if (productName.empty() || amountText.empty() || amountText.size() > 3)
     return false;
 
-  // cppcheck-suppress useStlAlgorithm
-  for (char c : amountText)
-    //--suppress=useStlAlgorithm
-    if (c < '0' || c > '9')
-      return false;
+  const bool onlyDigits =
+      std::all_of(amountText.begin(), amountText.end(),
+                  [](char c) { return c >= '0' && c <= '9'; });
+  if (!onlyDigits)
+    return false;
 
   amount = std::stoi(amountText);
   return amount > 0;

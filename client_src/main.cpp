@@ -13,6 +13,7 @@
 #include "pueblo.h"
 #include "ventana_cofre.h"
 
+#include "../editor/headers/constantes_qt.h"
 #include "Pantallas/PantallaFinDeJuego/pantallafinjuego.h"
 #include "constantes_pantallas.h"
 #include "interfaz.h"
@@ -106,6 +107,7 @@ int main(int argc, char *argv[]) try {
   }
 
   QApplication app(argc, argv);
+  QApplication::setStyle(ESTILO_APLICACION);
   Client client(argv[ARGUMENTO_HOST], argv[ARGUMENTO_PUERTO]);
   ServicioLobbyRed servicio(client);
 

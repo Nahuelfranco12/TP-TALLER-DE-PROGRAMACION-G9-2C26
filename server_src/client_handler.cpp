@@ -23,11 +23,29 @@ void ClientHandler::start() {
 bool ClientHandler::is_dead() { return !receiver.is_alive(); }
 
 ClientHandler::~ClientHandler() {
-  receiver.stop();
-  sender.stop();
-  // cppcheck-suppress throwInNoexceptFunction
-  to_send_queue.close();
-  protocol.shutdown();
-  receiver.join();
-  sender.join();
+  try {
+    receiver.stop();
+    sender.stop();
+  } catch (const std::exception &) {
+  }
+
+  try {
+    to_send_queue.close();
+  } catch (const std::exception &) {
+  }
+
+  try {
+    protocol.shutdown();
+  } catch (const std::exception &) {
+  }
+
+  try {
+    receiver.join();
+  } catch (const std::exception &) {
+  }
+
+  try {
+    sender.join();
+  } catch (const std::exception &) {
+  }
 }

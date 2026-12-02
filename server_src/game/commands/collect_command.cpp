@@ -10,21 +10,7 @@ void CollectCommand::execute(World &world) {
   if (!player)
     return;
 
-  Position target(player->position.x, player->position.y);
-  switch (this->direction) {
-  case DirectionDto::Up:
-    target.y -= 1;
-    break;
-  case DirectionDto::Down:
-    target.y += 1;
-    break;
-  case DirectionDto::Left:
-    target.x -= 1;
-    break;
-  case DirectionDto::Right:
-    target.x += 1;
-    break;
-  }
+  Position target = player->position.next(this->direction);
 
   Sector *sector = player->getActualSector();
   if (!sector)
@@ -44,7 +30,8 @@ void CollectCommand::execute(World &world) {
   bool should_remove = collectable->removeOnCollect();
 
   auto product = collectable->collect();
-  player->getInventory().addItem(std::move(product));
+  if (!player->getInventory().addItem(std::move(product)))
+    return;
 
   if (should_remove) {
     sector->removeEntity(target);

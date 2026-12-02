@@ -14,22 +14,7 @@ void PlaceCommand::execute(World &world) {
   if (!sector)
     return;
 
-  Position target(player->position.x, player->position.y);
-  switch (this->direction) {
-  case DirectionDto::Up:
-    target.y = player->position.y - 1;
-    break;
-  case DirectionDto::Down:
-    target.y = player->position.y + 1;
-    break;
-  case DirectionDto::Left:
-    target.x = player->position.x - 1;
-    break;
-  case DirectionDto::Right:
-    target.x = player->position.x + 1;
-    break;
-  }
-
+  Position target = player->position.next(this->direction);
   if (!sector->isEmpty(target))
     return;
 

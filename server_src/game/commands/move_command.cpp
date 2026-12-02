@@ -33,8 +33,8 @@ void MoveCommand::execute(World &world) {
         fightSet->recordSkullSurvival(oldSector);
         if (!wasComplete && fightSet->isComplete() &&
             !fightSet->isRewardApplied()) {
-          world.applySetReward(SetType::FIGHT);
-          fightSet->markRewardApplied();
+          if (world.applySetReward(SetType::FIGHT))
+            fightSet->markRewardApplied();
         }
       }
     }

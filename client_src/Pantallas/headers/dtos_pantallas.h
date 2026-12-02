@@ -41,12 +41,12 @@ struct ResultadoLobby {
   QString mensajeError;
 };
 
-struct MundoMock {
+struct DatosMundo {
   QString nombreMundo;
   QString rutaMapa;
 };
 
-struct PartidaGuardada {
+struct DatosPartidaGuardada {
   QString id;
   QString nombrePartida;
   DatosPersonaje personaje;

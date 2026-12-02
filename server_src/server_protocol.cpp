@@ -392,10 +392,21 @@ uint8_t ServerProtocol::receive_operation() { return protocol.receive_u8(); }
 
 PlayerOutfitDto ServerProtocol::receive_outfit() {
   PlayerOutfitDto outfit;
-  outfit.hat = static_cast<PlayerHatsDto>(protocol.receive_u8());
-  outfit.hair = static_cast<PlayerHairsDto>(protocol.receive_u8());
-  outfit.tshirt = static_cast<PlayerTShirtsDto>(protocol.receive_u8());
-  outfit.pants = static_cast<PlayerPantsDto>(protocol.receive_u8());
+
+  uint8_t hat = protocol.receive_u8();
+  uint8_t hair = protocol.receive_u8();
+  uint8_t tshirt = protocol.receive_u8();
+  uint8_t pants = protocol.receive_u8();
+
+  if (hat > BOWTIE_HAT || hair > EMO_HAIR || tshirt > GREE_SHIRT ||
+      pants > FARMER_SHORT_PANTS) {
+    throw std::runtime_error("Outfit invalido recibido");
+  }
+
+  outfit.hat = static_cast<PlayerHatsDto>(hat);
+  outfit.hair = static_cast<PlayerHairsDto>(hair);
+  outfit.tshirt = static_cast<PlayerTShirtsDto>(tshirt);
+  outfit.pants = static_cast<PlayerPantsDto>(pants);
   return outfit;
 }
 

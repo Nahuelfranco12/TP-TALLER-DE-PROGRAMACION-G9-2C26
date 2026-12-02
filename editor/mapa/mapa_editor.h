@@ -1,6 +1,7 @@
-#ifndef EDITOR_MAPA_EDITOR_H_
-#define EDITOR_MAPA_EDITOR_H_
+#ifndef MAPA_EDITOR_H_
+#define MAPA_EDITOR_H_
 
+#include <algorithm>
 #include <cstddef>
 #include <stdexcept>
 #include <string>
@@ -8,6 +9,7 @@
 #include <vector>
 
 #include "constantes_mapa.h"
+#include "definiciones_elementos.h"
 #include "elementos_mapa.h"
 
 struct Dimensiones {
@@ -20,25 +22,15 @@ inline bool sonDimensionesValidas(const Dimensiones &d) {
          d.alto >= DIMENSION_MINIMA && d.alto <= DIMENSION_MAXIMA;
 }
 
+inline bool esCabania(ElementosGranja tipo) {
+  return tipo >= ElementosGranja::Cabania1 && tipo <= ElementosGranja::Cabania5;
+}
+
 template <typename TipoObjeto> struct ObjetoColocado {
   TipoObjeto tipo;
   int x;
   int y;
 };
-
-struct TamanioEnCeldas {
-  int ancho;
-  int alto;
-};
-
-TamanioEnCeldas tamanioEnCeldasDe(ElementosGranja tipo);
-TamanioEnCeldas tamanioEnCeldasDe(ElementosCaverna tipo);
-TamanioEnCeldas tamanioEnCeldasDe(ElementosPueblo tipo);
-
-bool esUnicoEnZona(ElementosGranja tipo);
-bool esUnicoEnZona(ElementosCaverna tipo);
-bool esUnicoEnZona(ElementosPueblo tipo);
-bool esCabania(ElementosGranja tipo);
 
 template <typename TipoObjeto>
 bool objetoOcupaCelda(const ObjetoColocado<TipoObjeto> &objeto, int x, int y) {
@@ -142,13 +134,12 @@ private:
   }
 
   bool pisaAOtroObjeto(TipoObjeto tipo, int x, int y, bool unico) const {
-    // cppcheck-suppress useStlAlgorithm
-    for (const ObjetoColocado<TipoObjeto> &otro : objetosColocados) {
-      bool seVaAMover = unico && otro.tipo == tipo;
-      if (!seVaAMover && seSuperponeConOtro(tipo, x, y, otro))
-        return true;
-    }
-    return false;
+    return std::ranges::any_of(
+        objetosColocados,
+        [tipo, x, y, unico](const ObjetoColocado<TipoObjeto> &otro) {
+          bool seVaAMover = unico && otro.tipo == tipo;
+          return !seVaAMover && seSuperponeConOtro(tipo, x, y, otro);
+        });
   }
 };
 
@@ -164,19 +155,18 @@ void pintarBordeDeZona(MapaZona<TipoObjeto> &zona, Terreno terreno) {
   }
 }
 
-Terreno terrenoBaseDeZona(Zona zona);
-
-MapaZona<ElementosCaverna> crearNivelCavernaConParedes(Dimensiones dimensiones);
-
 struct MapaEditor {
   std::string nombre;
   MapaZona<ElementosGranja> granja;
   std::vector<MapaZona<ElementosCaverna>> nivelesCaverna;
   MapaZona<ElementosPueblo> pueblo;
+
+  static MapaEditor vacio();
+  static Terreno terrenoBase(Zona zona);
+  static MapaZona<ElementosCaverna> nivelCavernaVacio(Dimensiones dimensiones);
+
+  Dimensiones dimensionesDe(Zona zona) const;
+  void redimensionar(Zona zona, Dimensiones nuevas);
 };
 
-MapaEditor crearMapaVacio();
-Dimensiones dimensionesDeZona(const MapaEditor &mapa, Zona zona);
-void redimensionarZonaDelMapa(MapaEditor &mapa, Zona zona, Dimensiones nuevas);
-
-#endif // EDITOR_MAPA_EDITOR_H_
+#endif // MAPA_EDITOR_H_

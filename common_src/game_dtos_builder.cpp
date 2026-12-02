@@ -1,6 +1,7 @@
 #include "game_dtos_builder.h"
 #include "server_src/world_state.h"
 
+#include <algorithm>
 #include <map>
 #include <stdexcept>
 #include <utility>
@@ -516,39 +517,43 @@ std::optional<SectorStateDto> GameDtosBuilder::build(const WorldState &state,
 std::optional<SectorStateDto>
 GameDtosBuilder::buildSectorMap(const WorldState &state,
                                 SectorTypeDto sectorType) {
+  const auto it = std::find_if(
+      state.sectors.begin(), state.sectors.end(),
+      [&](const SectorState &s) { return toDto(s.id) == sectorType; });
+  if (it == state.sectors.end())
+    return std::nullopt;
+
+  const SectorState &sectorState = *it;
+
   SectorStateDto sectorDto;
   sectorDto.type = sectorType;
+  sectorDto.width = sectorState.width;
+  sectorDto.height = sectorState.height;
 
-  for (const SectorState &sectorState : state.sectors) {
-    // cppcheck-suppress useStlAlgorithm
-    if (toDto(sectorState.id) == sectorType) {
-      sectorDto.width = sectorState.width;
-      sectorDto.height = sectorState.height;
-
-      sectorDto.sector.assign(sectorDto.width,
-                              std::vector<TileDto>(sectorDto.height));
-      for (size_t x = 0; x < sectorDto.width; ++x)
-        for (size_t y = 0; y < sectorDto.height; ++y) {
-          const TerrainState &t = sectorState.tiles[x][y];
-          sectorDto.sector[x][y] = {
-              toDto(t.type), toDto(t.decoration),
-              t.transitable, t.arable,
-              t.isDoor,      static_cast<DoorTypeDto>(t.doorType),
-              t.tilled};
-        }
-
-      sectorDto.buildings.reserve(sectorState.buildings.size());
-      for (const BuildingState &building : sectorState.buildings) {
-        sectorDto.buildings.push_back({toDto(building.type),
-                                       {building.topLeft.x, building.topLeft.y},
-                                       building.width,
-                                       building.height,
-                                       {building.door.x, building.door.y},
-                                       toDtoSectorId(building.interior),
-                                       building.ownerId});
-      }
-      break;
+  sectorDto.sector.assign(sectorDto.width,
+                          std::vector<TileDto>(sectorDto.height));
+  for (size_t x = 0; x < sectorDto.width; ++x)
+    for (size_t y = 0; y < sectorDto.height; ++y) {
+      const TerrainState &t = sectorState.tiles[x][y];
+      sectorDto.sector[x][y] = {
+          toDto(t.type), toDto(t.decoration),
+          t.transitable, t.arable,
+          t.isDoor,      static_cast<DoorTypeDto>(t.doorType),
+          t.tilled};
     }
-  }
+
+  sectorDto.buildings.reserve(sectorState.buildings.size());
+  std::transform(sectorState.buildings.begin(), sectorState.buildings.end(),
+                 std::back_inserter(sectorDto.buildings),
+                 [](const BuildingState &b) {
+                   return BuildingDto{toDto(b.type),
+                                      {b.topLeft.x, b.topLeft.y},
+                                      b.width,
+                                      b.height,
+                                      {b.door.x, b.door.y},
+                                      toDtoSectorId(b.interior),
+                                      b.ownerId};
+                 });
+
   return sectorDto;
 }

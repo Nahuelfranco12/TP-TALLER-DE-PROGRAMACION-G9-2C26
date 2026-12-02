@@ -15,6 +15,7 @@ private:
   DatosEditor &datos;
   void crearMapa();
   void cargarMapaExistente();
+  void avisarSiFaltanElementos();
 };
 
 #endif // CONTROLADOR_INICIO_EDITOR_H_

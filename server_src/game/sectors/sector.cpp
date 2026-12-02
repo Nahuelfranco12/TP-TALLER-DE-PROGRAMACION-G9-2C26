@@ -1,5 +1,6 @@
 #include "sector.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <utility>
@@ -72,12 +73,13 @@ bool Sector::assignBuildingOwner(BuildingType type, int ownerId) {
 }
 
 std::optional<Building> Sector::findBuilding(BuildingType type) const {
-  for (const Building &building : buildings) {
-    // cppcheck-suppress useStlAlgorithm
-    if (building.type == type)
-      return building;
-  }
-  return std::nullopt;
+  const auto it =
+      std::find_if(buildings.begin(), buildings.end(),
+                   [type](const Building &b) { return b.type == type; });
+
+  if (it == buildings.end())
+    return std::nullopt;
+  return *it;
 }
 
 bool Sector::placeBuilding(const Building &building) {
@@ -268,12 +270,14 @@ bool Sector::findFreeNextTo(Position center, Position &result) const {
       Position(center.x + 1, center.y), Position(center.x, center.y + 1),
       Position(center.x - 1, center.y), Position(center.x, center.y - 1)};
 
-  for (const Position &candidate : candidates)
-    // cppcheck-suppress useStlAlgorithm
-    if (canMoveTo(candidate)) {
-      result = candidate;
-      return true;
-    }
+  const auto it =
+      std::find_if(std::begin(candidates), std::end(candidates),
+                   [this](const Position &p) { return canMoveTo(p); });
+
+  if (it != std::end(candidates)) {
+    result = *it;
+    return true;
+  }
   return findFreePosition(result);
 }
 

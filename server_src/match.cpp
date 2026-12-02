@@ -40,8 +40,14 @@ const std::string &Match::get_name() const { return name; }
 int Match::player_count() { return clients.size(); }
 
 Match::~Match() {
-  // cppcheck-suppress throwInNoexceptFunction
-  received_queue.close();
-  gameloop.stop();
-  gameloop.join();
+  try {
+    received_queue.close();
+  } catch (const std::exception &) {
+  }
+
+  try {
+    gameloop.stop();
+    gameloop.join();
+  } catch (const std::exception &) {
+  }
 }

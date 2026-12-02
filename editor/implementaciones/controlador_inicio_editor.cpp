@@ -8,6 +8,7 @@
 #include "constantes_qt.h"
 #include "controlador_inicio_editor.h"
 #include "ui_ventanaeditor.h"
+#include "validacion_mapas.h"
 
 ControladorInicioEditor::ControladorInicioEditor(QWidget &ventana,
                                                  Ui::VentanaEditor &ui,
@@ -16,11 +17,11 @@ ControladorInicioEditor::ControladorInicioEditor(QWidget &ventana,
                                                  QObject *parent)
     : ControladorPaginaEditor(ventana, ui, navegador, parent), datos(datos) {
   connect(ui.botonCrearMapaInicioEditor, &QPushButton::clicked, this,
-          [this]() { crearMapa(); });
+          &ControladorInicioEditor::crearMapa);
   connect(ui.botonEditarMapaInicioEditor, &QPushButton::clicked, this,
-          [this]() { cargarMapaExistente(); });
-  connect(ui.botonSalirInicioEditor, &QPushButton::clicked, this,
-          [this]() { this->ventana.close(); });
+          &ControladorInicioEditor::cargarMapaExistente);
+  connect(ui.botonSalirInicioEditor, &QPushButton::clicked, &ventana,
+          &QWidget::close);
 }
 
 void ControladorInicioEditor::crearMapa() {
@@ -34,11 +35,19 @@ void ControladorInicioEditor::cargarMapaExistente() {
   if (ruta.isEmpty())
     return;
   try {
-    MapaEditor mapa = cargarMapaDeArchivo(ruta.toStdString());
+    MapaEditor mapa = ArchivoMapa(ruta.toStdString()).cargar();
     datos = DatosEditor{ruta, std::move(mapa)};
     navegador.irAPagina(ui.pageMapas);
+    avisarSiFaltanElementos();
   } catch (const std::exception &error) {
     QMessageBox::warning(&ventana, TITULO_ERROR_CARGAR,
                          QString::fromUtf8(error.what()));
   }
+}
+
+void ControladorInicioEditor::avisarSiFaltanElementos() {
+  ValidadorMapa validador(datos.mapa);
+  if (!validador.esValido())
+    QMessageBox::information(&ventana, TITULO_MAPA_CON_ERRORES,
+                             QString::fromStdString(validador.textoErrores()));
 }
