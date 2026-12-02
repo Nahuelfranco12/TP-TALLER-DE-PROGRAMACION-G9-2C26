@@ -13,7 +13,6 @@
 Juego::Juego(Client &client, const DatosPersonaje &elegido,
              const std::string &codigo_partida)
     : client(client), sdl(SUBSISTEMAS_SDL), image(FORMATOS_IMAGEN),
-      // Ventana redimensionable, con el código de la partida en el título
       window(TEXTO_JUEGO_TITULO_VENTANA + codigo_partida,
              SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, VENTANA_ANCHO,
              VENTANA_ALTO, SDL_WINDOW_RESIZABLE),
@@ -55,7 +54,6 @@ bool Juego::ejecutar() {
 
     dibujar();
 
-    // Espera al próximo casillero de 16 ms; si me pasé, se saltean vueltas
     vueltas = tasa.esperar();
   }
   return fin_de_juego;

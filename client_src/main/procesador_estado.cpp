@@ -61,7 +61,6 @@ void ProcesadorEstado::cambiar_zona(SectorTypeDto nueva) {
 void ProcesadorEstado::actualizar_jugadores(const SectorStateDto &estado) {
   std::set<size_t> presentes;
   const size_t mi_id = static_cast<size_t>(client.get_my_id());
-  // players es un mapa: posición -> jugador
   for (const auto &[posicion, jugador] : estado.players) {
     const int x = static_cast<int>(posicion.x);
     const int y = static_cast<int>(posicion.y);
@@ -81,7 +80,6 @@ void ProcesadorEstado::actualizar_propio(const PlayerDto &jugador, int x,
   if (personaje.aplicar(x, y)) {
     audio.reproducir_paso();
   }
-  // Si perdió vida en la caverna, le pegaron los de al lado
   if (zona == SectorTypeDto::CAVERN &&
       jugador.life < personaje.obtener_vida()) {
     escena.obtener_caverna().golpearon_a(x, y);

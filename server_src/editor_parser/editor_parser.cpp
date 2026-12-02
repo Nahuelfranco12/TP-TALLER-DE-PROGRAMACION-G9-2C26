@@ -299,7 +299,6 @@ void EditorParser::parseCavern(World &world, const toml::table &route) const {
       throw std::runtime_error("No se pudo agregar el sector: " + zone);
   }
 
-  // puerta del Pueblo a caverna nivel 1
   Position firstExit = uniqueObject(levelObjects[0], "SalidaCaverna", zones[0]);
   const toml::table &villageTable = requiredTable(route, CLAVE_PUEBLO);
   size_t villageWidth =
@@ -315,7 +314,6 @@ void EditorParser::parseCavern(World &world, const toml::table &route) const {
     throw std::runtime_error("No se pudo crear la puerta pueblo <-> " +
                              zones[0]);
 
-  // salida del nivel 10
   Sector *villageSector = world.getSector(IdSector::VILLAGE);
   Sector *level10Sector = world.getSector(IdSector::CAVERN_LEVEL_10);
   if (villageSector && level10Sector) {
@@ -325,7 +323,6 @@ void EditorParser::parseCavern(World &world, const toml::table &route) const {
         levelExits.back());
   }
 
-  // puerta nivel al siguiente
   for (size_t i = 0; i + 1 < levelObjects.size(); ++i) {
     Position well = uniqueObject(levelObjects[i], "Pozo", zones[i]);
     Position stairs =

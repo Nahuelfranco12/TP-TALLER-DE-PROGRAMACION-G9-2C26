@@ -287,10 +287,8 @@ void Interfaz::dibujar_fin_dia(Renderer &renderer) {
   int ancho_ventana = renderer.GetOutputWidth();
   int alto_ventana = renderer.GetOutputHeight();
 
-  // El juego queda oscuro atras
   oscurecer_pantalla(renderer, COLOR_TIENDA_OSCURECER);
-  
-  // Caja
+
   Rect caja((ancho_ventana - FIN_DIA_ANCHO) / 2,
             (alto_ventana - FIN_DIA_ALTO) / 2, FIN_DIA_ANCHO, FIN_DIA_ALTO);
   const SDL2pp::Color fondo = COLOR_CAJA_REGALO;
@@ -300,7 +298,6 @@ void Interfaz::dibujar_fin_dia(Renderer &renderer) {
   renderer.SetDrawColor(borde);
   renderer.DrawRect(caja);
 
-  // Titulo
   renderer.Copy(texto_fin_dia, NullOpt,
                 Rect(caja.x + (FIN_DIA_ANCHO - texto_fin_dia.GetWidth()) / 2,
                      caja.y + FIN_DIA_MARGEN_TITULO, texto_fin_dia.GetWidth(),
@@ -308,7 +305,6 @@ void Interfaz::dibujar_fin_dia(Renderer &renderer) {
 
   int y_abajo = caja.y + FIN_DIA_ALTO - FIN_DIA_BOTON_DESDE_ABAJO;
   if (confirme_dia) {
-    // Ya di el OK: muestro que espero a los demás (sin botón)
     boton_continuar = Rect();
     renderer.Copy(
         texto_esperando, NullOpt,

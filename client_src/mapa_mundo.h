@@ -14,7 +14,6 @@
 #include "personaje.h"
 #include "pueblo.h"
 
-// Tecla M muestra todos los sectores a la vez
 class MapaMundo {
 private:
   struct Region {

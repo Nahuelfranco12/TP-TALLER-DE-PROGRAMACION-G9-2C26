@@ -20,10 +20,10 @@ private:
   CropTypes type;
   const CropConfig &config;
 
-  size_t growthTicks = 0;  // ticks que la planta creció
-  size_t sinceWatered;     // ticks desde el último riego
-  size_t thirstyTicks = 0; // ticks que estuvo esperando agua
-  size_t readyTicks = 0;   // ticks que estuvo lista sin ser recogida
+  size_t growthTicks = 0;
+  size_t sinceWatered;
+  size_t thirstyTicks = 0;
+  size_t readyTicks = 0;
   size_t extraHarvestsLeft;
   double luck;
 
@@ -43,34 +43,19 @@ public:
   CropQuality quality() const;
   double price() const;
 
-  /*
-   * IWaterable
-   */
   bool needsWater() const override;
   bool water() override;
   double waterEnergyCost() const override { return ENERGY_COST_WATER; }
 
-  /*
-   * ICollectable
-   */
   bool canCollect() const override { return fullyGrown(); }
   std::unique_ptr<Item> collect() override;
   bool removeOnCollect() const override { return extraHarvestsLeft == 0; }
   double energyCost() const override { return ENERGY_COST_HARVEST_CROP; }
 
-  /*
-   * Cheat
-   */
   void forceWater() { sinceWatered = 0; }
 
-  /*
-   * IGrowthCheat
-   */
   void growthCheat() override { growthTicks = totalGrowthTicks(); }
 
-  /*
-   * Entity
-   */
   void tick() override;
   EntityState entityState() const override;
 };

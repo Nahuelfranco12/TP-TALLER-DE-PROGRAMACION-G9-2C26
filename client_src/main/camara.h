@@ -3,12 +3,10 @@
 
 #include "../personaje.h"
 
-// Esquina de la pantalla en píxeles del mapa, centrada en el personaje
 class Camara {
 private:
   int x = 0;
   int y = 0;
-  // La granja que se ve de fondo desde la cabaña
   int granja_x = 0;
   int granja_y = 0;
 

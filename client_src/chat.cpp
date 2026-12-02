@@ -109,14 +109,12 @@ void Chat::dibujar(int alto_ventana) {
 
   int base = alto_ventana - ESPACIO_INVENTARIO;
 
-  // agregue un fondo medio transparente atras del texto
   renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
   renderer.SetDrawColor(0, 0, 0, abierto ? 160 : 90);
   renderer.FillRect(Rect(MARGEN,
                          base - lineas_totales * ALTO_LINEA - MARGEN / 2,
                          ANCHO_CHAT, lineas_totales * ALTO_LINEA + MARGEN));
 
-  // acá se muestran todos los mensajes
   int y = base - lineas_totales * ALTO_LINEA;
   for (Texture &linea : lineas) {
     renderer.Copy(linea, SDL2pp::NullOpt,
@@ -124,7 +122,6 @@ void Chat::dibujar(int alto_ventana) {
     y += ALTO_LINEA;
   }
 
-  // y aca muestro lo que se está escribiendo ahora para q sea mas user friendly
   if (abierto) {
     Texture entrada(
         renderer, fuente.RenderUTF8_Blended("> " + escribiendo + "_", BLANCO));

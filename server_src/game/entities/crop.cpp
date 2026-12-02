@@ -3,8 +3,6 @@
 #include <algorithm>
 #include <random>
 
-// Calidad = 1 - penalizaciones, multiplicado por la suerte.
-// Cada penalizacion llega al maximo con 1 dia entero de demora.
 #define WEIGHT_WATER_DELAY 0.6
 #define WEIGHT_HARVEST_DELAY 0.4
 #define LUCK_MIN 0.9
@@ -35,7 +33,6 @@ Crop::Crop(Position position, CropTypes type, size_t growthTicks,
       extraHarvestsLeft(extraHarvestLeft > 0 ? extraHarvestLeft
                                              : config.extraHarvests),
       luck(luck != 0 ? luck : rollLuck()) {
-  // Recien plantada
   this->sinceWatered = waterIntervalTicks();
 }
 

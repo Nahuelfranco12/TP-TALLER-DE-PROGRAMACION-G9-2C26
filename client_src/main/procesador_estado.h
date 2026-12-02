@@ -13,7 +13,6 @@
 #include "escena.h"
 #include "jugadores.h"
 
-// Aplica a la pantalla el último estado que mandó el server
 class ProcesadorEstado {
 private:
   Client &client;
@@ -28,7 +27,6 @@ private:
   SectorTypeDto &zona;
   SectorStateDto &ultimo_estado;
 
-  // Cierra lo abierto y cambia la música
   void cambiar_zona(SectorTypeDto nueva);
 
   void actualizar_jugadores(const SectorStateDto &estado);
@@ -42,7 +40,6 @@ public:
                    VentanaCofre &ventana_cofre, SectorTypeDto &zona,
                    SectorStateDto &ultimo_estado);
 
-  // true si el server avisó que terminó la partida
   bool procesar();
 };
 

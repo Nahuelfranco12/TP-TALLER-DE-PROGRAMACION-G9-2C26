@@ -22,10 +22,6 @@ public:
 
   bool esta_abierta() const { return abierta; }
 
-  /*
-   * Si está abierta la ventana, devuelve en "indice" el casillero clickeado del
-   * cofre.
-   */
   bool click(int x, int y, int ancho_ventana, int alto_ventana,
              int &indice) const;
 

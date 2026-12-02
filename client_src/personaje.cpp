@@ -16,7 +16,6 @@ const int PASOS_ANIMACION[] = SPRITE_PERSONAJE_PASOS;
 const int FILAS_PICAR[] = SPRITE_PERSONAJE_FILAS_PICAR;
 } // namespace
 
-// Carga las texturas y deja la ropa y la posición iniciales
 Personaje::Personaje(SDL2pp::Renderer &renderer)
     : cuerpo(renderer, RUTA_PERSONAJE_CUERPO),
       pantalones(renderer, RUTA_PERSONAJE_PANTALONES),
@@ -31,7 +30,6 @@ Personaje::Personaje(SDL2pp::Renderer &renderer)
       vueltas_picando(0), en_la_mano(ToolTypeDto::PICKAXE),
       vida(BARRA_VALOR_MAXIMO), energia(BARRA_VALOR_MAXIMO), muerto(false),
       vueltas_muriendo(0), vueltas_rojo(0) {
-  // Colores iniciales
   pantalones.SetColorMod(COLORES[color_pantalon][0], COLORES[color_pantalon][1],
                          COLORES[color_pantalon][2]);
   pelos.SetColorMod(COLORES[color_pelo][0], COLORES[color_pelo][1],
@@ -246,14 +244,12 @@ void Personaje::dibujar_capas(Renderer &renderer, int x, int y, int lado,
 
   int desplazamiento = rebote * lado / PIXELES_POR_TILE;
 
-  // Cuerpo
   Rect origen_cuerpo(columna * SPRITE_PERSONAJE_ANCHO,
                      fila_cuerpo * SPRITE_PERSONAJE_ALTO,
                      SPRITE_PERSONAJE_ANCHO, SPRITE_PERSONAJE_ALTO);
   pintar(cuerpo, sin_tinte);
   renderer.Copy(cuerpo, origen_cuerpo, destino, angulo, giro(destino), flip);
 
-  // Pantalones
   int pantalon_x =
       (pantalon % SPRITE_PANTALONES_POR_FILA) * SPRITE_PANTALONES_ANCHO_BLOQUE +
       columna * SPRITE_PERSONAJE_ANCHO;
@@ -266,7 +262,6 @@ void Personaje::dibujar_capas(Renderer &renderer, int x, int y, int lado,
   renderer.Copy(pantalones, origen_pantalon, destino, angulo, giro(destino),
                 flip);
 
-  // Remera
   int fila_remera = SPRITE_REMERA_FILA_ABAJO;
   if (direccion == DERECHA) {
     fila_remera = SPRITE_REMERA_FILA_DERECHA;
@@ -290,13 +285,11 @@ void Personaje::dibujar_capas(Renderer &renderer, int x, int y, int lado,
   renderer.Copy(remeras, origen_remera, destino_remera, angulo,
                 giro(destino_remera));
 
-  // Brazos
   Rect origen_brazos(SPRITE_BRAZOS_X + columna * SPRITE_PERSONAJE_ANCHO,
                      fila_cuerpo * SPRITE_PERSONAJE_ALTO,
                      SPRITE_PERSONAJE_ANCHO, SPRITE_PERSONAJE_ALTO);
   renderer.Copy(cuerpo, origen_brazos, destino, angulo, giro(destino), flip);
 
-  // Pelo
   int pelo_x = (pelo % SPRITE_PELOS_POR_FILA) * SPRITE_PERSONAJE_ANCHO;
   int pelo_y = (pelo / SPRITE_PELOS_POR_FILA) * SPRITE_PELO_ALTO_BLOQUE +
                fila * SPRITE_PERSONAJE_ALTO;
@@ -307,7 +300,6 @@ void Personaje::dibujar_capas(Renderer &renderer, int x, int y, int lado,
   renderer.Copy(pelos, origen_pelo, destino_pelo, angulo, giro(destino_pelo),
                 flip);
 
-  // Sombrero
   if (sombrero >= 0) {
     int fila_sombrero = SPRITE_SOMBRERO_FILA_ABAJO;
     if (direccion == DERECHA) {
@@ -345,7 +337,6 @@ void Personaje::dibujar_herramienta(Renderer &renderer, int x, int y,
   int ancho = icono.GetWidth() * lado / ICONO_PIXELES_POR_TILE;
   int alto = icono.GetHeight() * lado / ICONO_PIXELES_POR_TILE;
 
-  // Mano derecha
   int mano_x = x + SPRITE_MANO_DERECHA_X * lado / PIXELES_POR_TILE;
   int mano_y = y + SPRITE_MANO_Y * lado / PIXELES_POR_TILE;
   int flip = SDL_FLIP_NONE;
@@ -363,19 +354,16 @@ void Personaje::dibujar_barra(Renderer &renderer, int barra_x, int barra_y,
   int lleno = static_cast<int>(BARRA_ANCHO * valor / BARRA_VALOR_MAXIMO);
   lleno = std::clamp(lleno, 0, BARRA_ANCHO);
 
-  // Borde negro
   const SDL2pp::Color borde = COLOR_BARRA_BORDE;
   renderer.SetDrawColor(borde);
   renderer.FillRect(Rect(barra_x - BARRA_BORDE, barra_y - BARRA_BORDE,
                          BARRA_ANCHO + 2 * BARRA_BORDE,
                          BARRA_ALTO + 2 * BARRA_BORDE));
 
-  // Fondo gris
   const SDL2pp::Color fondo = COLOR_BARRA_FONDO;
   renderer.SetDrawColor(fondo);
   renderer.FillRect(Rect(barra_x, barra_y, BARRA_ANCHO, BARRA_ALTO));
 
-  // Lo que queda de vida
   if (lleno > 0) {
     renderer.SetDrawColor(color);
     renderer.FillRect(Rect(barra_x, barra_y, lleno, BARRA_ALTO));

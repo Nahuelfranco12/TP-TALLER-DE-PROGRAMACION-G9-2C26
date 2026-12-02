@@ -47,7 +47,6 @@ private:
   SDL2pp::Rect boton_aceptar;
   SDL2pp::Rect boton_rechazar;
 
-  // Fin del día
   bool fin_de_dia = false;
   bool confirme_dia = false;
   SDL2pp::Texture texto_fin_dia;

@@ -29,11 +29,9 @@ void ControladorMouse::click(int mouse_x, int mouse_y) {
   GamePositionDto posicion_npc;
 
   int casillero_cofre = 0;
-  // El orden importa: el primero que acepta el clic se lo queda
   if (interfaz.click_fin_dia(mouse_x, mouse_y)) {
     client.send_confirm_day();
   } else if (interfaz.hay_fin_de_dia()) {
-    // El fin de día bloquea todo lo demás
   } else if (ventana_cofre.click(mouse_x, mouse_y, window.GetWidth(),
                                  window.GetHeight(), casillero_cofre)) {
     client.send_chest_move(casillero_cofre, false);
@@ -61,13 +59,10 @@ void ControladorMouse::click_tienda(int mouse_x, int mouse_y) {
   Pueblo &pueblo = escena.obtener_pueblo();
   switch (pueblo.click_tienda(mouse_x, mouse_y)) {
   case Pueblo::COMPRAR:
-    // TODO
     break;
   case Pueblo::VENDER:
-    // TODO
     break;
   case Pueblo::HABLAR:
-    // TODO
     break;
   case Pueblo::SALIR:
     pueblo.cerrar_tienda();

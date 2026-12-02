@@ -14,7 +14,6 @@
 #include "common_src/game_dtos.h"
 #include "mapas.h"
 
-// Todo lo que se dibuja de cada zona: suelo, edificios, entidades y fondo
 class Escena {
 private:
   struct Sectores {
@@ -48,7 +47,6 @@ public:
 
   void animar(long vueltas);
 
-  // El orden importa: en la cabaña primero va la granja oscurecida
   void dibujar(SDL2pp::Renderer &renderer, const SDL2pp::Window &window,
                SectorTypeDto zona, const Camara &camara);
 

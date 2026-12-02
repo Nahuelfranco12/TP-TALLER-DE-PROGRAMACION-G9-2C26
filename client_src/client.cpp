@@ -31,8 +31,6 @@ Client::Client(const char *hostname, const char *servname)
       received_queue(QUEUE_MAX_SIZE), to_send_queue(QUEUE_MAX_SIZE),
       receiver(protocol, received_queue), sender(protocol, to_send_queue) {}
 
-// Métodos de acciones
-
 void Client::send_move(DirectionDto direction) {
   to_send_queue.try_push(std::make_unique<MoveAction>(direction));
 }
@@ -124,10 +122,7 @@ bool Client::try_get_latest_state(SectorStateDto &state) {
   std::vector<ChatMessageDto> chat;
   while (received_queue.try_pop(next_state)) {
     has_been_received = true;
-    chat.insert(
-        chat.end(), next_state.chat.begin(),
-        next_state.chat.end()); // TODO: Revisar si lo podemos sacar (está del
-                                // lado del serversender tambien)
+    chat.insert(chat.end(), next_state.chat.begin(), next_state.chat.end());
   }
 
   if (has_been_received) {
@@ -153,8 +148,6 @@ Client::~Client() {
     sender.join();
   }
 }
-
-// Métodos de menú (QT)
 
 std::string Client::create_match(const std::string &name,
                                  const std::string &map_path) {

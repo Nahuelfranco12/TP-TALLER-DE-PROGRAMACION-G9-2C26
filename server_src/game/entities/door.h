@@ -28,12 +28,6 @@ public:
   Sector &getDestineSector() const { return destineSector; }
   Position getDestinePosition() const { return destinePosition; }
 
-  /*
-   * Move the entity standing on the door to the target sector.
-   * Returns:
-   *  - Door destine position when the destine position is empty.
-   *  - Any free position next to destine finded if destine is blocked.
-   */
   bool moveEntity(std::unique_ptr<Entity> &entity, Position &destinePosition);
 };
 

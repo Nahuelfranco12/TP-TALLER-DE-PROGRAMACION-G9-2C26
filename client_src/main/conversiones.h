@@ -5,14 +5,12 @@
 #include "../personaje.h"
 #include "common_src/game_dtos.h"
 
-// El tile que el personaje tiene adelante y hacia dónde mira, para el server
 struct Frente {
   DirectionDto direccion = DirectionDto::Up;
   int x = 0;
   int y = 0;
 };
 
-// Traducciones entre los DTO del server y lo que entiende SDL
 class Conversiones {
 private:
   static const int SOMBREROS_SDL[];
@@ -27,7 +25,6 @@ public:
 
   static Frente frente_de(const Personaje &personaje);
 
-  // Ropa elegida en el lobby -> índice en las hojas de SDL
   static void vestir(Personaje &personaje, int sombrero, int pelo, int pantalon,
                      int remera);
 };

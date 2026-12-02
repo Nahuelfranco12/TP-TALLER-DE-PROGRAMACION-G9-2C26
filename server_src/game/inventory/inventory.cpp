@@ -30,7 +30,7 @@ bool Inventory::addItem(std::unique_ptr<Item> item) {
 bool Inventory::addTool(std::unique_ptr<Tool> tool) {
   for (const auto &t : this->tools)
     if (t->toolType == tool->toolType)
-      return false; // ya existe esa herramienta
+      return false;
 
   if (this->tools.size() < MAX_INVENTORY_TOOLS) {
     this->tools.emplace_back(std::move(tool));

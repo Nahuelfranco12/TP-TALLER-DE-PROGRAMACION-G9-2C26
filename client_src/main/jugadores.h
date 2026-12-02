@@ -11,7 +11,6 @@
 #include "common_src/game_dtos.h"
 #include "dtos_pantallas.h"
 
-// El granjero propio y los demás jugadores de la partida, por id
 class Jugadores {
 private:
   Personaje personaje;
@@ -22,16 +21,13 @@ public:
 
   Personaje &propio();
 
-  // Si es la primera vez que viene, lo crea con su ropa
   Personaje &otro(SDL2pp::Renderer &renderer, const PlayerDto &jugador,
                   bool &recien_llegado);
 
-  // Los que ya no vienen en el estado se fueron de la partida
   void quitar_ausentes(const std::set<size_t> &presentes);
 
   void animar(long vueltas);
 
-  // Primero los demás, el propio queda encima
   void dibujar(SDL2pp::Renderer &renderer, int camara_x, int camara_y);
 };
 

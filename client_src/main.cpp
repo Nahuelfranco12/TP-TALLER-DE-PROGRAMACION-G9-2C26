@@ -2,7 +2,6 @@
 #include "constantes_sdl.h"
 #include "main/juego.h"
 
-// Qt va después: define la macro slots, que choca con los DTO
 #include "../editor/headers/constantes_qt.h"
 #include "Pantallas/PantallaFinDeJuego/pantallafinjuego.h"
 #include "constantes_pantallas.h"
@@ -45,11 +44,10 @@ int main(int argc, char *argv[]) try {
 
   mostrarLobby(servicio);
   if (!servicio.estaEnPartida())
-    return EXIT_SUCCESS; // cerró el lobby sin entrar a ninguna partida
+    return EXIT_SUCCESS;
 
   Juego juego(client, servicio.personajeEnPartida(),
               servicio.codigoPartidaActual());
-  // La ventana SDL sigue viva (y la música sonando) durante el fin de juego
   if (juego.ejecutar()) {
     juego.ocultar_ventana();
     mostrarFinDeJuego();

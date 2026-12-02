@@ -161,7 +161,6 @@ bool Caverna::hay_enemigo(const std::vector<Enemigo> &lista, TipoEnemigo tipo,
 void Caverna::seguir_movimiento(Enemigo &enemigo,
                                 const std::vector<Enemigo> &anteriores,
                                 const std::vector<Enemigo> &actuales) {
-  // El mismo enemigo, que no se movió: sigue como venía
   auto mismo = std::find_if(
       anteriores.begin(), anteriores.end(), [&enemigo](const Enemigo &otro) {
         return otro.tipo == enemigo.tipo && otro.tile_x == enemigo.tile_x &&
@@ -180,7 +179,6 @@ void Caverna::seguir_movimiento(Enemigo &enemigo,
     return;
   }
 
-  // Uno del mismo tipo que estaba al lado y dejó su tile: se movió
   auto de_donde = std::find_if(
       anteriores.begin(), anteriores.end(),
       [&enemigo, &actuales](const Enemigo &otro) {
@@ -191,7 +189,7 @@ void Caverna::seguir_movimiento(Enemigo &enemigo,
                !hay_enemigo(actuales, otro.tipo, otro.tile_x, otro.tile_y);
       });
   if (de_donde == anteriores.end()) {
-    return; // recién aparecido: quieto (o tirado, si llega muerto)
+    return;
   }
 
   enemigo.animacion = de_donde->animacion;
@@ -209,7 +207,7 @@ SpritesEnemigo *Caverna::sprites_de(TipoEnemigo tipo) {
   case VAMPIRA:
     return &sprites_vampiro;
   default:
-    return nullptr; // calaveras y trampas: los dibuja su propio código
+    return nullptr;
   }
 }
 
@@ -234,7 +232,6 @@ void Caverna::golpearon_a(int tile_x, int tile_y) {
         enemigo.animacion.esta_atacando()) {
       continue;
     }
-    // Se da vuelta para mirar al jugador
     enemigo.animacion.atacar(tile_x - enemigo.tile_x,
                              sprites->duracion_ataque());
   }
@@ -261,7 +258,6 @@ void Caverna::dibujar_mineral(Renderer &renderer, const Mineral &mineral,
 
 void Caverna::dibujar_enemigo(Renderer &renderer, const Enemigo &enemigo,
                               int camara_x, int camara_y, int lado) {
-  // Esqueleto, orco y vampiros: sus hojas se dibujan solas
   SpritesEnemigo *sprites = sprites_de(enemigo.tipo);
   if (sprites != nullptr) {
     SDL2pp::Color tinte = COLOR_TINTE_NEUTRO;
@@ -274,7 +270,6 @@ void Caverna::dibujar_enemigo(Renderer &renderer, const Enemigo &enemigo,
     return;
   }
 
-  // Calaveras y trampas
   if (!enemigo.vivo)
     return;
 

@@ -91,7 +91,6 @@ void Escena::dibujar(SDL2pp::Renderer &renderer, const SDL2pp::Window &window,
   decoraciones.dibujar(renderer, mapa_actual.obtener_decoraciones(), camara_x,
                        camara_y);
 
-  // Lo que va encima del mapa
   if (zona == SectorTypeDto::CAVERN) {
     caverna.dibujar(renderer, camara_x, camara_y);
   } else if (zona == SectorTypeDto::FARM) {

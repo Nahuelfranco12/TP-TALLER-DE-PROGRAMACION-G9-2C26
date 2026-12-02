@@ -13,7 +13,6 @@
 #include "common_src/game_dtos.h"
 #include "escena.h"
 
-// Clic izquierdo: decide a quién le toca según lo que esté abierto
 class ControladorMouse {
 private:
   Client &client;
@@ -30,7 +29,6 @@ private:
 
   void click_tienda(int mouse_x, int mouse_y);
   void click_centro(int mouse_x, int mouse_y);
-  // Fuera de toda ventana: inventario o regalo a otro jugador
   void click_mundo(int mouse_x, int mouse_y);
   void ofrecer_regalo(int mouse_x, int mouse_y, int casillero);
 

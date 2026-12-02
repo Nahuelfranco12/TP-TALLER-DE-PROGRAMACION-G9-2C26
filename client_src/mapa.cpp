@@ -58,7 +58,7 @@ Mapa::Mapa(Renderer &renderer, SectorTypeDto tipo, int ancho, int alto,
   }
 }
 
-void Mapa::generar_granja(int ancho, int alto, unsigned int /*semilla*/) {
+void Mapa::generar_granja(int ancho, int alto, unsigned int) {
   margen = MAPA_MARGEN;
   int ancho_total = ancho + 2 * margen;
   int alto_total = alto + 2 * margen;
@@ -142,7 +142,6 @@ void Mapa::actualizar(const std::vector<std::vector<TileDto>> &tiles) {
   std::vector<std::string> nueva(alto, std::string(ancho, LETRA_PASTO));
   decoraciones.clear();
 
-  // El servidor decide que hay en cada lugar
   for (int x = 0; x < ancho; x++) {
     for (int y = 0; y < alto; y++) {
       const TileDto &tile = tiles[x][y];
@@ -314,7 +313,6 @@ void Mapa::dibujar(Renderer &renderer, int camara_x, int camara_y,
   }
 }
 
-// Dibujo el piso de la zona debajo del cartel o la escalera
 void Mapa::dibujar_piso_base(Renderer &renderer, int x, int y, int lado) {
   Rect destino(x, y, lado, lado);
   if (tipo == SectorTypeDto::VILLAGE) {

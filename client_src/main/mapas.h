@@ -6,8 +6,6 @@
 #include "../mapa.h"
 #include "common_src/game_dtos.h"
 
-// El suelo de cada zona. Se construyen y actualizan juntos porque
-// Alrededores y MapaMundo leen su tamaño ya actualizado
 class Mapas {
 private:
   Mapa granja;

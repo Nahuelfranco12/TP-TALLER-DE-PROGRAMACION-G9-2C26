@@ -19,7 +19,7 @@ void RedeemSetCommand::execute(World &world) {
     return;
 
   if (setType == SetType::FIGHT)
-    return; // se completa a medida que matas enemigos
+    return;
 
   const auto &sets = world.getSets();
   const auto it =
@@ -32,7 +32,6 @@ void RedeemSetCommand::execute(World &world) {
   Inventory &inventory = player->getInventory();
 
   if (setType == SetType::MONEY) {
-    // Como mucho se dona lo que falta para la meta
     const SetState setState = targetSet->state();
     int missing = 0;
     for (const SetGoalState &goal : setState.goals)

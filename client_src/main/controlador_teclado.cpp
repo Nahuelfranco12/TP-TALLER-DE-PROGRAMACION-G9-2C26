@@ -20,7 +20,6 @@ bool ControladorTeclado::es_tecla_sin_repetir(const SDL_Event &evento,
 
 bool ControladorTeclado::manejar(const SDL_Event &evento) {
   bool seguir = true;
-  // ESC cierra la tienda si está abierta y si no, el juego
   if (es_tecla(evento, TECLA_SALIR)) {
     if (escena.obtener_pueblo().hay_tienda_abierta()) {
       escena.obtener_pueblo().cerrar_tienda();
@@ -88,7 +87,6 @@ void ControladorTeclado::accion(const Frente &frente) {
   InventorySlotDto en_la_mano;
   CropTypeDto cultivo = CropTypeDto::STRAWBERRY;
 
-  // Mirando la cama se duerme, tenga lo que tenga en la mano
   if (zona == SectorTypeDto::CABIN &&
       escena.hay_cama_en_la_cabana(frente.x, frente.y)) {
     client.send_interact(
@@ -111,7 +109,6 @@ void ControladorTeclado::accion(const Frente &frente) {
              Conversiones::es_semilla(en_la_mano.item, cultivo)) {
     client.send_plant(frente.x, frente.y, cultivo);
   } else {
-    // Sin herramienta manda las tres: juntar, interactuar y colocar
     client.send_collect(frente.direccion);
     client.send_interact(
         {static_cast<size_t>(frente.x), static_cast<size_t>(frente.y)});

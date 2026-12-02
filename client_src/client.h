@@ -53,7 +53,6 @@ public:
   int get_my_id() const;
   const WorldMapDto &get_world_map() const;
 
-  // Comandos para QT
   std::string create_match(const std::string &name,
                            const std::string &map_path);
   std::vector<MapInfoDto> list_maps();

@@ -21,7 +21,6 @@
 #include "jugadores.h"
 #include "procesador_estado.h"
 
-// La partida en SDL: dueño de la ventana, el audio y todo lo que se dibuja
 class Juego {
 private:
   Client &client;
@@ -54,7 +53,6 @@ private:
   ControladorMouse mouse;
   ControladorTeclado teclado;
 
-  // false si algún evento pidió salir
   bool procesar_eventos();
 
   void dibujar();
@@ -63,7 +61,6 @@ public:
   Juego(Client &client, const DatosPersonaje &elegido,
         const std::string &codigo_partida);
 
-  // Corre hasta que se cierra la ventana; true si terminó la partida
   bool ejecutar();
 
   void ocultar_ventana();
