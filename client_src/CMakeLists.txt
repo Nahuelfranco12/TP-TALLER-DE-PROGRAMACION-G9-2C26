@@ -58,6 +58,7 @@ target_sources(taller_client
     animacion.cpp
     animacion_enemigos.cpp
     decoraciones.cpp
+    utilidades_sdl.cpp
     PUBLIC
     # .h files
     animacion.h
@@ -117,4 +118,5 @@ target_sources(taller_client
     mapa_mundo.h
     centro_comunitario.h
     decoraciones.h
+    utilidades_sdl.h
     )

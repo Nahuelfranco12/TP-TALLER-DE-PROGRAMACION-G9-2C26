@@ -55,9 +55,6 @@ private:
   SDL2pp::Texture texto_continuar;
   SDL2pp::Rect boton_continuar;
 
-  static void dibujar_boton(SDL2pp::Renderer &renderer,
-                            const SDL2pp::Rect &boton, SDL2pp::Texture &texto);
-
 public:
   Interfaz(SDL2pp::Renderer &renderer, const std::string &codigo_partida);
 

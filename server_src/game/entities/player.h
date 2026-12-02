@@ -79,11 +79,12 @@ public:
 
   void acquireCoins(int count) { this->coins += count; }
 
-  void spendCoins(int count) {
-    if (this->coins >= count)
-      this->coins -= count;
-    else
-      this->coins = 0;
+  void spendCoins(size_t count) {
+      int gasto = static_cast<int>(count);
+      if (this->coins >= gasto)
+          this->coins -= gasto;
+      else
+          this->coins = 0;
   }
 
   MoveResult move(DirectionDto direction);
