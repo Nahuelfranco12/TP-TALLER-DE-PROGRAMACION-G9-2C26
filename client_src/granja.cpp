@@ -254,3 +254,12 @@ void Granja::actualizar_edificios(
     }
   }
 }
+
+bool Granja::hay_cama(int tile_x, int tile_y) const {
+  for (const Mueble &mueble : lista_muebles) {
+    if (mueble.tipo == EntityTypeDto::BED && mueble.tile_x == tile_x &&
+        mueble.tile_y == tile_y)
+      return true;
+  }
+  return false;
+}

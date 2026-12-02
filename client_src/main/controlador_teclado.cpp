@@ -88,7 +88,12 @@ void ControladorTeclado::accion(const Frente &frente) {
   InventorySlotDto en_la_mano;
   CropTypeDto cultivo = CropTypeDto::STRAWBERRY;
 
-  if (inventario.tengo_en_la_mano(ESPADA)) {
+  // Mirando la cama se duerme, tenga lo que tenga en la mano
+  if (zona == SectorTypeDto::CABIN &&
+      escena.hay_cama_en_la_cabana(frente.x, frente.y)) {
+    client.send_interact(
+        {static_cast<size_t>(frente.x), static_cast<size_t>(frente.y)});
+  } else if (inventario.tengo_en_la_mano(ESPADA)) {
     client.send_attack(frente.direccion);
     if (zona == SectorTypeDto::CAVERN) {
       escena.obtener_caverna().golpear(frente.x, frente.y);

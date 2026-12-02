@@ -114,3 +114,7 @@ Pueblo &Escena::obtener_pueblo() { return pueblo; }
 CentroComunitario &Escena::obtener_centro() { return centro; }
 
 MapaMundo &Escena::obtener_mapa_mundo() { return mapa_mundo; }
+
+bool Escena::hay_cama_en_la_cabana(int tile_x, int tile_y) const {
+  return muebles_cabana.hay_cama(tile_x, tile_y);
+}

@@ -56,6 +56,8 @@ public:
   Pueblo &obtener_pueblo();
   CentroComunitario &obtener_centro();
   MapaMundo &obtener_mapa_mundo();
+
+  bool hay_cama_en_la_cabana(int tile_x, int tile_y) const;
 };
 
 #endif
