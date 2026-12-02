@@ -31,7 +31,6 @@ struct CavernLevelConfig {
 class CavernSector : public Sector {
 private:
   CavernLevelConfig config;
-  // posiciones reservadas para las puertas
   std::set<Position> reservedPositions;
   int nextOrcGroupId = 0;
   bool pendingReset = false;
@@ -59,11 +58,9 @@ public:
                std::move(decorations), std::move(buildings)),
         config(config), reservedPositions(std::move(reservedPositions)),
         enemiesFactory() {
-    // cppcheck-suppress virtualCallInConstructor
     initEntities();
   }
 
-  // cppcheck-suppress virtualCallInConstructor
   bool tryAddEntity(std::unique_ptr<Entity> &entity, Position pos) override;
 
   void reset() override;

@@ -18,10 +18,6 @@ protected:
   void reply(World &world, const Merchant &merchant,
              const std::string &message) const;
 
-  /*
-   * Dado un string de argumentos, guarda el nombre del producto en
-   * "productName" y la cantidad en "amount"
-   */
   static bool readProductAndAmount(const std::string &args,
                                    std::string &productName, int &amount);
 

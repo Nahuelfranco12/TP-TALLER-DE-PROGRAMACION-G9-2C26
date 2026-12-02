@@ -47,16 +47,12 @@ private:
   SDL2pp::Rect boton_aceptar;
   SDL2pp::Rect boton_rechazar;
 
-  // Fin del día
   bool fin_de_dia = false;
   bool confirme_dia = false;
   SDL2pp::Texture texto_fin_dia;
   SDL2pp::Texture texto_esperando;
   SDL2pp::Texture texto_continuar;
   SDL2pp::Rect boton_continuar;
-
-  static void dibujar_boton(SDL2pp::Renderer &renderer,
-                            const SDL2pp::Rect &boton, SDL2pp::Texture &texto);
 
 public:
   Interfaz(SDL2pp::Renderer &renderer, const std::string &codigo_partida);

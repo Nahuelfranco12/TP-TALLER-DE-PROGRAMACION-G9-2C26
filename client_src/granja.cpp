@@ -7,7 +7,6 @@ using SDL2pp::Rect;
 using SDL2pp::Renderer;
 
 namespace {
-// En House.png hay dos edificios enteros
 const SDL_Rect MODELOS_CASAS[] = SPRITE_MODELOS_CASAS;
 
 bool modelo_de_cabana(BuildingTypeDto tipo, int &modelo) {
@@ -78,7 +77,6 @@ bool Granja::sprite_de(EntityTypeDto tipo, Sprite &sprite) {
 }
 
 Granja::Granja(Renderer &renderer)
-    // Cargar texturas
     : casas(renderer, RUTA_TILESET_CABANAS), vaca(renderer, RUTA_VACA),
       gallina(renderer, RUTA_GALLINA), cultivos(renderer, RUTA_CULTIVOS),
       suelo(renderer, RUTA_TILESET_GRANJA), huevo(renderer, RUTA_HUEVO),
@@ -128,7 +126,6 @@ void Granja::dibujar_cultivo(Renderer &renderer, const Cultivo &cultivo,
 
 void Granja::dibujar_animal(Renderer &renderer, const Animal &animal,
                             int camara_x, int camara_y, int lado) {
-  // Cuadro de la animación (0, 1, 2, 3, 0, 1, ...)
   int cuadro = static_cast<int>((vueltas / ANIMAL_VUELTAS_POR_CUADRO) %
                                 ANIMAL_CUADROS_ANIMACION);
 
@@ -138,7 +135,6 @@ void Granja::dibujar_animal(Renderer &renderer, const Animal &animal,
   }
 
   if (animal.tipo == VACA) {
-    // La vaca ocupa 2x2 tiles y l anclo por los pies
     Rect origen(cuadro * SPRITE_VACA_LADO, 0, SPRITE_VACA_LADO,
                 SPRITE_VACA_LADO);
     int x = animal.tile_x * lado - lado / 2 - camara_x;
@@ -253,4 +249,13 @@ void Granja::actualizar_edificios(
                              static_cast<int>(edificio.height), modelo});
     }
   }
+}
+
+bool Granja::hay_cama(int tile_x, int tile_y) const {
+  for (const Mueble &mueble : lista_muebles) {
+    if (mueble.tipo == EntityTypeDto::BED && mueble.tile_x == tile_x &&
+        mueble.tile_y == tile_y)
+      return true;
+  }
+  return false;
 }

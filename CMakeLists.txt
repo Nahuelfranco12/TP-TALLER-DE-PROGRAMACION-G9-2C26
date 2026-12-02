@@ -41,6 +41,9 @@ add_library(taller_common STATIC)
 # HEY!! TODO XXX: add more subfolders here
 add_subdirectory(common_src/)
 
+# Lectura de TOML compartida por persistencia y editor
+add_subdirectory(common_src/toml/)
+
 add_library(taller_game STATIC)
 add_subdirectory(server_src/game/)
 target_include_directories(taller_game PUBLIC .)
@@ -49,11 +52,12 @@ target_link_libraries(taller_game taller_common tomlplusplus::tomlplusplus)
 add_library(taller_persistencia STATIC)
 add_subdirectory(server_src/persistencia/)
 target_include_directories(taller_persistencia PUBLIC .)
-target_link_libraries(taller_persistencia PRIVATE tomlplusplus::tomlplusplus)
+target_link_libraries(taller_persistencia PRIVATE taller_toml_comun)
 
 # set compiler warnings to the targets
 include(cmake/CompilerWarnings.cmake)
 set_project_warnings(taller_common ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
+set_project_warnings(taller_toml_comun ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 set_project_warnings(taller_persistencia ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 set_project_warnings(taller_adaptador_partida ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 
@@ -117,18 +121,21 @@ if(TALLER_CLIENT OR TALLER_EDITOR)
     )
 
     set(SDL2PP_WITH_IMAGE ON)
+    set(SDL_PIPEWIRE OFF CACHE BOOL "" FORCE)
     set(SDL2PP_WITH_MIXER ON)
     set(SDL2PP_WITH_TTF ON)
 
     FetchContent_MakeAvailable(SDL2 SDL2_image SDL2_mixer SDL2_ttf libSDL2pp)
+
+    # Qt y las clases de Qt compartidas por el lobby y el editor
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets)
+    add_subdirectory(common_src/qt/)
+    set_project_warnings(taller_qt_comun ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 endif()
 
 # Program section
 # ---------------
 if(TALLER_CLIENT)
-    # Qt para el lobby
-    find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets)
-
     # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(taller_client)
 
@@ -154,7 +161,8 @@ if(TALLER_CLIENT)
         ${CMAKE_CURRENT_SOURCE_DIR}/client_src/Pantallas/headers)
 
     # Link the taller_common lib target
-    target_link_libraries(taller_client taller_common SDL2pp::SDL2pp Qt6::Widgets)
+    target_link_libraries(taller_client taller_common taller_qt_comun
+        SDL2pp::SDL2pp Qt6::Widgets)
 endif()
 
 if(TALLER_SERVER)

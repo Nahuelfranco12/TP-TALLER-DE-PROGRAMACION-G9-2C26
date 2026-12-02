@@ -2,7 +2,7 @@
 
 #include "server_src/game/game_constants.h"
 
-#include <stdexcept>
+#include <variant>
 
 SetGold::SetGold() : goals({{MoneyType::GOLD, {SET_MONEY_COUNT_GOLD, 0}}}) {}
 
@@ -22,9 +22,11 @@ bool SetGold::checkComplete() {
 }
 
 bool SetGold::complete(GoalTypes goal, size_t count) {
-  (void)goal;
   if (completed)
     return true;
+
+  if (!std::holds_alternative<MoneyType>(goal))
+    return false;
 
   auto it = goals.find(MoneyType::GOLD);
   if (it == goals.end())

@@ -13,9 +13,6 @@ public:
 
   size_t getHitsLeft() const { return remainingHits; }
 
-  /*
-   * Golpea, en caso de alcanzar los hits necesarios devuelve true.
-   */
   virtual bool hit(size_t damage = 1) {
     if (damage >= remainingHits)
       remainingHits = 0;

@@ -16,8 +16,7 @@ enum class TerrainTypeDto {
   GROUND,
   WOOD,
   HOUSE,
-}; // TODO: en principio puerta es parte del enum (por si se quiere mostrar
-   // distinto)
+};
 
 enum TerrainDecorationDto {
   NoneDto,
@@ -55,10 +54,8 @@ enum DoorTypeDto {
   FarmExitDto,
   StairsDto
 };
-// enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN };
 enum class SectorTypeDto { FARM, VILLAGE, CAVERN, CABIN, COMMUNITY_CENTER };
 
-// TODO: revisar para que sea acorde a SDL
 enum PlayerHatsDto {
   CAP_HAT,
   FARMER_HAT,
@@ -66,7 +63,7 @@ enum PlayerHatsDto {
   CHEF_HAT,
   CROWN_HAT,
   BOWTIE_HAT
-}; // 6
+};
 
 enum PlayerHairsDto {
   CURLY_HAIR,
@@ -75,7 +72,7 @@ enum PlayerHairsDto {
   CURLY_SHORT_HAIR,
   AFRO_HAIR,
   EMO_HAIR
-}; // 6
+};
 
 enum PlayerTShirtsDto {
   BLUE_SHIRT,
@@ -83,14 +80,14 @@ enum PlayerTShirtsDto {
   PINK_SHIRT,
   PURPLE_SHIRT,
   GREE_SHIRT
-}; // 5
+};
 
 enum PlayerPantsDto {
   JEANS_PANTS,
   SKIRT_PANTS,
   FARMER_PANTS,
   FARMER_SHORT_PANTS
-}; // 4
+};
 
 struct PlayerOutfitDto {
   PlayerHatsDto hat;
@@ -378,9 +375,9 @@ struct DoorDto {
 
 struct EntityDto {
   EntityTypeDto type{};
-  bool ready = false;   // x ahora solo se usa si es animal
-  MineralDto mineral{}; // Solo se usa si es mineral
-  CropDto crop{};       // Solo se usa si es cultivo
+  bool ready = false;
+  MineralDto mineral{};
+  CropDto crop{};
   EnemyDto enemy{};
   BedDto bed{};
   DoorDto door{};
@@ -427,7 +424,6 @@ struct WorldMapDto {
   std::vector<SectorStateDto> sectors;
 };
 
-// TODO: revisar para cuando se necesita mostrar el mapa completo
 struct WorldStateDto {
   std::list<SectorStateDto> world;
   std::list<PlayerDto> players;
@@ -462,11 +458,9 @@ enum class LobbyActionDto { Create, List, Join, ListMaps, ListSaved, Resume };
 struct LobbyRequestDto {
   LobbyActionDto action = LobbyActionDto::List;
 
-  // Atributos para Creacion de Partida
   std::string match_name;
   std::string map_path;
 
-  // Atributos para Unirse a partida (code lo uso para retomar tambien)
   std::string code;
   std::string player_name;
   PlayerOutfitDto player_outfit{};

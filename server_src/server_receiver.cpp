@@ -37,9 +37,6 @@ void ServerReceiver::run() {
     }
 
     while (should_keep_running()) {
-      // recibir peticion del cliente (del protocolo)
-      // convertir a comando (con el factory)
-      // pushear en el match (match->push_command(cmd))
       int op = protocol.receive_operation();
       switch (op) {
       case OP_MOVE:

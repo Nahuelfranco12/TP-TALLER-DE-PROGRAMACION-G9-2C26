@@ -1,5 +1,6 @@
 #include "catalogo_elementos.h"
 
+#include <algorithm>
 #include <initializer_list>
 #include <vector>
 
@@ -30,11 +31,10 @@ const std::vector<InfoElemento<Terreno>> &terrenosDisponiblesEnZona(Zona zona) {
 template <typename T>
 const InfoElemento<T> *
 buscarInfoEnCatalogo(const std::vector<InfoElemento<T>> &catalogo, T tipo) {
-  for (const InfoElemento<T> &info : catalogo)
-    // cppcheck-suppress useStlAlgorithm
-    if (info.elemento == tipo)
-      return &info;
-  return nullptr;
+  auto info = std::ranges::find(catalogo, tipo, &InfoElemento<T>::elemento);
+  if (info == catalogo.end())
+    return nullptr;
+  return &*info;
 }
 } // namespace
 
@@ -55,19 +55,19 @@ elementosParaColocarEnGranja() {
        RECORTE_SALIDA_PUEBLO},
       {ElementosGranja::Arbol1, TEXTO_ARBOL1, RUTA_ARBOL1, {}},
       {ElementosGranja::Arbol2, TEXTO_ARBOL2, RUTA_ARBOL2, {}},
-      {ElementosGranja::Agua, TEXTO_AGUA, RUTA_NATURALEZA, RECORTE_AGUA},
+      {ElementosGranja::Agua, TEXTO_AGUA, RUTA_NATURALEZA_QT, RECORTE_AGUA},
       {ElementosGranja::Piedra, TEXTO_PIEDRA, RUTA_PIEDRAS, RECORTE_PIEDRA},
       {ElementosGranja::PiedraGrisGrande, TEXTO_PIEDRA_GRIS_GRANDE,
-       RUTA_NATURALEZA, RECORTE_PIEDRA_GRIS_GRANDE},
-      {ElementosGranja::PiedraGris, TEXTO_PIEDRA_GRIS, RUTA_NATURALEZA,
+       RUTA_NATURALEZA_QT, RECORTE_PIEDRA_GRIS_GRANDE},
+      {ElementosGranja::PiedraGris, TEXTO_PIEDRA_GRIS, RUTA_NATURALEZA_QT,
        RECORTE_PIEDRA_GRIS},
-      {ElementosGranja::ArbustoRedondo, TEXTO_ARBUSTO_REDONDO, RUTA_NATURALEZA,
-       RECORTE_ARBUSTO_REDONDO},
-      {ElementosGranja::ArbustoGrande, TEXTO_ARBUSTO_GRANDE, RUTA_NATURALEZA,
+      {ElementosGranja::ArbustoRedondo, TEXTO_ARBUSTO_REDONDO,
+       RUTA_NATURALEZA_QT, RECORTE_ARBUSTO_REDONDO},
+      {ElementosGranja::ArbustoGrande, TEXTO_ARBUSTO_GRANDE, RUTA_NATURALEZA_QT,
        RECORTE_ARBUSTO_GRANDE},
-      {ElementosGranja::TroncoCaido, TEXTO_TRONCO_CAIDO, RUTA_NATURALEZA,
+      {ElementosGranja::TroncoCaido, TEXTO_TRONCO_CAIDO, RUTA_NATURALEZA_QT,
        RECORTE_TRONCO_CAIDO},
-      {ElementosGranja::Tocon, TEXTO_TRONCO_CORTADO, RUTA_NATURALEZA,
+      {ElementosGranja::Tocon, TEXTO_TRONCO_CORTADO, RUTA_NATURALEZA_QT,
        RECORTE_TOCON},
       {ElementosGranja::BuzonRojo, TEXTO_BUZON_ROJO, RUTA_OBJETOS,
        RECORTE_BUZON_ROJO},
@@ -94,7 +94,7 @@ elementosParaColocarEnCaverna() {
       {ElementosCaverna::Candelabro, TEXTO_CANDELABRO, RUTA_CAVERNA,
        RECORTE_CANDELABRO},
       {ElementosCaverna::Escudo, TEXTO_ESCUDO, RUTA_CAVERNA, RECORTE_ESCUDO},
-      {ElementosCaverna::Pozo, TEXTO_POZO, RUTA_POZO, RECORTE_POZO}};
+      {ElementosCaverna::Pozo, TEXTO_POZO, RUTA_POZO_QT, RECORTE_POZO}};
   return catalogo;
 }
 

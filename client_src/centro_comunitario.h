@@ -47,9 +47,6 @@ private:
 
   void actualizar_lineas(SDL2pp::Renderer &renderer);
 
-  void dibujar_boton(SDL2pp::Renderer &renderer, const SDL2pp::Rect &boton,
-                     SDL2pp::Texture &texto);
-
 public:
   explicit CentroComunitario(SDL2pp::Renderer &renderer);
 

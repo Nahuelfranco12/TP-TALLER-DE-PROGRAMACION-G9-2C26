@@ -2,18 +2,17 @@
 #define VISTA_RESPONSIVE_H_
 
 #include <QGraphicsView>
-
-class QGraphicsProxyWidget;
+#include <QSize>
 
 class VistaEscalada : public QGraphicsView {
+  Q_OBJECT
+
 public:
   VistaEscalada(QWidget *contenido, const QSize &tamanioDisenio,
                 QWidget *parent = nullptr);
 
 protected:
   void resizeEvent(QResizeEvent *evento) override;
-
-private:
 };
 
 #endif // VISTA_RESPONSIVE_H_

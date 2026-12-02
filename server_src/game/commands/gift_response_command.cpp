@@ -23,7 +23,5 @@ void GiftResponseCommand::execute(World &world) {
       now.quality != gift.item.quality || now.count != gift.item.count)
     return;
 
-  // TODO: revisar el chequeo de arriba a ver si funca para que no se envie mal
-  // el regalo
   giver->getInventory().giveSlotTo(gift.slotIndex, receiver->getInventory());
 }

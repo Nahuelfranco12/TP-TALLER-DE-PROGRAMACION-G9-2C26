@@ -99,6 +99,8 @@ public:
   void actualizar(const std::map<GamePositionDto, EntityDto> &entidades);
 
   void actualizar_edificios(const std::vector<BuildingDto> &del_servidor);
+
+  bool hay_cama(int tile_x, int tile_y) const;
 };
 
 #endif

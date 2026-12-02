@@ -12,8 +12,7 @@
 
 struct ItemState {
   ItemType type{};
-  int subtype{0}; // MineralTypes/AnimalTypes/SeedTypes casteado, 0 en caso
-                  // contrario
+  int subtype{0};
   int count{0};
   CropQuality quality{};
 };
@@ -104,19 +103,16 @@ struct DoorState {
 struct EntityState {
   EntityTypes type{};
   Position position;
-  int playerId =
-      INVALID_PLAYER_ID;  // INVALID_PLAYER_ID en caso de no ser jugador.
-  MineralState mineral{}; // en caso de ser mineral.
-  AnimalState animal{};   // en caso de ser animal.
-  CropState crop{};       // en caso de ser mineral
-  EnemyState enemy{};     // en caso de ser enemigo
+  int playerId = INVALID_PLAYER_ID;
+  MineralState mineral{};
+  AnimalState animal{};
+  CropState crop{};
+  EnemyState enemy{};
   BedState bed{};
   DoorState door{};
-  MerchantState merchant{};   // en caso de ser comerciante.
-  FurnitureState furniture{}; // en caso de ser mueble
-  ChestState chest{};         // en caso de ser cofre
-
-  // TODO: cultivos y npcs
+  MerchantState merchant{};
+  FurnitureState furniture{};
+  ChestState chest{};
 };
 
 struct PlayerOutfitState {

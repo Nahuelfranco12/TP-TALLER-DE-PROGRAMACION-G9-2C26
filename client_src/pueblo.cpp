@@ -1,5 +1,6 @@
 #include "pueblo.h"
 #include "personaje.h"
+#include "utilidades_sdl.h"
 
 #include <algorithm>
 
@@ -29,14 +30,6 @@ const char *TITULOS[] = TITULOS_TIENDAS;
 const char *FONDOS_TIENDAS[] = RUTAS_FONDOS_TIENDAS;
 
 const char *TEXTOS_BOTONES[] = TEXTOS_BOTONES_TIENDA;
-
-int tile_de_pixel(int pixel) {
-  int tile = pixel / TAMANIO_TILE;
-  if (pixel < 0 && pixel % TAMANIO_TILE != 0) {
-    tile--;
-  }
-  return tile;
-}
 
 bool modelo_de_npc(EntityTypeDto tipo, int &modelo) {
   switch (tipo) {
@@ -223,11 +216,8 @@ void Pueblo::dibujar_tienda(Renderer &renderer, Personaje &personaje) {
   int ancho_ventana = renderer.GetOutputWidth();
   int alto_ventana = renderer.GetOutputHeight();
 
-  const SDL2pp::Color oscurecer = COLOR_TIENDA_OSCURECER;
-  renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-  renderer.SetDrawColor(oscurecer);
-  renderer.FillRect(Rect(0, 0, ancho_ventana, alto_ventana));
-
+  oscurecer_pantalla(renderer, COLOR_TIENDA_OSCURECER);
+  
   Texture &fondo = fondos_tiendas[tienda_abierta];
   double escala_ancho =
       (ancho_ventana - TIENDA_MARGEN_ANCHO) / double(fondo.GetWidth());

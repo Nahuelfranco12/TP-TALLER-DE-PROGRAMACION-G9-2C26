@@ -19,4 +19,8 @@ target_sources(taller_tests
     game/cavern_sector_test.cpp
     game/sets_test.cpp
     game/sectors_test.cpp
+
+    lobby_protocol_test.cpp
+    ../client_src/client_protocol.cpp
+    ../server_src/server_protocol.cpp
 )

@@ -1,5 +1,7 @@
 #include "inventory.h"
 #include "crop_item.h"
+
+#include <algorithm>
 #include <utility>
 
 bool Inventory::receive(InventorySlot &slot) {
@@ -26,10 +28,9 @@ bool Inventory::addItem(std::unique_ptr<Item> item) {
 }
 
 bool Inventory::addTool(std::unique_ptr<Tool> tool) {
-  // cppcheck-suppress useStlAlgorithm
   for (const auto &t : this->tools)
     if (t->toolType == tool->toolType)
-      return false; // ya existe esa herramienta
+      return false;
 
   if (this->tools.size() < MAX_INVENTORY_TOOLS) {
     this->tools.emplace_back(std::move(tool));
@@ -39,11 +40,11 @@ bool Inventory::addTool(std::unique_ptr<Tool> tool) {
 }
 
 Tool *Inventory::getTool(AvailableTools type) {
-  for (auto &t : this->tools)
-    // cppcheck-suppress useStlAlgorithm
-    if (t->toolType == type)
-      return t.get();
-  return nullptr;
+  const auto it = std::find_if(
+      this->tools.begin(), this->tools.end(),
+      [type](const std::unique_ptr<Tool> &t) { return t->toolType == type; });
+
+  return it == this->tools.end() ? nullptr : it->get();
 }
 
 InventoryState Inventory::state() const {

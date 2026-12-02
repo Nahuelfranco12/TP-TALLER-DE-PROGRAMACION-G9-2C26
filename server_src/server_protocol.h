@@ -29,10 +29,8 @@ public:
   explicit ServerProtocol(Socket &&socket);
   void send_player_id(int id);
 
-  // Recibe un número OP (Determina la acción indicada por el cliente)
   uint8_t receive_operation();
 
-  // Protocolo de acciones
   MoveDto receive_move();
   MineDto receive_mine();
   ToolTypeDto receive_select_tool();
@@ -50,7 +48,6 @@ public:
   ChestMoveDto receive_chest_move();
   RedeemSetDto receive_redeem_set();
 
-  // Protocolo de menú
   LobbyRequestDto receive_lobby_request();
   void send_match_created(const std::string &code);
   void send_match_list(const std::vector<MatchInfoDto> &matches);
@@ -61,7 +58,6 @@ public:
 
   void send_sector_state(const SectorStateDto &state);
 
-  // Protocolo de mapa
   void send_world_map(const WorldMapDto &map);
   void shutdown();
 

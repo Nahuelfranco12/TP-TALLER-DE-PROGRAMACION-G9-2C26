@@ -10,14 +10,6 @@ set(CMAKE_AUTORCC ON)
 
 qt_standard_project_setup()
 
-include(FetchContent)
-FetchContent_Declare(
-    tomlplusplus
-    GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
-    GIT_TAG v3.4.0
-)
-FetchContent_MakeAvailable(tomlplusplus)
-
 set(FLAGS_EDITOR
     -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror
 )
@@ -25,15 +17,15 @@ set(FLAGS_EDITOR
 add_library(editor_mapa STATIC
     mapa/archivo_mapa.h
     mapa/constantes_mapa.h
+    mapa/definiciones_elementos.h
     mapa/elementos_mapa.h
-    mapa/ids_mapa.h
-    mapa/lectura_toml.h
+    mapa/formato_toml_mapa.h
     mapa/mapa_editor.h
     mapa/validacion_mapas.h
 
     mapa/archivo_mapa.cpp
-    mapa/ids_mapa.cpp
-    mapa/lectura_toml.cpp
+    mapa/definiciones_elementos.cpp
+    mapa/formato_toml_mapa.cpp
     mapa/mapa_editor.cpp
     mapa/validacion_mapas.cpp
 )
@@ -48,7 +40,7 @@ set_target_properties(editor_mapa PROPERTIES
 
 target_compile_options(editor_mapa PRIVATE ${FLAGS_EDITOR})
 
-target_link_libraries(editor_mapa PRIVATE tomlplusplus::tomlplusplus)
+target_link_libraries(editor_mapa PRIVATE taller_toml_comun)
 
 qt_add_executable(editor
     main.cpp
@@ -61,19 +53,15 @@ qt_add_executable(editor
     headers/controlador_mapas.h
     headers/controlador_pagina_editor.h
     headers/datos_editor.h
-    headers/navegador_paginas.h
     headers/sprites.h
     headers/ventanaeditor.h
-    headers/vista_responsive.h
     headers/vista_zona.h
 
     implementaciones/catalogo_elementos.cpp
     implementaciones/controlador_inicio_editor.cpp
     implementaciones/controlador_mapas.cpp
-    implementaciones/navegador_paginas.cpp
     implementaciones/sprites.cpp
     implementaciones/ventanaeditor.cpp
-    implementaciones/vista_responsive.cpp
     implementaciones/vista_zona.cpp
 )
 
@@ -88,6 +76,7 @@ target_compile_options(editor PRIVATE ${FLAGS_EDITOR})
 target_link_libraries(editor
     PRIVATE
         editor_mapa
+        taller_qt_comun
         Qt::Core
         Qt::Widgets
 )

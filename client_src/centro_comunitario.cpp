@@ -1,5 +1,6 @@
 #include "centro_comunitario.h"
 #include "inventario.h"
+#include "utilidades_sdl.h"
 
 #include <algorithm>
 
@@ -49,15 +50,6 @@ const Requisito REQUISITOS_ANIMALES[] = {
 const char *LINEAS_PELEA[] = {
     "3 esqueletos de habitaciones seguidas", "2 vampiros de la misma pareja",
     "4 orcos del mismo grupo", "1 calavera sin recibir daño"};
-
-int tile_de_pixel(int pixel) {
-  int tile = pixel / TAMANIO_TILE;
-  if (pixel < 0 && pixel % TAMANIO_TILE != 0) {
-    tile--;
-  }
-  return tile;
-}
-
 } // namespace
 
 CentroComunitario::CentroComunitario(Renderer &renderer)
@@ -111,7 +103,6 @@ CentroComunitario::click_set(int x, int y, int camara_x, int camara_y) {
     return NINGUNA;
   }
 
-  // Qué tile toqué
   int tile_x = tile_de_pixel(x + camara_x);
   int tile_y = tile_de_pixel(y + camara_y);
 
@@ -138,7 +129,6 @@ void CentroComunitario::actualizar_sets(const std::vector<SetStateDto> &s) {
   sets = s;
 }
 
-// La caja de un set
 std::vector<std::string> CentroComunitario::armar_lineas() const {
   std::vector<std::string> resultado;
   switch (set_abierto) {
@@ -234,20 +224,6 @@ void CentroComunitario::actualizar_lineas(Renderer &renderer) {
   }
 }
 
-void CentroComunitario::dibujar_boton(Renderer &renderer, const Rect &boton,
-                                      Texture &texto) {
-  const SDL2pp::Color fondo_boton = COLOR_BOTON_FONDO;
-  const SDL2pp::Color borde_boton = COLOR_BOTON_BORDE;
-  renderer.SetDrawColor(fondo_boton);
-  renderer.FillRect(boton);
-  renderer.SetDrawColor(borde_boton);
-  renderer.DrawRect(boton);
-  renderer.Copy(texto, NullOpt,
-                Rect(boton.x + (boton.w - texto.GetWidth()) / 2,
-                     boton.y + (boton.h - texto.GetHeight()) / 2,
-                     texto.GetWidth(), texto.GetHeight()));
-}
-
 void CentroComunitario::dibujar_set(Renderer &renderer) {
   if (set_abierto == SET_CERRADO) {
     return;
@@ -255,13 +231,7 @@ void CentroComunitario::dibujar_set(Renderer &renderer) {
   int ancho_ventana = renderer.GetOutputWidth();
   int alto_ventana = renderer.GetOutputHeight();
 
-  // Fondo oscuro
-  const SDL2pp::Color oscurecer = COLOR_TIENDA_OSCURECER;
-  renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-  renderer.SetDrawColor(oscurecer);
-  renderer.FillRect(Rect(0, 0, ancho_ventana, alto_ventana));
-
-  // Pared
+  oscurecer_pantalla(renderer, COLOR_TIENDA_OSCURECER);
   double escala_ancho = (ancho_ventana - CENTRO_MARGEN_ANCHO) / double(FONDO.w);
   double escala_alto = (alto_ventana - CENTRO_MARGEN_ALTO) / double(FONDO.h);
   double escala = std::min(escala_ancho, escala_alto);
@@ -271,18 +241,15 @@ void CentroComunitario::dibujar_set(Renderer &renderer) {
              alto);
   renderer.Copy(ofrendas, Rect(FONDO.x, FONDO.y, FONDO.w, FONDO.h), panel);
 
-  // Nombre del set
   int y_titulo = panel.y + panel.h / CENTRO_TITULO_DIVISOR;
   Texture &titulo = titulos[set_abierto];
   renderer.Copy(titulo, NullOpt,
                 Rect((ancho_ventana - titulo.GetWidth()) / 2, y_titulo,
                      titulo.GetWidth(), titulo.GetHeight()));
 
-  // El figurín
   int y = panel.y + panel.h / CENTRO_CONTENIDO_DIVISOR + titulo.GetHeight() +
           CENTRO_SEPARACION_LINEAS;
 
-  // Lo que pide y cuánto tengo
   actualizar_lineas(renderer);
   for (Texture &linea : textura_lineas) {
     renderer.Copy(linea, NullOpt,
@@ -291,7 +258,6 @@ void CentroComunitario::dibujar_set(Renderer &renderer) {
     y += linea.GetHeight() + CENTRO_SEPARACION_LINEAS;
   }
 
-  // Botones Canjear y Salir, abajo del panel
   int ancho_canjear = texto_canjear.GetWidth() + 2 * TIENDA_RELLENO_BOTON;
   int ancho_salir = texto_salir.GetWidth() + 2 * TIENDA_RELLENO_BOTON;
   int x = (ancho_ventana - ancho_canjear - TIENDA_SEPARACION_BOTONES -

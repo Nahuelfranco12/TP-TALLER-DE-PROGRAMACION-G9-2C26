@@ -99,7 +99,7 @@ void CavernSector::spawnMinerals() {
 
     std::unique_ptr<Entity> mineral = std::make_unique<Mineral>(
         pos, type, freq, pickaxeHits, breakChance, hordeChance);
-    tryAddEntity(mineral, pos);
+    Sector::tryAddEntity(mineral, pos);
   }
 }
 

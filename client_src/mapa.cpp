@@ -3,18 +3,10 @@
 #include <random>
 
 #include "constantes_sdl.h"
+#include "utilidades_sdl.h"
 
 using SDL2pp::Rect;
 using SDL2pp::Renderer;
-
-namespace {
-int tile_de_pixel(int pixel) {
-  int tile = pixel / TAMANIO_TILE;
-  if (pixel < 0 && pixel % TAMANIO_TILE != 0) {
-    tile--;
-  }
-  return tile;
-}
 
 const char *archivo_tileset(SectorTypeDto tipo) {
   if (tipo == SectorTypeDto::FARM) {
@@ -43,7 +35,6 @@ char letra_de_puerta(const TileDto &tile, SectorTypeDto sector) {
   default:
     return LETRA_PUERTA;
   }
-}
 } // namespace
 
 Mapa::Mapa(Renderer &renderer, SectorTypeDto tipo, int ancho, int alto,
@@ -67,7 +58,7 @@ Mapa::Mapa(Renderer &renderer, SectorTypeDto tipo, int ancho, int alto,
   }
 }
 
-void Mapa::generar_granja(int ancho, int alto, unsigned int /*semilla*/) {
+void Mapa::generar_granja(int ancho, int alto, unsigned int) {
   margen = MAPA_MARGEN;
   int ancho_total = ancho + 2 * margen;
   int alto_total = alto + 2 * margen;
@@ -151,7 +142,6 @@ void Mapa::actualizar(const std::vector<std::vector<TileDto>> &tiles) {
   std::vector<std::string> nueva(alto, std::string(ancho, LETRA_PASTO));
   decoraciones.clear();
 
-  // El servidor decide que hay en cada lugar
   for (int x = 0; x < ancho; x++) {
     for (int y = 0; y < alto; y++) {
       const TileDto &tile = tiles[x][y];
@@ -323,7 +313,6 @@ void Mapa::dibujar(Renderer &renderer, int camara_x, int camara_y,
   }
 }
 
-// Dibujo el piso de la zona debajo del cartel o la escalera
 void Mapa::dibujar_piso_base(Renderer &renderer, int x, int y, int lado) {
   Rect destino(x, y, lado, lado);
   if (tipo == SectorTypeDto::VILLAGE) {

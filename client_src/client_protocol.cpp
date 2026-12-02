@@ -276,9 +276,7 @@ bool ClientProtocol::receive_resume_result() {
 
 SectorStateDto ClientProtocol::receive_sector_state() {
   if (protocol.receive_u8() != OP_WORLD_STATE)
-    throw std::runtime_error(
-        "Mensaje inesperado"); // este chequeo lo pongo x las dudas, lo podemos
-                               // sacar mas adelante
+    throw std::runtime_error("Mensaje inesperado");
 
   SectorStateDto state;
   state.type = static_cast<SectorTypeDto>(protocol.receive_u8());

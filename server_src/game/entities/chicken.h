@@ -39,9 +39,6 @@ public:
 
   double energyCost() const override { return ENERGY_COST_COLLECT_ANIMAL; }
 
-  /*
-   * IGrowthCheat
-   */
   void growthCheat() override { progress = ticksToBeReady; }
 
   EntityState entityState() const override {

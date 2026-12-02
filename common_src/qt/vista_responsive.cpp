@@ -2,6 +2,7 @@
 
 #include <QGraphicsProxyWidget>
 #include <QGraphicsScene>
+#include <QResizeEvent>
 #include <QtGlobal>
 
 VistaEscalada::VistaEscalada(QWidget *contenido, const QSize &tamanioDisenio,

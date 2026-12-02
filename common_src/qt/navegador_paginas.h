@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QStack>
 #include <QStackedWidget>
+#include <QWidget>
 
 class NavegadorPaginas : public QObject {
   Q_OBJECT

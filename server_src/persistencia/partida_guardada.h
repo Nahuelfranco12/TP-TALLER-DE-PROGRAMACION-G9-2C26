@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include "../game/game_constants.h"
@@ -28,7 +29,6 @@ struct ItemGuardado {
 
 struct JugadorGuardado {
   std::string nombre;
-  // std::size_t indiceCabania{};
   OutfitGuardado outfit;
   double vida{};
   double energia{};
@@ -60,6 +60,7 @@ struct CultivoGuardado {
 };
 
 struct CofreGuardado {
+  IdSector sector{};
   std::size_t x{};
   std::size_t y{};
   std::vector<ItemGuardado> inventario;
@@ -72,12 +73,13 @@ struct AnimalGuardado {
   std::size_t x{};
   std::size_t y{};
   bool listo{};
-  size_t progreso = 0;
+  std::size_t progreso{};
 
   bool operator==(const AnimalGuardado &) const = default;
 };
 
 struct DecoracionGuardada {
+  IdSector sector{};
   FurnitureType tipo{};
   std::size_t x{};
   std::size_t y{};
@@ -104,6 +106,24 @@ struct CamaGuardada {
   bool operator==(const CamaGuardada &) const = default;
 };
 
+using IdMeta = std::variant<CropTypes, MineralTypes, AnimalType, MoneyType>;
+
+struct MetaGuardada {
+  IdMeta meta{};
+  std::size_t actual{};
+
+  bool operator==(const MetaGuardada &) const = default;
+};
+
+struct SetGuardado {
+  SetType tipo{};
+  bool completo{};
+  bool premioCobrado{};
+  std::vector<MetaGuardada> metas;
+
+  bool operator==(const SetGuardado &) const = default;
+};
+
 struct PartidaGuardada {
   std::string nombre;
   std::string codigo;
@@ -112,6 +132,7 @@ struct PartidaGuardada {
   std::vector<JugadorGuardado> jugadores;
   GranjaGuardada granja;
   std::vector<CamaGuardada> camas;
+  std::vector<SetGuardado> sets;
 
   bool operator==(const PartidaGuardada &) const = default;
 };

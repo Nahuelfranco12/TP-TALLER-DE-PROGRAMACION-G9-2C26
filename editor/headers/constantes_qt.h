@@ -9,6 +9,9 @@
 #define ANCHO_DISENIO 1366
 #define ALTO_DISENIO 768
 
+// Estilo de la aplicación -> main del editor
+#define ESTILO_APLICACION "Fusion"
+
 // Archivos de mapas -> controlador_pagina_editor.h,
 // controlador_inicio_editor.cpp, controlador_mapas.cpp
 #define CARPETA_MAPAS "maps"
@@ -18,6 +21,7 @@
 // Página de inicio -> controlador_inicio_editor.cpp
 #define TITULO_ABRIR "Abrir mapa"
 #define TITULO_ERROR_CARGAR "No se pudo abrir el mapa"
+#define TITULO_MAPA_CON_ERRORES "Al mapa le faltan cosas para poder exportarlo"
 
 // Página de mapas -> controlador_mapas.cpp
 #define TAMANIO_ICONO 48
@@ -27,6 +31,11 @@
 #define TEXTO_ELEGIR_ELEMENTO "Elegí un elemento de la paleta"
 #define TEXTO_NO_SE_PUEDE_COLOCAR "No entra ahí o pisa otro objeto"
 #define TITULO_ERROR_DIMENSIONES "No se pudo redimensionar la zona"
+#define ESTILO_PALETA                                                          \
+  "QListWidget#paletaAssets { background-color: #3b2010; color: white; "       \
+  "border: 2px solid #6b4020; }"                                               \
+  "QListWidget#paletaAssets::item:selected { background-color: #5c341a; "      \
+  "color: #f1b356; }"
 
 // Exportar -> controlador_mapas.cpp
 #define TITULO_MAPA_INVALIDO "El mapa no esta completo"
@@ -34,6 +43,8 @@
 #define TITULO_MAPA_GUARDADO "Mapa guardado"
 #define TEXTO_MAPA_GUARDADO "El mapa se guardó en:\n"
 #define TITULO_ERROR_GUARDAR "No se pudo guardar"
+#define TEXTO_JUGADORES_INICIO "\n\nEste mapa admite hasta "
+#define TEXTO_JUGADORES_FIN " jugadores (uno por cabaña)."
 
 // Grilla -> vista_zona.h, vista_zona.cpp
 #define TAMANIO_CELDA_MAPA 24
@@ -51,7 +62,7 @@
 #define RUTA_PIEDRAS ":/Mapas/piedras.png"
 #define RUTA_ARBOL1 ":/Mapas/arbol1.png"
 #define RUTA_ARBOL2 ":/Mapas/arbol2.png"
-#define RUTA_NATURALEZA ":/Mapas/naturaleza.png"
+#define RUTA_NATURALEZA_QT ":/Mapas/naturaleza.png"
 #define RUTA_CABANIAS ":/Mapas/cabanias.png"
 #define RUTA_CENTRO_COMUNITARIO ":/Mapas/centro_comunitario.png"
 #define RUTA_CASA_NPC ":/Mapas/casas_npcs.png"
@@ -59,7 +70,7 @@
 #define RUTA_CLINT ":/Npcs/clint.png"
 #define RUTA_PIERRE ":/Npcs/pierre.png"
 #define RUTA_ROBIN ":/Npcs/robin.png"
-#define RUTA_POZO ":/Caverna/pozo.png"
+#define RUTA_POZO_QT ":/Caverna/pozo.png"
 
 // Catálogo: recortes de terrenos -> catalogo_elementos.cpp
 #define RECORTE_PASTO                                                          \

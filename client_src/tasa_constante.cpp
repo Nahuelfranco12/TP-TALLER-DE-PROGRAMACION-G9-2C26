@@ -9,16 +9,14 @@ long TasaConstante::esperar() {
   long vueltas = 1;
 
   Reloj::time_point t2 = Reloj::now();
-  Reloj::duration descanso =
-      periodo - (t2 - t1); // lo que falta para la próxima marca
+  Reloj::duration descanso = periodo - (t2 - t1);
 
-  if (descanso < Reloj::duration::zero()) {  // me atrasé
-    Reloj::duration atraso = -descanso;      // cuanto me pasé
-    descanso = periodo - (atraso % periodo); // dormir hasta la próxima marca
-    Reloj::duration perdido = atraso + descanso; // tiempo de vueltas perdidas
-    t1 += perdido;                               // correr la base
-    vueltas +=
-        static_cast<long>(perdido / periodo); // contar las vueltas salteadas
+  if (descanso < Reloj::duration::zero()) {
+    Reloj::duration atraso = -descanso;
+    descanso = periodo - (atraso % periodo);
+    Reloj::duration perdido = atraso + descanso;
+    t1 += perdido;
+    vueltas += static_cast<long>(perdido / periodo);
   }
 
   std::this_thread::sleep_for(descanso);

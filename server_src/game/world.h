@@ -46,10 +46,10 @@ private:
   bool dayIsOver() const;
   void checkGameFinished();
 
-  void applySetFightReward();
-  void applySetMetalReward();
-  void applySetCropReward();
-  void applySetAnimalReward();
+  bool applySetFightReward();
+  bool applySetMetalReward();
+  bool applySetCropReward();
+  bool applySetAnimalReward();
 
 public:
   explicit World(const std::string &name, const std::string &code,
@@ -73,9 +73,6 @@ public:
 
   void createCabins();
 
-  /*
-   * Entities
-   */
   void addPlayer(int id, const std::string &name, PlayerOutfit outfit,
                  IdSector idSector);
   void removePlayer(int id);
@@ -84,18 +81,12 @@ public:
   bool spawnEnemy(IdSector sectorId, Position pos, EnemyType type);
   bool spawnMerchant(IdSector sectorId, Position pos, MerchantType type);
 
-  /*
-   * getters
-   */
   Player *getPlayer(int id);
   const std::map<int, Player *> getPlayers() const;
   Sector *getSector(IdSector id);
   const Sector *getSector(IdSector id) const;
   size_t getCabinCount() const;
 
-  /*
-   * Cheats
-   */
   void growthCheatAll();
   void endDayCheat();
   void cavernCheat();
@@ -103,9 +94,6 @@ public:
 
   bool allPlayersDoneForTheDay() const;
 
-  /*
-   * Chat
-   */
   void addChat(const ChatMessageState &message);
   void clearChat();
   Player *getPlayerByName(const std::string &name);
@@ -115,14 +103,11 @@ public:
   Bed *findBedOf(int playerId, Sector *&bedSector);
 
   void addADayConfirmation(int playerId);
-  /*
-   * State
-   */
   GameTime currentTime() const;
   WorldState state() const;
   const std::vector<std::unique_ptr<Set>> &getSets() const { return sets; }
   void recordProgress(GoalTypes goal, size_t count);
-  void applySetReward(SetType type);
+  bool applySetReward(SetType type);
   std::set<SetType> rewardedSets;
 
   bool isMoneySetRewardActive() const { return moneySetRewardActive; }
