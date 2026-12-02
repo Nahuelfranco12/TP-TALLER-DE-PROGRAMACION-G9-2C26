@@ -69,14 +69,9 @@ public:
   virtual bool tryAddEntity(std::unique_ptr<Entity> &entity, Position pos);
   std::unique_ptr<Entity> removeEntity(Position pos);
   bool addDoor(std::unique_ptr<Door> door, Position pos);
-  // std::unique_ptr<Door> removeDoor(Position pos);
 
   void growthCheatAll();
   void cheatEnemies();
-
-  /*
-   * getters
-   */
 
   Entity *getEntity(Position pos) const;
   IdSector getId() const { return id; }
@@ -114,22 +109,13 @@ public:
 
   virtual void spawnHordeNear(Position) {}
 
-  /*
-   * Beds
-   */
   Bed *findBedOf(int ownerId);
   bool findFreeNextTo(Position center, Position &result) const;
   void releaseBeds();
 
-  /*
-   * Chests
-   */
   Chest *findChestOpenedBy(int playerId);
   void closeChestsOf(int playerId);
 
-  /*
-   * State para obtener el estado del sector completo y poder serializarlo.
-   */
   virtual SectorState state() const;
 };
 

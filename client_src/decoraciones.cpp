@@ -14,10 +14,8 @@ struct Modelo {
   int alto;
 };
 
-// Qué dibujar para cada decoración que manda el servidor
 bool modelo_de(TerrainDecorationDto tipo, Modelo &modelo) {
   switch (tipo) {
-  // Granja
   case Tree1Dto:
     modelo = {DECO_ARCHIVO_ARBOL1, SPRITE_DECO_ENTERA, DECO_TILES_NORMAL,
               DECO_TILES_ARBOL_ALTO};
@@ -66,7 +64,6 @@ bool modelo_de(TerrainDecorationDto tipo, Modelo &modelo) {
     modelo = {DECO_ARCHIVO_OBJETOS, SPRITE_DECO_CARTEL_VACIO, DECO_TILES_NORMAL,
               DECO_TILES_NORMAL};
     return true;
-  // Pueblo
   case MailboxBlueDto:
     modelo = {DECO_ARCHIVO_OBJETOS, SPRITE_DECO_BUZON_AZUL, DECO_TILES_NORMAL,
               DECO_TILES_NORMAL};
@@ -87,7 +84,6 @@ bool modelo_de(TerrainDecorationDto tipo, Modelo &modelo) {
     modelo = {DECO_ARCHIVO_OBJETOS, SPRITE_DECO_BANCO, DECO_TILES_BANCO_ANCHO,
               DECO_TILES_NORMAL};
     return true;
-  // Caverna
   case BarrelDto:
     modelo = {DECO_ARCHIVO_CAVERNA, SPRITE_DECO_BARRIL, DECO_TILES_NORMAL,
               DECO_TILES_NORMAL};

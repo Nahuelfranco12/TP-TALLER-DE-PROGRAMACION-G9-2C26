@@ -5,7 +5,7 @@
 // por tema indico con un comentario que hace ese grupo y donde estan de la
 // forma: tema -> archivo1.cpp, archivoN.cpp
 
-// Diseño responsive -> pantalla.cpp
+// Diseño responsive -> pantalla.cpp, pantallafinjuego.cpp
 #define ANCHO_DISENIO 1366
 #define ALTO_DISENIO 768
 

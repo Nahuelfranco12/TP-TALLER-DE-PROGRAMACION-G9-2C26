@@ -16,8 +16,6 @@ void MoveCommand::execute(World &world) {
       moveRes.idSector != player->getActualSector()->getId()) {
     IdSector oldSector = player->getActualSector()->getId();
 
-    // Registrar supervivencia de la calavera al salir de un nivel de caverna
-    // sin haber recibido daño
     if (oldSector >= IdSector::CAVERN_LEVEL_1 &&
         oldSector <= IdSector::CAVERN_LEVEL_10 &&
         !player->tookDamageInCavern()) {

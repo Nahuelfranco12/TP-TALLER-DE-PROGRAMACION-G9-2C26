@@ -19,7 +19,6 @@ Alrededores::Alrededores(Renderer &renderer, int ancho_granja, int alto_granja,
     : arbol(renderer, RUTA_ARBOL), pino(renderer, RUTA_PINO),
       ancho_granja(ancho_granja), alto_granja(alto_granja) {
 
-  // Texturas de afuera
   arbol.SetColorMod(BOSQUE_SOMBRA, BOSQUE_SOMBRA, BOSQUE_SOMBRA);
   pino.SetColorMod(BOSQUE_SOMBRA, BOSQUE_SOMBRA, BOSQUE_SOMBRA);
 

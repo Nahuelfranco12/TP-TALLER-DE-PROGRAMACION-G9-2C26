@@ -100,8 +100,6 @@ long AnimacionEnemigo::restantes(Estado actual) const {
   return 0;
 }
 
-// SpritesEnemigo
-
 SpritesEnemigo::SpritesEnemigo(Renderer &renderer, const HojasEnemigo &hojas)
     : quieto(renderer, hojas.quieto, hojas.lado, hojas.pie, hojas.centro_x,
              VUELTAS_POR_CUADRO_ENEMIGO),

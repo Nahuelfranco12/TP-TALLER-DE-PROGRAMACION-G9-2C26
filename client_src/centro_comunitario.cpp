@@ -103,7 +103,6 @@ CentroComunitario::click_set(int x, int y, int camara_x, int camara_y) {
     return NINGUNA;
   }
 
-  // Qué tile toqué
   int tile_x = tile_de_pixel(x + camara_x);
   int tile_y = tile_de_pixel(y + camara_y);
 
@@ -130,7 +129,6 @@ void CentroComunitario::actualizar_sets(const std::vector<SetStateDto> &s) {
   sets = s;
 }
 
-// La caja de un set
 std::vector<std::string> CentroComunitario::armar_lineas() const {
   std::vector<std::string> resultado;
   switch (set_abierto) {
@@ -233,9 +231,7 @@ void CentroComunitario::dibujar_set(Renderer &renderer) {
   int ancho_ventana = renderer.GetOutputWidth();
   int alto_ventana = renderer.GetOutputHeight();
 
-  // Fondo oscuro
   oscurecer_pantalla(renderer, COLOR_TIENDA_OSCURECER);
-  // Pared
   double escala_ancho = (ancho_ventana - CENTRO_MARGEN_ANCHO) / double(FONDO.w);
   double escala_alto = (alto_ventana - CENTRO_MARGEN_ALTO) / double(FONDO.h);
   double escala = std::min(escala_ancho, escala_alto);
@@ -245,18 +241,15 @@ void CentroComunitario::dibujar_set(Renderer &renderer) {
              alto);
   renderer.Copy(ofrendas, Rect(FONDO.x, FONDO.y, FONDO.w, FONDO.h), panel);
 
-  // Nombre del set
   int y_titulo = panel.y + panel.h / CENTRO_TITULO_DIVISOR;
   Texture &titulo = titulos[set_abierto];
   renderer.Copy(titulo, NullOpt,
                 Rect((ancho_ventana - titulo.GetWidth()) / 2, y_titulo,
                      titulo.GetWidth(), titulo.GetHeight()));
 
-  // El figurín
   int y = panel.y + panel.h / CENTRO_CONTENIDO_DIVISOR + titulo.GetHeight() +
           CENTRO_SEPARACION_LINEAS;
 
-  // Lo que pide y cuánto tengo
   actualizar_lineas(renderer);
   for (Texture &linea : textura_lineas) {
     renderer.Copy(linea, NullOpt,
@@ -265,7 +258,6 @@ void CentroComunitario::dibujar_set(Renderer &renderer) {
     y += linea.GetHeight() + CENTRO_SEPARACION_LINEAS;
   }
 
-  // Botones Canjear y Salir, abajo del panel
   int ancho_canjear = texto_canjear.GetWidth() + 2 * TIENDA_RELLENO_BOTON;
   int ancho_salir = texto_salir.GetWidth() + 2 * TIENDA_RELLENO_BOTON;
   int x = (ancho_ventana - ancho_canjear - TIENDA_SEPARACION_BOTONES -

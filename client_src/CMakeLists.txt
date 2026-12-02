@@ -2,6 +2,15 @@ target_sources(taller_client
     PRIVATE
     # .cpp files
     main.cpp
+    main/conversiones.cpp
+    main/camara.cpp
+    main/mapas.cpp
+    main/escena.cpp
+    main/jugadores.cpp
+    main/procesador_estado.cpp
+    main/controlador_teclado.cpp
+    main/controlador_mouse.cpp
+    main/juego.cpp
     audio.cpp
     personaje.cpp
     tasa_constante.cpp
@@ -119,4 +128,14 @@ target_sources(taller_client
     centro_comunitario.h
     decoraciones.h
     utilidades_sdl.h
+    main/constantes_main.h
+    main/conversiones.h
+    main/camara.h
+    main/mapas.h
+    main/escena.h
+    main/jugadores.h
+    main/procesador_estado.h
+    main/controlador_teclado.h
+    main/controlador_mouse.h
+    main/juego.h
     )

@@ -28,7 +28,6 @@ MapaMundo::MapaMundo(Renderer &renderer, const WorldMapDto &mapa_mundo,
   plantar_arboles();
 }
 
-// Dónde va cada sector dentro del mapa grande
 void MapaMundo::ubicar_sectores(const WorldMapDto &mapa_mundo,
                                 Mapa &mapa_granja, Mapa &mapa_pueblo,
                                 Mapa &mapa_caverna) {
@@ -141,14 +140,12 @@ Personaje &MapaMundo::figura_de(Renderer &renderer,
 void MapaMundo::dibujar(Renderer &renderer, int ancho_ventana, int alto_ventana,
                         const std::vector<PlayerLocationDto> &ubicaciones,
                         int mi_id, Personaje &yo) {
-  // Tamaño de cada tile para que entre todo
   int lado_ancho = (ancho_ventana - 2 * MUNDO_MARGEN_PANTALLA) / ancho;
   int lado_alto = (alto_ventana - 2 * MUNDO_MARGEN_PANTALLA) / alto;
   lado = std::max(1, std::min(lado_ancho, lado_alto));
   origen_x = (ancho_ventana - ancho * lado) / 2;
   origen_y = (alto_ventana - alto * lado) / 2;
 
-  // Fondo
   const SDL2pp::Color fondo = COLOR_MUNDO_FONDO;
   renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
   renderer.SetDrawColor(fondo);
@@ -156,7 +153,6 @@ void MapaMundo::dibujar(Renderer &renderer, int ancho_ventana, int alto_ventana,
 
   dibujar_bosque(renderer);
 
-  // Cada sector tiene su suelo, sus cosas
   for (const Region &region : regiones) {
     int x = origen_x + region.x * lado;
     int y = origen_y + region.y * lado;
@@ -177,7 +173,6 @@ void MapaMundo::dibujar(Renderer &renderer, int ancho_ventana, int alto_ventana,
 
   int lado_figura = std::max(MUNDO_FIGURA_MINIMA, MUNDO_FIGURA_TILES * lado);
 
-  // Primero los demás y al final yo
   const PlayerLocationDto *mia = nullptr;
   for (const PlayerLocationDto &ubicacion : ubicaciones) {
     if (ubicacion.id == mi_id) {
@@ -247,12 +242,10 @@ void MapaMundo::difuminar_bordes(Renderer &renderer, int x, int y, int ancho_px,
     int alfa = COLOR_ALFA_OPACO * (ancho_difuminado - i) / ancho_difuminado;
     renderer.SetDrawColor(fondo.r, fondo.g, fondo.b, static_cast<Uint8>(alfa));
 
-    renderer.FillRect(Rect(x + i, y + i, ancho_px - 2 * i, 1)); // arriba
+    renderer.FillRect(Rect(x + i, y + i, ancho_px - 2 * i, 1));
+    renderer.FillRect(Rect(x + i, y + alto_px - 1 - i, ancho_px - 2 * i, 1));
+    renderer.FillRect(Rect(x + i, y + i + 1, 1, alto_px - 2 * i - 2));
     renderer.FillRect(
-        Rect(x + i, y + alto_px - 1 - i, ancho_px - 2 * i, 1)); // abajo
-    renderer.FillRect(
-        Rect(x + i, y + i + 1, 1, alto_px - 2 * i - 2)); // izquierda
-    renderer.FillRect(Rect(x + ancho_px - 1 - i, y + i + 1, 1,
-                           alto_px - 2 * i - 2)); // derecha
+        Rect(x + ancho_px - 1 - i, y + i + 1, 1, alto_px - 2 * i - 2));
   }
 }

@@ -357,8 +357,7 @@ bool World::applySetReward(SetType type) {
   default:
     break;
   }
-  if (rewarded)
-    rewardedSets.insert(type);
+  rewardedSets.insert(type);
   checkGameFinished();
 
   return rewarded;
@@ -430,8 +429,6 @@ void World::respawnNextTo(Player &player, Sector &sector, Position spot) {
   if (!origin)
     return;
 
-  // Registrar supervivencia de la calavera si se sale de un nivel de caverna
-  // sin haber recibido dano.
   if (origin->getId() >= IdSector::CAVERN_LEVEL_1 &&
       origin->getId() <= IdSector::CAVERN_LEVEL_10 &&
       !player.tookDamageInCavern()) {

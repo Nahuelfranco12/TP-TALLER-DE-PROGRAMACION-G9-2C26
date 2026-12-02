@@ -176,7 +176,6 @@ void Inventario::dibujar_item(Renderer &renderer,
                   Rect(0, 0, leche.GetWidth(), leche.GetHeight()), lugar);
     break;
 
-  // Semillas
   case ItemTypeDto::SEED_STRAWBERRY:
     dibujar_icono(
         renderer, cultivos,

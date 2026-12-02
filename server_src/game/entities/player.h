@@ -15,10 +15,10 @@
 #include "entity.h"
 #include "player_outfit.h"
 
-class Sector;   // forward declaration
-class Mineral;  // forward declaration
-class Enemy;    // forward declaration
-class Merchant; // forward declaration
+class Sector;
+class Mineral;
+class Enemy;
+class Merchant;
 
 struct PendingGift {
   int giverId = 0;
@@ -80,11 +80,11 @@ public:
   void acquireCoins(int count) { this->coins += count; }
 
   void spendCoins(size_t count) {
-      int gasto = static_cast<int>(count);
-      if (this->coins >= gasto)
-          this->coins -= gasto;
-      else
-          this->coins = 0;
+    int gasto = static_cast<int>(count);
+    if (this->coins >= gasto)
+      this->coins -= gasto;
+    else
+      this->coins = 0;
   }
 
   MoveResult move(DirectionDto direction);
@@ -93,7 +93,6 @@ public:
   bool attack(Enemy &enemy);
   void selectTool(AvailableTools tool);
 
-  // getters
   Tool *getSelectedTool();
   int getId() const { return id; }
   const std::string &getName() const { return name; }
@@ -104,17 +103,11 @@ public:
   size_t getCoins() const { return coins; }
   Inventory &getInventory() { return inventory; }
 
-  /*
-   * Regalos
-   */
   bool hasPendingGift() const { return pendingGift.item.count > 0; }
   const PendingGift &getPendingGift() const { return pendingGift; }
   void setPendingGift(const PendingGift &gift) { pendingGift = gift; }
   void clearPendingGift() { pendingGift = PendingGift{}; }
 
-  /*
-   * Energia
-   */
   bool hasEnergy(size_t cost);
   bool spendEnergy(size_t cost);
   void setLife(double value);
@@ -126,26 +119,17 @@ public:
   bool tookDamageInCavern() const { return tookDamageInCavernFlag; }
   void resetCavernDamageFlag() { tookDamageInCavernFlag = false; }
 
-  /*
-   * Daño
-   */
   void takeDamage(double amount);
   bool isUnconscious() const { return life <= 0 || energy <= 0; }
 
   void startNewDay(bool sleptInBed);
 
-  /*
-   * Tradeo
-   */
   int buy(const Item &sample, int price, int amount);
   bool sell(const Item &sample, int price, int amount, int &earned);
 
   void startTalkingTo(Merchant &merchant) { talkingTo = &merchant; }
   Merchant *getTalkingTo() const { return talkingTo; }
 
-  /*
-   * Dormir
-   */
   bool isSleeping() const { return sleeping; }
   void goToSleep() { sleeping = true; }
   void wakeUp() { sleeping = false; }
@@ -153,9 +137,6 @@ public:
 
   bool canUseDoors() const override { return true; }
 
-  /*
-   * State
-   */
   PlayerState state() const;
   void tick() override;
   EntityState entityState() const override {

@@ -31,7 +31,6 @@ struct CavernLevelConfig {
 class CavernSector : public Sector {
 private:
   CavernLevelConfig config;
-  // posiciones reservadas para las puertas
   std::set<Position> reservedPositions;
   int nextOrcGroupId = 0;
   bool pendingReset = false;
