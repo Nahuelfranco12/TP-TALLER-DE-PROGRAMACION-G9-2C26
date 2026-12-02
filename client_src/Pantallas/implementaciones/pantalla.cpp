@@ -39,6 +39,7 @@ Pantalla::Pantalla(ServicioLobby &servicio, QWidget *parent)
   for (ControladorPagina *controlador : controladores)
     connect(controlador, &ControladorPagina::seInicioPartida, this,
             &QCoreApplication::quit);
+  setWindowState(Qt::WindowMaximized);
 }
 
 Pantalla::~Pantalla() = default;
