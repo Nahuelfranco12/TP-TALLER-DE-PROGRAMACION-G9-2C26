@@ -357,8 +357,8 @@ bool World::applySetReward(SetType type) {
   default:
     break;
   }
-  if (rewarded)
-    rewardedSets.insert(type);
+  // El set cuenta como premiado aunque a alguno no le entre el premio
+  rewardedSets.insert(type);
   checkGameFinished();
 
   return rewarded;
