@@ -1,0 +1,81 @@
+@startuml RecursosProgreso
+
+class World
+class Player
+class ICollectable
+
+class World {
+    + recordProgress(goal : GoalTypes, count : size_t) : void
+    + applySetReward(type : SetType) : bool
+    + buyPriceMultiplier() : double
+    + sellPriceMultiplier() : double
+}
+
+class Inventory {
+    - items : list<InventorySlot>
+    - tools : list<unique_ptr<Tool>>
+    - maxSlots : size_t
+    - maxStack : size_t
+    + addItem(item : unique_ptr<Item>) : bool
+    + addTool(tool : unique_ptr<Tool>) : bool
+    + getTool(type : AvailableTools) : Tool*
+    + remove(sample : Item&, amount : int) : bool
+}
+
+class InventorySlot {
+    - item : unique_ptr<Item>
+    - count : size_t
+    + add(amount : size_t) : void
+    + remove() : bool
+}
+
+class Item {
+    - price : double
+    - type : ItemType
+    - subtype : ItemSubtype
+    + stacksWith(other : Item&) : bool
+}
+class Tool {
+    - type : AvailableTools
+}
+
+class Seed
+class HarvestedCrop
+class MineralItem
+class AnimalItem
+interface Placeable
+
+class Set {
+    + complete(goal : GoalTypes, count : size_t) : bool
+    + isComplete() : bool
+    + type() : SetType
+    + state() : SetState
+}
+class SetCrop {
+    - goals : map<CropTypes, GoalProgress>
+    - completed : bool
+    + complete(goal : GoalTypes, count : size_t) : bool
+}
+class GoalProgress <<struct>> {
+    + target : size_t
+    + current : size_t
+}
+
+Item <|-- Seed
+Item <|-- HarvestedCrop
+Item <|-- MineralItem
+Item <|-- AnimalItem
+AnimalItem ..|> Placeable
+Set <|-- SetCrop
+SetCrop *-- "1..*" GoalProgress : objetivos
+
+Player "1" *-- "1" Inventory
+Inventory "1" *-- "0..*" InventorySlot
+Inventory "1" *-- "0..*" Tool
+InventorySlot "1" *-- "1" Item
+World "1" *-- "0..*" Set : progreso
+World "1" --> "0..*" Player : aplica recompensas
+ICollectable ..> Item : produce
+Inventory ..> Item : agrega y consume
+
+@enduml

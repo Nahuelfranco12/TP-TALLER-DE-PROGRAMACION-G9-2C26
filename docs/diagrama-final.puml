@@ -1,0 +1,130 @@
+@startuml Diagrama
+
+package "Mundo y mapa" {
+    class World {
+        - sectors : map<IdSector, unique_ptr<Sector>>
+        - players : map<int, Player*>
+        - sets : vector<unique_ptr<Set>>
+        + tick() : bool
+        + state() : WorldState
+    }
+
+    class Sector {
+        # tiles : vector<vector<Terrain>>
+        # buildings : vector<Building>
+        # entities : map<Position, unique_ptr<Entity>>
+        # doors : map<Position, unique_ptr<Door>>
+        + move(origin : Position, destination : Position) : MoveResult
+        + tryAddEntity(entity : unique_ptr<Entity>, position : Position) : bool
+    }
+
+    class FarmSector
+    class VillageSector
+    class CavernSector
+
+    class Terrain {
+        - transitable : bool
+        - arable : bool
+        - tilled : bool
+        + till() : bool
+    }
+
+    class Building
+    class Door {
+        - destinationSector : Sector&
+        - destinationPosition : Position
+    }
+    class Position <<value object>> {
+        + x : size_t
+        + y : size_t
+    }
+
+    Sector <|-- FarmSector
+    Sector <|-- VillageSector
+    Sector <|-- CavernSector
+    World "1" *-- "0..*" Sector : posee
+    World "1" --> "0..*" Player : índice por id
+    Sector "1" *-- "0..*" Terrain : grilla
+    Sector "1" *-- "0..*" Building
+    Sector "1" *-- "0..*" Entity : entidades
+    Sector "1" *-- "0..*" Door
+    Door "0..*" --> "1" Sector : destino
+    Sector ..> Position
+    Door ..> Position
+}
+
+package "Entidades y acciones" {
+    class Entity {
+        + position : Position
+        + tick() : void
+    }
+
+    class Player {
+        - life : double
+        - energy : double
+        - coins : int
+        - actualSector : Sector*
+        - actualTool : Tool*
+        - inventory : Inventory
+        + move(direction : DirectionDto) : MoveResult
+        + getInventory() : Inventory&
+    }
+
+    class Animal
+    class Crop {
+        + water() : bool
+        + collect() : unique_ptr<Item>
+    }
+    class Enemy
+    class Mineral
+
+    interface ICollectable {
+        + canCollect() : bool
+        + collect() : unique_ptr<Item>
+    }
+    interface IWaterable {
+        + needsWater() : bool
+        + water() : bool
+    }
+    class Hittable {
+        + hit() : bool
+    }
+
+    Entity <|-- Player
+    Entity <|-- Animal
+    Entity <|-- Crop
+    Entity <|-- Enemy
+    Entity <|-- Mineral
+    Crop ..|> ICollectable
+    Crop ..|> IWaterable
+    Enemy --|> Hittable
+    Mineral --|> Hittable
+    Player "0..*" --> "0..1" Sector : sector actual
+    Player "0..*" --> "0..1" Tool : herramienta seleccionada
+    Player "1" *-- "1" Inventory
+}
+
+package "Recursos y progreso" {
+    class Inventory {
+        - items : list<InventorySlot>
+        - tools : list<unique_ptr<Tool>>
+        + addItem(item : unique_ptr<Item>) : bool
+    }
+    class InventorySlot {
+        - item : unique_ptr<Item>
+        - count : size_t
+    }
+    class Item {
+        - price : double
+        - type : ItemType
+    }
+    class Tool
+    abstract class Set
+
+    Inventory "1" *-- "0..*" InventorySlot
+    Inventory "1" *-- "0..*" Tool
+    InventorySlot "1" *-- "1" Item
+    World "1" *-- "0..*" Set : progreso
+}
+
+@enduml

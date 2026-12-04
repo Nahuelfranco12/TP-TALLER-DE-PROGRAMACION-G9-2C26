@@ -1,0 +1,92 @@
+@startuml MundoMapa
+
+
+class World {
+    - sectors : map<IdSector, unique_ptr<Sector>>
+    - players : map<int, Player*>
+    - sets : vector<unique_ptr<Set>>
+    + addSector(sector : unique_ptr<Sector>) : bool
+    + addDoor(origin : IdSector, destination : IdSector, posOrigin : Position, posDestination : Position) : bool
+    + tick() : bool
+    + state() : WorldState
+}
+
+class Sector {
+    # width : size_t
+    # height : size_t
+    # id : IdSector
+    # tiles : vector<vector<Terrain>>
+    # buildings : vector<Building>
+    # entities : map<Position, unique_ptr<Entity>>
+    # traps : map<Position, unique_ptr<Trap>>
+    # doors : map<Position, unique_ptr<Door>>
+    + move(origin : Position, destination : Position) : MoveResult
+    + tryAddEntity(entity : unique_ptr<Entity>, position : Position) : bool
+    + placeBuilding(building : Building) : bool
+    + state() : SectorState
+}
+
+class FarmSector
+class VillageSector
+class CavernSector
+class CabinSector
+class CommunityCenterSector
+
+class Terrain {
+    - transitable : bool
+    - arable : bool
+    - tilled : bool
+    - terrainType : TerrainType
+    - terrainDeco : TerrainDecoration
+    + till() : bool
+}
+
+class Building <<struct>> {
+    + type : BuildingType
+    + topLeft : Position
+    + width : size_t
+    + height : size_t
+    + door : Position
+    + interior : IdSector
+    + ownerId : int
+}
+
+class Door {
+    - type : DoorType
+    - position : Position
+    - idDestineSector : IdSector
+    - destineSector : Sector&
+    - destinePosition : Position
+    + moveEntity(entity : unique_ptr<Entity>, destination : Position&) : bool
+}
+
+class Position <<value object>> {
+    + x : size_t
+    + y : size_t
+}
+
+Sector <|-- FarmSector
+Sector <|-- VillageSector
+Sector <|-- CavernSector
+Sector <|-- CabinSector
+Sector <|-- CommunityCenterSector
+
+World "1" *-- "0..*" Sector : posee
+World "1" --> "0..*" Player : índice no propietario
+World "1" *-- "0..*" Set : progreso
+Sector "1" *-- "0..*" Terrain : grilla
+Sector "1" *-- "0..*" Building
+Sector "1" *-- "0..*" Entity : entidades
+Sector "1" *-- "0..*" Trap : trampas
+Sector "1" *-- "0..*" Door
+Door "0..*" --> "1" Sector : destino por referencia
+Sector ..> Position
+Building ..> Position
+Building ..> IdSector
+Door ..> Position
+Door ..> IdSector
+Terrain ..> TerrainType
+Terrain ..> TerrainDecoration
+World ..> IdSector
+
+@enduml

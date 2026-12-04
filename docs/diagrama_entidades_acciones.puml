@@ -1,0 +1,120 @@
+@startuml EntidadesAcciones
+class World
+class Sector
+class Inventory
+class Tool
+class Item
+
+class Entity {
+    + position : Position
+    + tick() : void
+    + entityState() : EntityState
+}
+
+class Player {
+    - life : double
+    - energy : double
+    - coins : int
+    - actualSector : Sector*
+    - actualTool : Tool*
+    + move(direction : DirectionDto) : MoveResult
+    + mine(mineral : Mineral&) : bool
+    + attack(enemy : Enemy&) : bool
+    + spendEnergy(cost : size_t) : bool
+}
+
+class Animal
+class Cow
+class Chicken
+class Crop {
+    - growthTicks : size_t
+    - sinceWatered : size_t
+    + water() : bool
+    + collect() : unique_ptr<Item>
+    + tick() : void
+}
+class Enemy {
+    - type : EnemyType
+    + decide(sector : Sector&) : Decision
+    + apply(sector : Sector&, decision : Decision) : void
+}
+class Mineral {
+    - mineralType : MineralTypes
+    - spawnFrequency : double
+    + toItem() : unique_ptr<Item>
+    + pickaxeEffect(sector : Sector&, minerPosition : Position) : void
+}
+class Bed {
+    - ownerId : int
+    - occupied : bool
+}
+class Chest {
+    - inventory : Inventory
+    - openedBy : int
+}
+class Merchant {
+    - merchantType : MerchantType
+    - name : string
+}
+
+interface ICollectable {
+    + canCollect() : bool
+    + collect() : unique_ptr<Item>
+    + energyCost() : double
+}
+interface IWaterable {
+    + needsWater() : bool
+    + water() : bool
+}
+interface Interactable {
+    + interact(world : World&, player : Player&) : void
+}
+class Hittable {
+    - remainingHits : size_t
+    + hit(damage : size_t) : bool
+    + restoreHits(hits : size_t) : void
+}
+
+abstract class Command {
+    + execute(world : World&) : void
+}
+class MoveCommand {
+    - playerId : int
+    - direction : DirectionDto
+    + execute(world : World&) : void
+}
+
+Entity <|-- Player
+Entity <|-- Animal
+Animal <|-- Cow
+Animal <|-- Chicken
+Entity <|-- Crop
+Entity <|-- Enemy
+Entity <|-- Mineral
+Entity <|-- Bed
+Entity <|-- Chest
+Entity <|-- Merchant
+Cow ..|> ICollectable
+Chicken ..|> ICollectable
+Crop ..|> ICollectable
+Crop ..|> IWaterable
+Bed ..|> Interactable
+Chest ..|> Interactable
+Merchant ..|> Interactable
+Enemy --|> Hittable
+Mineral --|> Hittable
+Command <|-- MoveCommand
+
+Player --> Sector : sector actual
+Player --> Tool : herramienta seleccionada
+Player *-- Inventory
+Player ..> Interactable : interactúa con
+Chest "1" *-- "1" Inventory
+Player ..> Mineral : extrae
+Player ..> Enemy : combate
+MoveCommand ..> World : modifica
+Crop ..> Item : cosecha
+Cow ..> Item : producto
+Chicken ..> Item : producto
+
+@enduml
